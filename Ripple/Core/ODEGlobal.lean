@@ -1396,14 +1396,14 @@ lemma crn_local_nonneg {d : ℕ} {field : (Fin d → ℝ) → Fin d → ℝ}
 Proof: local-simplex invariance (non-negativity + conservation ⇒ sup-norm ≤ 1)
 feeds the narrow `locally_lipschitz_bounded_global_ode` axiom.
 -/
-noncomputable def crn_simplex_global_ode_solution' {d : ℕ} (P : PIVP d)
+noncomputable def crn_simplex_global_ode_solution' {d : ℕ} (P : RealIVP d)
     (h_crn : IsCRNImplementable d P.field)
     (h_cons : IsConservative P.field)
     (h_lip : ∀ R : ℝ, 0 < R → ∃ L : ℝ, ∀ x y : Fin d → ℝ,
       ‖x‖ ≤ R → ‖y‖ ≤ R → ‖P.field x - P.field y‖ ≤ L * ‖x - y‖)
     (h_init_nn : ∀ i, 0 ≤ P.init i)
     (h_init_simplex : ∑ i, P.init i = 1) :
-    PIVP.Solution P := by
+    RealIVP.Solution P := by
   have h_inv : ∀ (T : ℝ) (_hT : 0 < T) (y : ℝ → Fin d → ℝ),
       y 0 = P.init →
       (∀ t ∈ Ico (0 : ℝ) T, HasDerivAt y (P.field (y t)) t) →

@@ -232,10 +232,10 @@ theorem catalan_sol_G (t : ℝ) :
     catalanSolution t 3 = ∫ s in (0:ℝ)..t, catalanIntegrand s := by
   simp [catalanSolution]
 
-/-! ## The syntactic PolyPIVP for Catalan -/
+/-! ## The syntactic RationalPIVP for Catalan -/
 
-/-- The syntactic `PolyPIVP 4`. -/
-noncomputable def catalanPolyPIVP : PolyPIVP 4 where
+/-- The syntactic `RationalPIVP 4`. -/
+noncomputable def catalanPolyPIVP : RationalPIVP 4 where
   field := fun i =>
     match i with
     | 0 => - X 0
@@ -254,14 +254,14 @@ noncomputable def catalanPolyPIVP : PolyPIVP 4 where
 
 /-- Direct evaluation of the syntactic field at a real state. -/
 theorem catalanPolyPIVP_evalField_eq (x : Fin 4 → ℝ) (i : Fin 4) :
-    catalanPolyPIVP.toPIVP.field x i =
+    catalanPolyPIVP.toRealIVP.field x i =
       (match i with
         | (0 : Fin 4) => - x 0
         | (1 : Fin 4) => x 0 - x 1
         | (2 : Fin 4) => 2 * x 0 ^ 2 * x 2 ^ 2
         | (3 : Fin 4) => x 1 * x 2) := by
   show catalanPolyPIVP.evalField x i = _
-  unfold PolyPIVP.evalField
+  unfold RationalPIVP.evalField
   fin_cases i
   · show ((- X 0 : MvPolynomial (Fin 4) ℚ)).eval₂ (Rat.castHom ℝ) x = - x 0
     simp [MvPolynomial.eval₂_neg, MvPolynomial.eval₂_X]
@@ -276,7 +276,7 @@ theorem catalanPolyPIVP_evalField_eq (x : Fin 4 → ℝ) (i : Fin 4) :
 
 /-- Initial condition cast from ℚ to ℝ matches the closed-form at `t = 0`. -/
 theorem catalanPolyPIVP_init_eq (i : Fin 4) :
-    (catalanPolyPIVP.toPIVP.init i : ℝ) = catalanSolution 0 i := by
+    (catalanPolyPIVP.toRealIVP.init i : ℝ) = catalanSolution 0 i := by
   show ((catalanPolyPIVP.init i : ℚ) : ℝ) = catalanSolution 0 i
   fin_cases i
   · simp [catalanPolyPIVP, catalanSolution]
@@ -316,14 +316,14 @@ theorem catalanSolution_continuous : Continuous catalanSolution := by
 
 /-! ## Derivative of each component — the ODE is satisfied -/
 
-/-- `catalanSolution` is a semantic solution of `catalanPolyPIVP.toPIVP`. -/
-noncomputable def catalanPolySolution : PIVP.Solution catalanPolyPIVP.toPIVP where
+/-- `catalanSolution` is a semantic solution of `catalanPolyPIVP.toRealIVP`. -/
+noncomputable def catalanPolySolution : RealIVP.Solution catalanPolyPIVP.toRealIVP where
   trajectory := catalanSolution
   init_cond := by
     funext i; exact (catalanPolyPIVP_init_eq i).symm
   is_solution := fun t _ => by
     -- Rewrite syntactic field to explicit form.
-    have hfield : catalanPolyPIVP.toPIVP.field (catalanSolution t) =
+    have hfield : catalanPolyPIVP.toRealIVP.field (catalanSolution t) =
         ![- exp (-t), exp (-t) - t * exp (-t),
           2 * exp (-t) ^ 2 * (1 / (1 + exp (-2 * t))) ^ 2,
           t * exp (-t) * (1 / (1 + exp (-2 * t)))] := by
@@ -414,7 +414,7 @@ noncomputable def catalanPolySolution : PIVP.Solution catalanPolyPIVP.toPIVP whe
 
 /-- On `[0, ∞)`: `E(t) ∈ [0, 1]`, `R(t) ∈ [0, 1/e] ⊂ [0, 1]`,
     `W(t) ∈ (0, 1]`, `G(t) ∈ [0, 1]`. So `‖catalanSolution t‖ ≤ 2`. -/
-theorem catalan_bounded : catalanPolyPIVP.toPIVP.IsBounded catalanSolution := by
+theorem catalan_bounded : catalanPolyPIVP.toRealIVP.IsBounded catalanSolution := by
   refine ⟨2, by norm_num, ?_⟩
   intro t ht
   rw [pi_norm_le_iff_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]

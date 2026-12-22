@@ -37,23 +37,23 @@ namespace Saturating
 
 open MvPolynomial
 
-/-! ## Step 1: lift a `PolyPIVP d` to `PolyPIVP (d+1)` via `Fin.castSucc`.
+/-! ## Step 1: lift a `RationalPIVP d` to `RationalPIVP (d+1)` via `Fin.castSucc`.
 
 Identical pattern to `Ripple.Algebraic.liftField/liftProd/liftDegr`. -/
 
 /-- Rename the field polynomials along `Fin.castSucc`. -/
-noncomputable def liftField {d : ℕ} (P : PolyPIVP d) :
+noncomputable def liftField {d : ℕ} (P : RationalPIVP d) :
     Fin d → MvPolynomial (Fin (d+1)) ℚ :=
   fun i => rename Fin.castSucc (P.field i)
 
 /-- Rename production polynomials along `Fin.castSucc`. -/
-noncomputable def liftProd {d : ℕ} {P : PolyPIVP d}
+noncomputable def liftProd {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) :
     Fin d → MvPolynomial (Fin (d+1)) ℚ :=
   fun i => rename Fin.castSucc (pcd.prod i)
 
 /-- Rename degradation polynomials along `Fin.castSucc`. -/
-noncomputable def liftDegr {d : ℕ} {P : PolyPIVP d}
+noncomputable def liftDegr {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) :
     Fin d → MvPolynomial (Fin (d+1)) ℚ :=
   fun i => rename Fin.castSucc (pcd.degr i)
@@ -83,21 +83,21 @@ lemma coeff_rename_castSucc_nonneg {d : ℕ} (p : MvPolynomial (Fin d) ℚ)
 -/
 
 /-- Production polynomial for the tracker: `prod_y = U · X_out + X_y²`. -/
-noncomputable def saturatingProd {d : ℕ} (P : PolyPIVP d) (U : ℚ) :
+noncomputable def saturatingProd {d : ℕ} (P : RationalPIVP d) (U : ℚ) :
     MvPolynomial (Fin (d+1)) ℚ :=
   C U * X (Fin.castSucc P.output) + X (Fin.last d) * X (Fin.last d)
 
 /-- Degradation polynomial for the tracker: `degr_y = X_out + U`. -/
-noncomputable def saturatingDegr {d : ℕ} (P : PolyPIVP d) (U : ℚ) :
+noncomputable def saturatingDegr {d : ℕ} (P : RationalPIVP d) (U : ℚ) :
     MvPolynomial (Fin (d+1)) ℚ :=
   X (Fin.castSucc P.output) + C U
 
 /-- Field polynomial for the tracker: `y' = prod_y − degr_y · X_y`. -/
-noncomputable def saturatingField {d : ℕ} (P : PolyPIVP d) (U : ℚ) :
+noncomputable def saturatingField {d : ℕ} (P : RationalPIVP d) (U : ℚ) :
     MvPolynomial (Fin (d+1)) ℚ :=
   saturatingProd P U - saturatingDegr P U * X (Fin.last d)
 
-lemma saturatingProd_coeff_nonneg {d : ℕ} (P : PolyPIVP d) (U : ℚ) (hU : 0 ≤ U) :
+lemma saturatingProd_coeff_nonneg {d : ℕ} (P : RationalPIVP d) (U : ℚ) (hU : 0 ≤ U) :
     ∀ σ, 0 ≤ (saturatingProd P U).coeff σ := by
   classical
   intro σ
@@ -118,7 +118,7 @@ lemma saturatingProd_coeff_nonneg {d : ℕ} (P : PolyPIVP d) (U : ℚ) (hU : 0 �
     split_ifs <;> norm_num
   linarith
 
-lemma saturatingDegr_coeff_nonneg {d : ℕ} (P : PolyPIVP d) (U : ℚ) (hU : 0 ≤ U) :
+lemma saturatingDegr_coeff_nonneg {d : ℕ} (P : RationalPIVP d) (U : ℚ) (hU : 0 ≤ U) :
     ∀ σ, 0 ≤ (saturatingDegr P U).coeff σ := by
   classical
   intro σ
@@ -135,33 +135,33 @@ lemma saturatingDegr_coeff_nonneg {d : ℕ} (P : PolyPIVP d) (U : ℚ) (hU : 0 �
     · exact le_refl _
   linarith
 
-/-! ## Step 3: build the extended `PolyPIVP (d+1)` via `Fin.snoc`. -/
+/-! ## Step 3: build the extended `RationalPIVP (d+1)` via `Fin.snoc`. -/
 
 /-- The extended saturating-tracker PIVP. -/
-noncomputable def saturatingPIVP {d : ℕ} (P : PolyPIVP d) (U : ℚ) :
-    PolyPIVP (d+1) where
+noncomputable def saturatingPIVP {d : ℕ} (P : RationalPIVP d) (U : ℚ) :
+    RationalPIVP (d+1) where
   field := Fin.snoc (liftField P) (saturatingField P U)
   init := Fin.snoc (fun i => P.init i) 0
   output := Fin.last d
 
-@[simp] lemma saturatingPIVP_output {d : ℕ} (P : PolyPIVP d) (U : ℚ) :
+@[simp] lemma saturatingPIVP_output {d : ℕ} (P : RationalPIVP d) (U : ℚ) :
     (saturatingPIVP P U).output = Fin.last d := rfl
 
-@[simp] lemma saturatingPIVP_field_castSucc {d : ℕ} (P : PolyPIVP d) (U : ℚ)
+@[simp] lemma saturatingPIVP_field_castSucc {d : ℕ} (P : RationalPIVP d) (U : ℚ)
     (i : Fin d) :
     (saturatingPIVP P U).field i.castSucc = rename Fin.castSucc (P.field i) := by
   unfold saturatingPIVP; simp [liftField, Fin.snoc_castSucc]
 
-@[simp] lemma saturatingPIVP_field_last {d : ℕ} (P : PolyPIVP d) (U : ℚ) :
+@[simp] lemma saturatingPIVP_field_last {d : ℕ} (P : RationalPIVP d) (U : ℚ) :
     (saturatingPIVP P U).field (Fin.last d) = saturatingField P U := by
   unfold saturatingPIVP; simp [Fin.snoc_last]
 
-@[simp] lemma saturatingPIVP_init_castSucc {d : ℕ} (P : PolyPIVP d) (U : ℚ)
+@[simp] lemma saturatingPIVP_init_castSucc {d : ℕ} (P : RationalPIVP d) (U : ℚ)
     (i : Fin d) :
     (saturatingPIVP P U).init i.castSucc = P.init i := by
   unfold saturatingPIVP; simp [Fin.snoc_castSucc]
 
-@[simp] lemma saturatingPIVP_init_last {d : ℕ} (P : PolyPIVP d) (U : ℚ) :
+@[simp] lemma saturatingPIVP_init_last {d : ℕ} (P : RationalPIVP d) (U : ℚ) :
     (saturatingPIVP P U).init (Fin.last d) = 0 := by
   unfold saturatingPIVP; simp [Fin.snoc_last]
 
@@ -170,7 +170,7 @@ noncomputable def saturatingPIVP {d : ℕ} (P : PolyPIVP d) (U : ℚ) :
 /-- The extended system admits a `PolyCRNDecomposition` when the original does
 and `0 ≤ U`. Tracker rows have non-negative coefficients by construction;
 the original block inherits non-negativity through `rename Fin.castSucc`. -/
-noncomputable def saturatingPIVP_polyCRN {d : ℕ} {P : PolyPIVP d} (U : ℚ)
+noncomputable def saturatingPIVP_polyCRN {d : ℕ} {P : RationalPIVP d} (U : ℚ)
     (hU : 0 ≤ U) (pcd : PolyCRNDecomposition d P) :
     PolyCRNDecomposition (d+1) (saturatingPIVP P U) where
   prod := Fin.snoc (liftProd pcd) (saturatingProd P U)
@@ -204,7 +204,7 @@ noncomputable def saturatingPIVP_polyCRN {d : ℕ} {P : PolyPIVP d} (U : ℚ)
 
 /-! ## Step 4b: evaluation of the extended field.
 
-Decomposes `(saturatingPIVP P U).toPIVP.field` on the two coordinate classes,
+Decomposes `(saturatingPIVP P U).toRealIVP.field` on the two coordinate classes,
 reducing the extended vector field to the original one (on `castSucc` rows)
 and to the scalar saturating-tracker expression (on the last row). These are
 the structural glue used to verify that the eventual explicit trajectory
@@ -212,10 +212,10 @@ satisfies the extended ODE. -/
 
 /-- Evaluation on a `castSucc` coordinate reduces to the original field
 evaluated on the restricted state vector. -/
-lemma evalField_castSucc {d : ℕ} (P : PolyPIVP d) (U : ℚ)
+lemma evalField_castSucc {d : ℕ} (P : RationalPIVP d) (U : ℚ)
     (x : Fin (d+1) → ℝ) (i : Fin d) :
-    (saturatingPIVP P U).toPIVP.field x i.castSucc
-      = P.toPIVP.field (fun j : Fin d => x j.castSucc) i := by
+    (saturatingPIVP P U).toRealIVP.field x i.castSucc
+      = P.toRealIVP.field (fun j : Fin d => x j.castSucc) i := by
   show ((saturatingPIVP P U).field i.castSucc).eval₂ (Rat.castHom ℝ) x
       = (P.field i).eval₂ (Rat.castHom ℝ) (fun j : Fin d => x j.castSucc)
   rw [saturatingPIVP_field_castSucc]
@@ -223,9 +223,9 @@ lemma evalField_castSucc {d : ℕ} (P : PolyPIVP d) (U : ℚ)
 
 /-- Evaluation on the last coordinate gives the scalar saturating-tracker
 expression `(x_out − x_y)(U − x_y)`. -/
-lemma evalField_last {d : ℕ} (P : PolyPIVP d) (U : ℚ)
+lemma evalField_last {d : ℕ} (P : RationalPIVP d) (U : ℚ)
     (x : Fin (d+1) → ℝ) :
-    (saturatingPIVP P U).toPIVP.field x (Fin.last d)
+    (saturatingPIVP P U).toRealIVP.field x (Fin.last d)
       = (x P.output.castSucc - x (Fin.last d)) *
           ((U : ℝ) - x (Fin.last d)) := by
   show ((saturatingPIVP P U).field (Fin.last d)).eval₂ (Rat.castHom ℝ) x
@@ -240,14 +240,14 @@ lemma evalField_last {d : ℕ} (P : PolyPIVP d) (U : ℚ)
 
 /-- **Phase B1 (Lipschitz).** The extended vector field is locally Lipschitz
 in the state variable — immediate from the polynomial-field locally-Lipschitz
-theorem applied to the extended `PolyPIVP`. This is the first ingredient for
+theorem applied to the extended `RationalPIVP`. This is the first ingredient for
 invoking `locally_lipschitz_bounded_global_ode_proved` on the extended system. -/
-theorem saturatingPIVP_field_locally_lipschitz {d : ℕ} (P : PolyPIVP d) (U : ℚ) :
+theorem saturatingPIVP_field_locally_lipschitz {d : ℕ} (P : RationalPIVP d) (U : ℚ) :
     ∀ R : ℝ, 0 < R → ∃ L : ℝ, ∀ x y : Fin (d + 1) → ℝ,
       ‖x‖ ≤ R → ‖y‖ ≤ R →
-      ‖(saturatingPIVP P U).toPIVP.field x - (saturatingPIVP P U).toPIVP.field y‖
+      ‖(saturatingPIVP P U).toRealIVP.field x - (saturatingPIVP P U).toRealIVP.field y‖
         ≤ L * ‖x - y‖ :=
-  polyPIVP_field_locally_lipschitz (saturatingPIVP P U)
+  RationalPIVP.field_locally_lipschitz (saturatingPIVP P U)
 
 /-! ## Phase B3: scalar barrier invariance.
 
@@ -625,7 +625,7 @@ lemma saturating_global_solution {d : ℕ} {α : ℝ}
     ∃ y : ℝ → Fin (d+1) → ℝ,
       y 0 = Fin.snoc (cbtc.sol.trajectory 0) (0 : ℝ) ∧
       (∀ t : ℝ, 0 ≤ t →
-        HasDerivAt (fun τ => y τ) ((saturatingPIVP cbtc.pivp U).toPIVP.field (y t)) t)
+        HasDerivAt (fun τ => y τ) ((saturatingPIVP cbtc.pivp U).toRealIVP.field (y t)) t)
       ∧ Continuous y := by
   classical
   -- Extract cbtc's own a priori bound M_cbtc.
@@ -634,12 +634,12 @@ lemma saturating_global_solution {d : ℕ} {α : ℝ}
   have h_traj_nn : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin d,
       0 ≤ cbtc.sol.trajectory t i := by
     intro t ht i
-    have h_crn : IsCRNImplementable d cbtc.pivp.toPIVP.field :=
+    have h_crn : IsCRNImplementable d cbtc.pivp.toRealIVP.field :=
       pcd.toIsCRNImplementable
-    have h_lip := polyPIVP_field_locally_lipschitz cbtc.pivp
-    have h_init_nn : ∀ j, 0 ≤ cbtc.pivp.toPIVP.init j := by
+    have h_lip := RationalPIVP.field_locally_lipschitz cbtc.pivp
+    have h_init_nn : ∀ j, 0 ≤ cbtc.pivp.toRealIVP.init j := by
       intro j
-      simp only [PolyPIVP.toPIVP_init]
+      simp only [RationalPIVP.toRealIVP_init]
       exact_mod_cast pcd.init_nonneg j
     exact pivp_solution_nonneg h_crn h_lip h_init_nn cbtc.sol t ht i
   -- Set M := M_cbtc + U + 1.
@@ -653,7 +653,7 @@ lemma saturating_global_solution {d : ℕ} {α : ℝ}
   have h_invariant : ∀ (T : ℝ), 0 < T → ∀ (y : ℝ → Fin (d+1) → ℝ),
       y 0 = y₀ →
       (∀ t ∈ Set.Ico (0 : ℝ) T, HasDerivAt y
-        ((saturatingPIVP cbtc.pivp U).toPIVP.field (y t)) t) →
+        ((saturatingPIVP cbtc.pivp U).toRealIVP.field (y t)) t) →
       ∀ t ∈ Set.Ico (0 : ℝ) T, ‖y t‖ ≤ M := by
     intro T hT y hy_init hy_deriv t ht_mem
     -- Split y into head (first d coordinates) and last coordinate.
@@ -665,11 +665,11 @@ lemma saturating_global_solution {d : ℕ} {α : ℝ}
       show y 0 i.castSucc = cbtc.sol.trajectory 0 i
       rw [hy_init]
       simp [y₀, Fin.snoc_castSucc]
-    have hy_head_init' : y_head 0 = cbtc.pivp.toPIVP.init := by
+    have hy_head_init' : y_head 0 = cbtc.pivp.toRealIVP.init := by
       rw [hy_head_init]; exact cbtc.sol.init_cond
     -- (b) y_head satisfies the original PIVP on Ico 0 T.
     have hy_head_deriv : ∀ τ ∈ Set.Ico (0 : ℝ) T,
-        HasDerivAt y_head (cbtc.pivp.toPIVP.field (y_head τ)) τ := by
+        HasDerivAt y_head (cbtc.pivp.toRealIVP.field (y_head τ)) τ := by
       intro τ hτ
       rw [hasDerivAt_pi]
       intro i
@@ -679,16 +679,16 @@ lemma saturating_global_solution {d : ℕ} {α : ℝ}
       have h_eval := evalField_castSucc cbtc.pivp U (y τ) i
       -- The function (fun τ => y τ i.castSucc) equals y_head · i.
       show HasDerivAt (fun τ => y τ i.castSucc)
-        (cbtc.pivp.toPIVP.field (y_head τ) i) τ
+        (cbtc.pivp.toRealIVP.field (y_head τ) i) τ
       rw [← h_eval]
       exact h_i
     -- (c) cbtc.sol.trajectory also satisfies the PIVP starting from the same init.
     have h_cbtc_deriv : ∀ τ ∈ Set.Ico (0 : ℝ) T,
         HasDerivAt cbtc.sol.trajectory
-          (cbtc.pivp.toPIVP.field (cbtc.sol.trajectory τ)) τ := by
+          (cbtc.pivp.toRealIVP.field (cbtc.sol.trajectory τ)) τ := by
       intro τ hτ
       exact cbtc.sol.is_solution τ hτ.1
-    have h_cbtc_init : cbtc.sol.trajectory 0 = cbtc.pivp.toPIVP.init :=
+    have h_cbtc_init : cbtc.sol.trajectory 0 = cbtc.pivp.toRealIVP.init :=
       cbtc.sol.init_cond
     -- (d) Uniqueness: y_head = cbtc.sol.trajectory on Ico 0 T.
     -- Apply solutions_agree_on_Icc on a strictly smaller interval [0, T'] with t < T'.
@@ -737,9 +737,9 @@ lemma saturating_global_solution {d : ℕ} {α : ℝ}
     have h_cbtc_bd_R : ∀ τ ∈ Set.Icc (0 : ℝ) T', ‖cbtc.sol.trajectory τ‖ ≤ R :=
       fun τ hτ => le_trans (h_cbtc_bd_T' τ hτ) (le_max_left _ _)
     -- Apply solutions_agree_on_Icc to y_head and cbtc.sol.trajectory on Icc 0 T'.
-    have h_lip_orig := polyPIVP_field_locally_lipschitz cbtc.pivp
+    have h_lip_orig := RationalPIVP.field_locally_lipschitz cbtc.pivp
     have hy_head_dw : ∀ τ ∈ Set.Icc (0 : ℝ) T',
-        HasDerivWithinAt y_head (cbtc.pivp.toPIVP.field (y_head τ))
+        HasDerivWithinAt y_head (cbtc.pivp.toRealIVP.field (y_head τ))
           (Set.Icc 0 T') τ := by
       intro τ hτ
       have hτ_Ico : τ ∈ Set.Ico (0 : ℝ) T :=
@@ -747,7 +747,7 @@ lemma saturating_global_solution {d : ℕ} {α : ℝ}
       exact (hy_head_deriv τ hτ_Ico).hasDerivWithinAt
     have h_cbtc_dw : ∀ τ ∈ Set.Icc (0 : ℝ) T',
         HasDerivWithinAt cbtc.sol.trajectory
-          (cbtc.pivp.toPIVP.field (cbtc.sol.trajectory τ))
+          (cbtc.pivp.toRealIVP.field (cbtc.sol.trajectory τ))
           (Set.Icc 0 T') τ := by
       intro τ hτ
       have hτ_Ico : τ ∈ Set.Ico (0 : ℝ) T :=
@@ -792,7 +792,7 @@ lemma saturating_global_solution {d : ℕ} {α : ℝ}
           intro s hs
           exact le_trans (hM_cbtc_bd s hs.1) (le_max_left _ _)
         have hy_head_dw'' : ∀ s ∈ Set.Icc (0 : ℝ) T'',
-            HasDerivWithinAt y_head (cbtc.pivp.toPIVP.field (y_head s))
+            HasDerivWithinAt y_head (cbtc.pivp.toRealIVP.field (y_head s))
               (Set.Icc 0 T'') s := by
           intro s hs
           have hs_Ico : s ∈ Set.Ico (0 : ℝ) T :=
@@ -800,7 +800,7 @@ lemma saturating_global_solution {d : ℕ} {α : ℝ}
           exact (hy_head_deriv s hs_Ico).hasDerivWithinAt
         have h_cbtc_dw'' : ∀ s ∈ Set.Icc (0 : ℝ) T'',
             HasDerivWithinAt cbtc.sol.trajectory
-              (cbtc.pivp.toPIVP.field (cbtc.sol.trajectory s))
+              (cbtc.pivp.toRealIVP.field (cbtc.sol.trajectory s))
               (Set.Icc 0 T'') s := by
           intro s hs
           have hs_Ico : s ∈ Set.Ico (0 : ℝ) T :=
@@ -918,7 +918,7 @@ lemma saturating_global_solution {d : ℕ} {α : ℝ}
   -- Apply the global existence theorem (with continuity).
   exact
     locally_lipschitz_bounded_global_ode_proved_continuous
-      (saturatingPIVP cbtc.pivp U).toPIVP.field y₀ h_lip M hM_pos h_invariant
+      (saturatingPIVP cbtc.pivp U).toRealIVP.field y₀ h_lip M hM_pos h_invariant
 
 /-! ### Phase C+E helper: agreement and output-range on a finite window.
 
@@ -939,7 +939,7 @@ lemma saturating_agrees_on_Ico {d : ℕ} {α : ℝ}
     (y : ℝ → Fin (d+1) → ℝ)
     (hy_init : y 0 = Fin.snoc (cbtc.sol.trajectory 0) (0 : ℝ))
     (hy_deriv : ∀ t ∈ Set.Ico (0 : ℝ) T, HasDerivAt y
-        ((saturatingPIVP cbtc.pivp U).toPIVP.field (y t)) t) :
+        ((saturatingPIVP cbtc.pivp U).toRealIVP.field (y t)) t) :
     (∀ t ∈ Set.Ico (0 : ℝ) T, ∀ i : Fin d,
         y t i.castSucc = cbtc.sol.trajectory t i) ∧
     (∀ t ∈ Set.Ico (0 : ℝ) T,
@@ -951,12 +951,12 @@ lemma saturating_agrees_on_Ico {d : ℕ} {α : ℝ}
   have h_traj_nn : ∀ t : ℝ, 0 ≤ t → ∀ i : Fin d,
       0 ≤ cbtc.sol.trajectory t i := by
     intro t ht i
-    have h_crn : IsCRNImplementable d cbtc.pivp.toPIVP.field :=
+    have h_crn : IsCRNImplementable d cbtc.pivp.toRealIVP.field :=
       pcd.toIsCRNImplementable
-    have h_lip := polyPIVP_field_locally_lipschitz cbtc.pivp
-    have h_init_nn : ∀ j, 0 ≤ cbtc.pivp.toPIVP.init j := by
+    have h_lip := RationalPIVP.field_locally_lipschitz cbtc.pivp
+    have h_init_nn : ∀ j, 0 ≤ cbtc.pivp.toRealIVP.init j := by
       intro j
-      simp only [PolyPIVP.toPIVP_init]
+      simp only [RationalPIVP.toRealIVP_init]
       exact_mod_cast pcd.init_nonneg j
     exact pivp_solution_nonneg h_crn h_lip h_init_nn cbtc.sol t ht i
   -- Split y into head (first d coordinates) and last coordinate.
@@ -968,11 +968,11 @@ lemma saturating_agrees_on_Ico {d : ℕ} {α : ℝ}
     show y 0 i.castSucc = cbtc.sol.trajectory 0 i
     rw [hy_init]
     simp [Fin.snoc_castSucc]
-  have hy_head_init' : y_head 0 = cbtc.pivp.toPIVP.init := by
+  have hy_head_init' : y_head 0 = cbtc.pivp.toRealIVP.init := by
     rw [hy_head_init]; exact cbtc.sol.init_cond
   -- (b) y_head satisfies the original PIVP on Ico 0 T.
   have hy_head_deriv : ∀ τ ∈ Set.Ico (0 : ℝ) T,
-      HasDerivAt y_head (cbtc.pivp.toPIVP.field (y_head τ)) τ := by
+      HasDerivAt y_head (cbtc.pivp.toRealIVP.field (y_head τ)) τ := by
     intro τ hτ
     rw [hasDerivAt_pi]
     intro i
@@ -980,18 +980,18 @@ lemma saturating_agrees_on_Ico {d : ℕ} {α : ℝ}
     have h_i := (hasDerivAt_pi.mp h_full) i.castSucc
     have h_eval := evalField_castSucc cbtc.pivp U (y τ) i
     show HasDerivAt (fun τ => y τ i.castSucc)
-      (cbtc.pivp.toPIVP.field (y_head τ) i) τ
+      (cbtc.pivp.toRealIVP.field (y_head τ) i) τ
     rw [← h_eval]
     exact h_i
   -- (c) cbtc.sol.trajectory also satisfies the PIVP starting from the same init.
   have h_cbtc_deriv : ∀ τ ∈ Set.Ico (0 : ℝ) T,
       HasDerivAt cbtc.sol.trajectory
-        (cbtc.pivp.toPIVP.field (cbtc.sol.trajectory τ)) τ := by
+        (cbtc.pivp.toRealIVP.field (cbtc.sol.trajectory τ)) τ := by
     intro τ hτ
     exact cbtc.sol.is_solution τ hτ.1
-  have h_cbtc_init : cbtc.sol.trajectory 0 = cbtc.pivp.toPIVP.init :=
+  have h_cbtc_init : cbtc.sol.trajectory 0 = cbtc.pivp.toRealIVP.init :=
     cbtc.sol.init_cond
-  have h_lip_orig := polyPIVP_field_locally_lipschitz cbtc.pivp
+  have h_lip_orig := RationalPIVP.field_locally_lipschitz cbtc.pivp
   -- Agreement on any sub-interval [0, S] ⊂ [0, T).
   have h_agree : ∀ S : ℝ, 0 < S → S < T →
       Set.EqOn y_head cbtc.sol.trajectory (Set.Icc 0 S) := by
@@ -1016,7 +1016,7 @@ lemma saturating_agrees_on_Ico {d : ℕ} {α : ℝ}
     have h_cbtc_bd_R : ∀ τ ∈ Set.Icc (0 : ℝ) S, ‖cbtc.sol.trajectory τ‖ ≤ R :=
       fun τ hτ => le_trans (hM_cbtc_bd τ hτ.1) (le_max_left _ _)
     have hy_head_dw : ∀ τ ∈ Set.Icc (0 : ℝ) S,
-        HasDerivWithinAt y_head (cbtc.pivp.toPIVP.field (y_head τ))
+        HasDerivWithinAt y_head (cbtc.pivp.toRealIVP.field (y_head τ))
           (Set.Icc 0 S) τ := by
       intro τ hτ
       have hτ_Ico : τ ∈ Set.Ico (0 : ℝ) T :=
@@ -1024,7 +1024,7 @@ lemma saturating_agrees_on_Ico {d : ℕ} {α : ℝ}
       exact (hy_head_deriv τ hτ_Ico).hasDerivWithinAt
     have h_cbtc_dw : ∀ τ ∈ Set.Icc (0 : ℝ) S,
         HasDerivWithinAt cbtc.sol.trajectory
-          (cbtc.pivp.toPIVP.field (cbtc.sol.trajectory τ))
+          (cbtc.pivp.toRealIVP.field (cbtc.sol.trajectory τ))
           (Set.Icc 0 S) τ := by
       intro τ hτ
       have hτ_Ico : τ ∈ Set.Ico (0 : ℝ) T :=
@@ -1107,7 +1107,7 @@ lemma saturating_agrees_on_Ico {d : ℕ} {α : ℝ}
         ht_mem.1 ht_lt_T''
   exact ⟨h_head_match, h_range⟩
 
-/-- **Phase C+E.** The extended PIVP admits a genuine `PIVP.Solution` which is
+/-- **Phase C+E.** The extended PIVP admits a genuine `RealIVP.Solution` which is
 bounded and whose last coordinate stays in `[0, U]` on `t ≥ 0`. The third
 conjunct — head matching — says the first `d` coordinates of the extended
 trajectory coincide pointwise with `cbtc.sol.trajectory`. -/
@@ -1115,8 +1115,8 @@ lemma saturating_extended_solution {d : ℕ} {α : ℝ}
     (cbtc : CertifiedBoundedTimeComputable d α)
     (pcd : PolyCRNDecomposition d cbtc.pivp)
     (U : ℚ) (hU_nn : (0 : ℝ) ≤ (U : ℝ)) (hU_pos : (0 : ℝ) < (U : ℝ)) :
-    ∃ (sol' : PIVP.Solution (saturatingPIVP cbtc.pivp U).toPIVP),
-      (saturatingPIVP cbtc.pivp U).toPIVP.IsBounded sol'.trajectory ∧
+    ∃ (sol' : RealIVP.Solution (saturatingPIVP cbtc.pivp U).toRealIVP),
+      (saturatingPIVP cbtc.pivp U).toRealIVP.IsBounded sol'.trajectory ∧
       (∀ σ : ℝ, 0 ≤ σ →
         0 ≤ sol'.trajectory σ (saturatingPIVP cbtc.pivp U).output ∧
         sol'.trajectory σ (saturatingPIVP cbtc.pivp U).output ≤ (U : ℝ)) ∧
@@ -1127,25 +1127,25 @@ lemma saturating_extended_solution {d : ℕ} {α : ℝ}
   -- Get the global trajectory from Phase B2.
   obtain ⟨y, hy_init, hy_deriv_all, hy_cont⟩ :=
     saturating_global_solution cbtc pcd U hU_nn hU_pos
-  -- Build the PIVP.Solution wrapper.
-  have h_init_match : y 0 = (saturatingPIVP cbtc.pivp U).toPIVP.init := by
+  -- Build the RealIVP.Solution wrapper.
+  have h_init_match : y 0 = (saturatingPIVP cbtc.pivp U).toRealIVP.init := by
     rw [hy_init]
     funext k
     induction k using Fin.lastCases with
     | last =>
-      -- Goal: Fin.snoc _ 0 (Fin.last d) = (satPIVP..).toPIVP.init (Fin.last d)
+      -- Goal: Fin.snoc _ 0 (Fin.last d) = (satPIVP..).toRealIVP.init (Fin.last d)
       rw [Fin.snoc_last]
       show (0 : ℝ) = ((saturatingPIVP cbtc.pivp U).init (Fin.last d) : ℝ)
       rw [saturatingPIVP_init_last]; norm_cast
     | cast i =>
-      -- Goal: Fin.snoc _ 0 i.castSucc = (satPIVP..).toPIVP.init i.castSucc
+      -- Goal: Fin.snoc _ 0 i.castSucc = (satPIVP..).toRealIVP.init i.castSucc
       rw [Fin.snoc_castSucc]
       show cbtc.sol.trajectory 0 i = ((saturatingPIVP cbtc.pivp U).init i.castSucc : ℝ)
       rw [saturatingPIVP_init_castSucc]
       show cbtc.sol.trajectory 0 i = (cbtc.pivp.init i : ℝ)
-      have h : cbtc.sol.trajectory 0 = cbtc.pivp.toPIVP.init := cbtc.sol.init_cond
+      have h : cbtc.sol.trajectory 0 = cbtc.pivp.toRealIVP.init := cbtc.sol.init_cond
       rw [h]; rfl
-  let sol' : PIVP.Solution (saturatingPIVP cbtc.pivp U).toPIVP :=
+  let sol' : RealIVP.Solution (saturatingPIVP cbtc.pivp U).toRealIVP :=
     { trajectory := y
       init_cond := h_init_match
       is_solution := hy_deriv_all }
@@ -1162,7 +1162,7 @@ lemma saturating_extended_solution {d : ℕ} {α : ℝ}
     have hT_pos : 0 < T := by linarith
     have ht_mem : t ∈ Set.Ico (0 : ℝ) T := ⟨ht, by linarith⟩
     have hy_deriv_Ico : ∀ τ ∈ Set.Ico (0 : ℝ) T,
-        HasDerivAt y ((saturatingPIVP cbtc.pivp U).toPIVP.field (y τ)) τ := by
+        HasDerivAt y ((saturatingPIVP cbtc.pivp U).toRealIVP.field (y τ)) τ := by
       intro τ hτ
       exact hy_deriv_all τ hτ.1
     obtain ⟨h_head_match, h_range⟩ :=
@@ -1200,7 +1200,7 @@ lemma saturating_extended_solution {d : ℕ} {α : ℝ}
     have hT_pos : 0 < T := by linarith
     have hσ_mem : σ ∈ Set.Ico (0 : ℝ) T := ⟨hσ, by linarith⟩
     have hy_deriv_Ico : ∀ τ ∈ Set.Ico (0 : ℝ) T,
-        HasDerivAt y ((saturatingPIVP cbtc.pivp U).toPIVP.field (y τ)) τ := by
+        HasDerivAt y ((saturatingPIVP cbtc.pivp U).toRealIVP.field (y τ)) τ := by
       intro τ hτ
       exact hy_deriv_all τ hτ.1
     obtain ⟨_, h_range⟩ :=
@@ -1212,7 +1212,7 @@ lemma saturating_extended_solution {d : ℕ} {α : ℝ}
     have hT_pos : 0 < T := by linarith
     have hσ_mem : σ ∈ Set.Ico (0 : ℝ) T := ⟨hσ, by linarith⟩
     have hy_deriv_Ico : ∀ τ ∈ Set.Ico (0 : ℝ) T,
-        HasDerivAt y ((saturatingPIVP cbtc.pivp U).toPIVP.field (y τ)) τ := by
+        HasDerivAt y ((saturatingPIVP cbtc.pivp U).toRealIVP.field (y τ)) τ := by
       intro τ hτ
       exact hy_deriv_all τ hτ.1
     obtain ⟨h_head_match, _⟩ :=
@@ -2362,7 +2362,7 @@ convergence modulus onto `x(t) := sol'.trajectory t cbtc.pivp.output.castSucc`;
 theorem saturating_tracker_tendsto {d : ℕ} {α : ℝ}
     (cbtc : CertifiedBoundedTimeComputable d α)
     (U : ℚ) (hα_nn : 0 ≤ α) (hU_lo : α < (U : ℝ)) (hU_hi : (U : ℝ) < 1)
-    (sol' : PIVP.Solution (saturatingPIVP cbtc.pivp U).toPIVP)
+    (sol' : RealIVP.Solution (saturatingPIVP cbtc.pivp U).toRealIVP)
     (h_range : ∀ σ : ℝ, 0 ≤ σ →
       0 ≤ sol'.trajectory σ (saturatingPIVP cbtc.pivp U).output ∧
       sol'.trajectory σ (saturatingPIVP cbtc.pivp U).output ≤ (U : ℝ))
@@ -2396,12 +2396,12 @@ theorem saturating_tracker_tendsto {d : ℕ} {α : ℝ}
     intro t ht
     -- Full-vector derivative at t.
     have h_full : HasDerivAt sol'.trajectory
-        ((saturatingPIVP cbtc.pivp U).toPIVP.field (sol'.trajectory t)) t :=
+        ((saturatingPIVP cbtc.pivp U).toRealIVP.field (sol'.trajectory t)) t :=
       sol'.is_solution t ht
     -- Project to the last coordinate.
     have h_last :
         HasDerivAt (fun τ => sol'.trajectory τ (Fin.last d))
-          ((saturatingPIVP cbtc.pivp U).toPIVP.field
+          ((saturatingPIVP cbtc.pivp U).toRealIVP.field
             (sol'.trajectory t) (Fin.last d)) t :=
       (hasDerivAt_pi.mp h_full) (Fin.last d)
     -- Simplify the field value via `evalField_last`.
@@ -2413,7 +2413,7 @@ theorem saturating_tracker_tendsto {d : ℕ} {α : ℝ}
     have hout : (saturatingPIVP cbtc.pivp U).output = Fin.last d :=
       saturatingPIVP_output cbtc.pivp U
     -- Assemble.
-    have : (saturatingPIVP cbtc.pivp U).toPIVP.field
+    have : (saturatingPIVP cbtc.pivp U).toRealIVP.field
         (sol'.trajectory t) (Fin.last d)
         = (x t - y t) * ((U : ℝ) - y t) := by
       rw [h_eval, h_head_t]
@@ -2428,7 +2428,7 @@ theorem saturating_tracker_tendsto {d : ℕ} {α : ℝ}
   have hy_init : y 0 = 0 := by
     show sol'.trajectory 0 (saturatingPIVP cbtc.pivp U).output = 0
     rw [saturatingPIVP_output]
-    have h_init : sol'.trajectory 0 = (saturatingPIVP cbtc.pivp U).toPIVP.init :=
+    have h_init : sol'.trajectory 0 = (saturatingPIVP cbtc.pivp U).toRealIVP.init :=
       sol'.init_cond
     have h_eq := congr_fun h_init (Fin.last d)
     rw [h_eq]
@@ -2504,7 +2504,7 @@ The first fact is obtained by projecting the globally-continuous full
 trajectory (now exposed by `saturating_extended_solution`) on the
 output coordinate. The second fact is obtained by the same `HasDerivAt
 → ContinuousAt` argument applied coordinate-wise to `cbtc.sol`; since
-`PIVP.Solution.is_solution` only guarantees `HasDerivAt` on `[0, ∞)`,
+`RealIVP.Solution.is_solution` only guarantees `HasDerivAt` on `[0, ∞)`,
 we work modulo an auxiliary affine extension at `t < 0` (which
 preserves continuity at `t = 0` via the derivative match at `t = 0`).
 The third fact — strict `y t < U` — follows from ODE uniqueness:
@@ -2516,7 +2516,7 @@ lemma saturating_tracker_continuous_and_output_lt {d : ℕ} {α : ℝ}
     (cbtc : CertifiedBoundedTimeComputable d α)
     (pcd : PolyCRNDecomposition d cbtc.pivp)
     (U : ℚ) (hU_nn : (0 : ℝ) ≤ (U : ℝ)) (hU_pos : (0 : ℝ) < (U : ℝ))
-    (sol' : PIVP.Solution (saturatingPIVP cbtc.pivp U).toPIVP)
+    (sol' : RealIVP.Solution (saturatingPIVP cbtc.pivp U).toRealIVP)
     (h_traj_cont : Continuous sol'.trajectory) :
     Continuous (fun t => sol'.trajectory t (saturatingPIVP cbtc.pivp U).output)
     ∧ Continuous (fun t => cbtc.sol.trajectory t cbtc.pivp.output)
@@ -2548,7 +2548,7 @@ lemma saturating_tracker_continuous_and_output_lt {d : ℕ} {α : ℝ}
   have hy_init_eq : y 0 = 0 := by
     show sol'.trajectory 0 (saturatingPIVP cbtc.pivp U).output = 0
     rw [saturatingPIVP_output]
-    have h_init : sol'.trajectory 0 = (saturatingPIVP cbtc.pivp U).toPIVP.init :=
+    have h_init : sol'.trajectory 0 = (saturatingPIVP cbtc.pivp U).toRealIVP.init :=
       sol'.init_cond
     have h_eq := congr_fun h_init (Fin.last d)
     rw [h_eq]
@@ -2575,11 +2575,11 @@ lemma saturating_tracker_continuous_and_output_lt {d : ℕ} {α : ℝ}
           cbtc.sol.trajectory 0 i
         rw [saturatingPIVP_init_castSucc]
         show (cbtc.pivp.init i : ℝ) = cbtc.sol.trajectory 0 i
-        have h : cbtc.sol.trajectory 0 = cbtc.pivp.toPIVP.init := cbtc.sol.init_cond
+        have h : cbtc.sol.trajectory 0 = cbtc.pivp.toRealIVP.init := cbtc.sol.init_cond
         rw [h]; rfl
     have hy_deriv_Ico : ∀ τ ∈ Set.Ico (0 : ℝ) T,
         HasDerivAt sol'.trajectory
-          ((saturatingPIVP cbtc.pivp U).toPIVP.field (sol'.trajectory τ)) τ := by
+          ((saturatingPIVP cbtc.pivp U).toRealIVP.field (sol'.trajectory τ)) τ := by
       intro τ hτ
       exact sol'.is_solution τ hτ.1
     obtain ⟨h_head_match, _⟩ :=
@@ -2591,11 +2591,11 @@ lemma saturating_tracker_continuous_and_output_lt {d : ℕ} {α : ℝ}
       HasDerivAt y ((x t - y t) * ((U : ℝ) - y t)) t := by
     intro t ht
     have h_full : HasDerivAt sol'.trajectory
-        ((saturatingPIVP cbtc.pivp U).toPIVP.field (sol'.trajectory t)) t :=
+        ((saturatingPIVP cbtc.pivp U).toRealIVP.field (sol'.trajectory t)) t :=
       sol'.is_solution t ht
     have h_last :
         HasDerivAt (fun τ => sol'.trajectory τ (Fin.last d))
-          ((saturatingPIVP cbtc.pivp U).toPIVP.field
+          ((saturatingPIVP cbtc.pivp U).toRealIVP.field
             (sol'.trajectory t) (Fin.last d)) t :=
       (hasDerivAt_pi.mp h_full) (Fin.last d)
     have h_eval := evalField_last cbtc.pivp U (sol'.trajectory t)
@@ -2603,7 +2603,7 @@ lemma saturating_tracker_continuous_and_output_lt {d : ℕ} {α : ℝ}
       h_head_sol' t ht cbtc.pivp.output
     have hout : (saturatingPIVP cbtc.pivp U).output = Fin.last d :=
       saturatingPIVP_output cbtc.pivp U
-    have : (saturatingPIVP cbtc.pivp U).toPIVP.field
+    have : (saturatingPIVP cbtc.pivp U).toRealIVP.field
         (sol'.trajectory t) (Fin.last d)
         = (x t - y t) * ((U : ℝ) - y t) := by
       rw [h_eval, h_head_t]; rfl
@@ -2641,11 +2641,11 @@ lemma saturating_tracker_continuous_and_output_lt {d : ℕ} {α : ℝ}
           cbtc.sol.trajectory 0 i
         rw [saturatingPIVP_init_castSucc]
         show (cbtc.pivp.init i : ℝ) = cbtc.sol.trajectory 0 i
-        have h : cbtc.sol.trajectory 0 = cbtc.pivp.toPIVP.init := cbtc.sol.init_cond
+        have h : cbtc.sol.trajectory 0 = cbtc.pivp.toRealIVP.init := cbtc.sol.init_cond
         rw [h]; rfl
     have hy_deriv_Ico : ∀ τ ∈ Set.Ico (0 : ℝ) T,
         HasDerivAt sol'.trajectory
-          ((saturatingPIVP cbtc.pivp U).toPIVP.field (sol'.trajectory τ)) τ := by
+          ((saturatingPIVP cbtc.pivp U).toRealIVP.field (sol'.trajectory τ)) τ := by
       intro τ hτ; exact sol'.is_solution τ hτ.1
     obtain ⟨_, h_range_all⟩ :=
       saturating_agrees_on_Ico cbtc pcd U hU_nn hU_pos hT_pos sol'.trajectory
@@ -2891,12 +2891,12 @@ theorem saturating_tracker_convergence {d : ℕ} {α : ℝ}
     (cbtc : CertifiedBoundedTimeComputable d α)
     (pcd : PolyCRNDecomposition d cbtc.pivp)
     (U : ℚ) (hα_nn : 0 ≤ α) (hU_lo : α < (U : ℝ)) (hU_hi : (U : ℝ) < 1) :
-    ∃ (sol' : PIVP.Solution (saturatingPIVP cbtc.pivp U).toPIVP)
+    ∃ (sol' : RealIVP.Solution (saturatingPIVP cbtc.pivp U).toRealIVP)
       (μ' : TimeModulus),
       (∀ r : ℕ, ∀ t : ℝ, t > μ' r →
         |sol'.trajectory t (saturatingPIVP cbtc.pivp U).output - α|
           < Real.exp (-(r : ℝ))) ∧
-      (saturatingPIVP cbtc.pivp U).toPIVP.IsBounded sol'.trajectory ∧
+      (saturatingPIVP cbtc.pivp U).toRealIVP.IsBounded sol'.trajectory ∧
       (∀ σ : ℝ, 0 ≤ σ →
         0 ≤ sol'.trajectory σ (saturatingPIVP cbtc.pivp U).output ∧
         sol'.trajectory σ (saturatingPIVP cbtc.pivp U).output ≤ (U : ℝ)) ∧

@@ -32,15 +32,15 @@ A 1-species PIVP with `init = 1` and `field = 0` has constant-one trajectory,
 which converges to 1.  Its PCD is the trivial `prod = 0, degr = 0` (so
 `field = 0 = 0 − 0 · X`), with `init_nonneg` holding since `1 ≥ 0`. -/
 
-/-- The 1-species constant-one PolyPIVP: `x' = 0`, `x(0) = 1`. -/
-noncomputable def trivialOnePolyPIVP : PolyPIVP 1 where
+/-- The 1-species constant-one RationalPIVP: `x' = 0`, `x(0) = 1`. -/
+noncomputable def trivialOnePolyPIVP : RationalPIVP 1 where
   field := fun _ => 0
   init := fun _ => 1
   output := 0
 
 /-- The constant-one solution to `trivialOnePolyPIVP`. -/
 noncomputable def trivialOneSolution :
-    PIVP.Solution trivialOnePolyPIVP.toPIVP where
+    RealIVP.Solution trivialOnePolyPIVP.toRealIVP where
   trajectory := fun _ _ => 1
   init_cond := by
     funext i
@@ -48,7 +48,7 @@ noncomputable def trivialOneSolution :
     simp [trivialOnePolyPIVP]
   is_solution := by
     intro t _
-    have hfield : trivialOnePolyPIVP.toPIVP.field (fun _ : Fin 1 => (1 : ℝ)) =
+    have hfield : trivialOnePolyPIVP.toRealIVP.field (fun _ : Fin 1 => (1 : ℝ)) =
         (fun _ : Fin 1 => (0 : ℝ)) := by
       funext i
       change (trivialOnePolyPIVP.field i).eval₂ (Rat.castHom ℝ)
@@ -155,28 +155,28 @@ theorem btc_to_cbtc_pcd_of_unit_interval {d : ℕ} [NeZero d] {α : ℝ}
       -- 1. Invoke the dual-rail converger.
       obtain ⟨solDR, B, hB_pos, h_nonneg, h_bnd, _h_id, h_cont, h_conv⟩ :=
         polynomialScaleDualRail_bounded_converges btc p h_field h_zero
-      -- 2. Define the two PolyPIVP copies with distinct output indices.
+      -- 2. Define the two RationalPIVP copies with distinct output indices.
       let uOut : Fin (2 * d) := ⟨2 * btc.pivp.output.val, by
         have := btc.pivp.output.isLt; omega⟩
       let vOut : Fin (2 * d) := ⟨2 * btc.pivp.output.val + 1, by
         have := btc.pivp.output.isLt; omega⟩
-      let Px : PolyPIVP (2 * d) :=
+      let Px : RationalPIVP (2 * d) :=
         { polynomialScaleDualRail d p with output := uOut }
-      let Py : PolyPIVP (2 * d) :=
+      let Py : RationalPIVP (2 * d) :=
         { polynomialScaleDualRail d p with output := vOut }
-      -- 3. The solDR is a solution of both Px.toPIVP and Py.toPIVP since
-      --    toPIVP.field/init only depend on .field/.init.  Rebuild the
-      --    `PIVP.Solution` structures so the types align.
-      let solX : PIVP.Solution Px.toPIVP :=
+      -- 3. The solDR is a solution of both Px.toRealIVP and Py.toRealIVP since
+      --    toRealIVP.field/init only depend on .field/.init.  Rebuild the
+      --    `RealIVP.Solution` structures so the types align.
+      let solX : RealIVP.Solution Px.toRealIVP :=
         { trajectory := solDR.trajectory
           init_cond := solDR.init_cond
           is_solution := solDR.is_solution }
-      let solY : PIVP.Solution Py.toPIVP :=
+      let solY : RealIVP.Solution Py.toRealIVP :=
         { trajectory := solDR.trajectory
           init_cond := solDR.init_cond
           is_solution := solDR.is_solution }
       -- 4. Boundedness (pi-norm) of solDR on [0,∞).
-      have hXbd : Px.toPIVP.IsBounded solX.trajectory := by
+      have hXbd : Px.toRealIVP.IsBounded solX.trajectory := by
         refine ⟨B, hB_pos, ?_⟩
         intro t ht
         rw [pi_norm_le_iff_of_nonneg hB_pos.le]
@@ -186,7 +186,7 @@ theorem btc_to_cbtc_pcd_of_unit_interval {d : ℕ} [NeZero d] {α : ℝ}
         have h2 := h_bnd t ht k
         rw [abs_of_nonneg h1]
         exact h2
-      have hYbd : Py.toPIVP.IsBounded solY.trajectory := hXbd
+      have hYbd : Py.toRealIVP.IsBounded solY.trajectory := hXbd
       -- 5. Continuity of solDR.
       have hXcont : Continuous solX.trajectory := h_cont
       have hYcont : Continuous solY.trajectory := h_cont

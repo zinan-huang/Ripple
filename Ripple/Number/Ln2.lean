@@ -32,7 +32,7 @@ namespace Ripple.Number
 open Real
 
 /-- The PIVP computing ln 2: dimension 3, output = component 0. -/
-noncomputable def ln2PIVP : Ripple.PIVP 3 where
+noncomputable def ln2PIVP : Ripple.RealIVP 3 where
   field := fun y => ![
     y 1 * y 2,            -- f' = v·r
     - y 1,                -- v' = -v

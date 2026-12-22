@@ -25,7 +25,7 @@ namespace Ripple.MaximalPIVP
 open Filter Set Topology MeasureTheory
 open scoped ENNReal
 
-variable {d : ℕ} {P : PolyPIVP d}
+variable {d : ℕ} {P : RationalPIVP d}
 
 /-- The half-open forward interval, including the infinite-endpoint case. -/
 def forwardInterval (T : ℝ≥0∞) : Set ℝ :=
@@ -63,7 +63,7 @@ private theorem real_time_above {T : ℝ≥0∞} {t : ℝ}
       _ = T := ENNReal.ofReal_toReal htop
 
 /-- A forward solution, with no assertion of maximality. -/
-structure ForwardSolution (P : PolyPIVP d) where
+structure ForwardSolution (P : RationalPIVP d) where
   lifetime : ℝ≥0∞
   positive : 0 < lifetime
   trajectory : ℝ → Fin d → ℝ
@@ -80,17 +80,17 @@ def ForwardSolution.Extends (v u : ForwardSolution P) : Prop :=
 def ForwardSolution.IsMaximal (u : ForwardSolution P) : Prop :=
   ∀ v : ForwardSolution P, v.Extends u → v.lifetime ≤ u.lifetime
 
-structure MaximalSolution (P : PolyPIVP d) extends ForwardSolution P where
+structure MaximalSolution (P : RationalPIVP d) extends ForwardSolution P where
   maximal : toForwardSolution.IsMaximal
 
-private theorem field_lipschitz (P : PolyPIVP d) :
+private theorem field_lipschitz (P : RationalPIVP d) :
     ∀ R : ℝ, 0 < R → ∃ L : ℝ, ∀ x y : Fin d → ℝ,
       ‖x‖ ≤ R → ‖y‖ ≤ R →
       ‖P.evalField x - P.evalField y‖ ≤ L * ‖x - y‖ :=
-  polyPIVP_field_locally_lipschitz P
+  RationalPIVP.field_locally_lipschitz P
 
 /-- A finite half-open solution is a forward solution. -/
-def ForwardSolution.ofIco (P : PolyPIVP d) (T : ℝ) (hT : 0 < T)
+def ForwardSolution.ofIco (P : RationalPIVP d) (T : ℝ) (hT : 0 < T)
     (y : ℝ → Fin d → ℝ)
     (hy : y 0 = fun i => (P.init i : ℝ))
     (hd : ∀ t ∈ Set.Ico 0 T, HasDerivAt y (P.evalField (y t)) t) :
@@ -103,7 +103,7 @@ def ForwardSolution.ofIco (P : PolyPIVP d) (T : ℝ) (hT : 0 < T)
     intro t ht
     exact hd t ⟨ht.1, (ENNReal.ofReal_lt_ofReal_iff hT).mp ht.2⟩
 
-def ForwardSolution.ofGlobal (s : PIVP.Solution P.toPIVP) :
+def ForwardSolution.ofGlobal (s : RealIVP.Solution P.toRealIVP) :
     ForwardSolution P where
   lifetime := ⊤
   positive := by simp
@@ -112,7 +112,7 @@ def ForwardSolution.ofGlobal (s : PIVP.Solution P.toPIVP) :
   ode := fun t ht => s.is_solution t ht.1
 
 def ForwardSolution.toGlobal (u : ForwardSolution P) (htop : u.lifetime = ⊤) :
-    PIVP.Solution P.toPIVP where
+    RealIVP.Solution P.toRealIVP where
   trajectory := u.trajectory
   init_cond := u.initial
   is_solution := by
@@ -120,7 +120,7 @@ def ForwardSolution.toGlobal (u : ForwardSolution P) (htop : u.lifetime = ⊤) :
     apply u.ode t
     exact ⟨ht, by simp [htop]⟩
 
-private theorem agree_at (P : PolyPIVP d)
+private theorem agree_at (P : RationalPIVP d)
     {y z : ℝ → Fin d → ℝ} {t : ℝ} (ht : 0 ≤ t)
     (hy : y 0 = fun i => (P.init i : ℝ))
     (hz : z 0 = fun i => (P.init i : ℝ))
@@ -163,15 +163,15 @@ theorem ForwardSolution.agree (u v : ForwardSolution P) {t : ℝ}
       (ENNReal.ofReal_le_ofReal hs.2).trans_lt hv.2⟩
 
 /-- The polynomial global solution is unique on nonnegative time. -/
-theorem global_solution_unique (P : PolyPIVP d)
-    (s t : PIVP.Solution P.toPIVP) :
+theorem global_solution_unique (P : RationalPIVP d)
+    (s t : RealIVP.Solution P.toRealIVP) :
     Set.EqOn s.trajectory t.trajectory (Set.Ici 0) := by
   intro a ha
   exact agree_at P ha s.init_cond t.init_cond
     (fun b hb => s.is_solution b hb.1)
     (fun b hb => t.is_solution b hb.1)
 
-private theorem local_solution (P : PolyPIVP d) :
+private theorem local_solution (P : RationalPIVP d) :
     ∃ T : ℝ, 0 < T ∧ ∃ y : ℝ → Fin d → ℝ,
       y 0 = (fun i => (P.init i : ℝ)) ∧
       ∀ t ∈ Set.Ico 0 T, HasDerivAt y (P.evalField (y t)) t := by
@@ -187,7 +187,7 @@ private theorem local_solution (P : PolyPIVP d) :
   exact ⟨ε, hε, y, hy, hyd⟩
 
 /-- Uniform continuation from any bounded endpoint of any forward solution. -/
-theorem uniform_forward_extension (P : PolyPIVP d) (M : ℝ) (hM : 0 ≤ M) :
+theorem uniform_forward_extension (P : RationalPIVP d) (M : ℝ) (hM : 0 ≤ M) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ u : ForwardSolution P, ∀ t : ℝ,
       t ∈ forwardInterval u.lifetime → ‖u.trajectory t‖ ≤ M →
       ∃ v : ForwardSolution P,
@@ -213,7 +213,7 @@ theorem uniform_forward_extension (P : PolyPIVP d) (M : ℝ) (hM : 0 ≤ M) :
   exact (hγβ s hs.1).trans (hagree s hs)
 
 /-- Existence by the supremum of all forward existence intervals. -/
-theorem exists_maximal (P : PolyPIVP d) : Nonempty (MaximalSolution P) := by
+theorem exists_maximal (P : RationalPIVP d) : Nonempty (MaximalSolution P) := by
   classical
   obtain ⟨T, hT, b, hb, hbd⟩ := local_solution P
   let base : ForwardSolution P := ForwardSolution.ofIco P T hT b hb hbd
@@ -366,7 +366,7 @@ theorem MaximalSolution.not_bddAbove_of_finite (u : MaximalSolution P)
 
 /-- A global forward solution exists exactly when the maximal lifespan is infinite. -/
 theorem MaximalSolution.lifetime_eq_top_iff (u : MaximalSolution P) :
-    u.lifetime = ⊤ ↔ Nonempty (PIVP.Solution P.toPIVP) := by
+    u.lifetime = ⊤ ↔ Nonempty (RealIVP.Solution P.toRealIVP) := by
   constructor
   · intro h
     exact ⟨u.toForwardSolution.toGlobal h⟩
@@ -412,7 +412,7 @@ structure TimeChange (u : MaximalSolution P) (N : ℕ) where
 
 /-- The displacement-versus-clock argument, separated from maximality.
 This is the estimate used in `SurrogateCompilationBlowup.lean`. -/
-private theorem clock_unbounded (P : PolyPIVP d) {N : ℕ}
+private theorem clock_unbounded (P : RationalPIVP d) {N : ℕ}
     (hN : Even N) (hdeg : ∀ i, (P.field i).totalDegree ≤ N)
     {T : ℝ} (y : ℝ → Fin d → ℝ)
     (hc : ContinuousOn y (Set.Iio T))
@@ -646,14 +646,14 @@ theorem TimeChange.coordinate_limit {u : MaximalSolution P} {N : ℕ}
 theorem TimeChange.compiled_solution {u : MaximalSolution P} {N : ℕ}
     (tc : TimeChange u N) (hN : Even N)
     (hdeg : ∀ i, (P.field i).totalDegree ≤ N) :
-    ∃ sol : PIVP.Solution (P.jointSurrogateCompile N).toPIVP,
+    ∃ sol : RealIVP.Solution (P.jointSurrogateCompile N).toRealIVP,
       Continuous sol.trajectory ∧
       (∀ τ, 0 ≤ τ → sol.trajectory τ (P.jointSurrogateCompile N).output =
         u.trajectory (tc.inverse τ) P.output) ∧
       (∀ τ, 0 ≤ τ → ∀ a : SurrogateIndex d N,
         sol.trajectory τ (surrogateCoord a) =
           jointSurrogate N a (u.trajectory (tc.inverse τ))) ∧
-      (∀ other : PIVP.Solution (P.jointSurrogateCompile N).toPIVP,
+      (∀ other : RealIVP.Solution (P.jointSurrogateCompile N).toRealIVP,
         Set.EqOn other.trajectory sol.trajectory (Set.Ici 0)) := by
   obtain ⟨sol, hout, hsur, hc⟩ :=
     P.jointSurrogateCompile_solution_of_curve hN hdeg

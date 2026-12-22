@@ -182,7 +182,7 @@ matching lower bound on `|z₁-z(t)|` and a sufficiently fast decay rate; the
 existing F6 upper bound alone has the opposite inequality direction. -/
 def AperyPIVPRatioTracking
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP) : Prop :=
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP) : Prop :=
   ∃ K_track : ℝ, 0 < K_track ∧
     ∀ t : ℝ, 0 ≤ t →
       |sol.trajectory t apery_iR -
@@ -196,7 +196,7 @@ This is the algebraic core of the split: the proof is only the triangle
 inequality plus the two `3/2`-scale hypotheses. -/
 theorem aperyConifoldThreeHalvesBound_of_global_split
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
     (hf : AperyFrobeniusRatioBoundGlobalized)
     (ht : AperyPIVPRatioTracking init sol)
     (hz_in_disk :
@@ -242,7 +242,7 @@ the `3/2`-order conifold estimate from the globalized Frobenius bound and
 PIVP tracking, then feed it to the existing exponential-upgrade lemma. -/
 theorem apery_three_halves_bound_exponential_of_globalized_ratio_bound
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
     (hz_exp : ∃ C lam : ℝ, 0 < C ∧ 0 < lam ∧
       ∀ t : ℝ, 0 ≤ t →
         |aperyConifoldZ1 - sol.trajectory t apery_iZ|
@@ -267,7 +267,7 @@ local Frobenius disk gives a global estimate for every `z ∈ (0, z₁)`, while
 still being exactly what the trajectory-level F5 bridge needs. -/
 def AperyFrobeniusRatioBoundAlong
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP) : Prop :=
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP) : Prop :=
   ∃ K_frob : ℝ, 0 < K_frob ∧
     ∀ t : ℝ, 0 ≤ t →
       |aperyAnalyticRatio (sol.trajectory t apery_iZ) - aperyZeta3Series|
@@ -281,7 +281,7 @@ This is the same triangle-inequality argument as
 Frobenius bound along `z(t)`. -/
 theorem aperyConifoldThreeHalvesBound_of_along_split
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
     (hf : AperyFrobeniusRatioBoundAlong init sol)
     (ht : AperyPIVPRatioTracking init sol) :
     AperyConifoldThreeHalvesBound init sol := by
@@ -321,7 +321,7 @@ strictness at the upper endpoint is Picard uniqueness against the equilibrium
 `z ≡ z₁`. -/
 theorem apery_z_in_disk
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
     (hz_init : (0 : ℝ) < ((init apery_iZ : ℚ) : ℝ) ∧
       ((init apery_iZ : ℚ) : ℝ) < aperyConifoldZ1) :
     ∀ t : ℝ, 0 ≤ t →
@@ -333,16 +333,16 @@ theorem apery_z_in_disk
 compact time interval. -/
 lemma apery_z_coordinate_continuousOn_Icc
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
     (T : ℝ) :
     ContinuousOn (fun t : ℝ => sol.trajectory t apery_iZ)
       (Set.Icc (0 : ℝ) T) := by
   intro t ht
   have h_ode : HasDerivAt sol.trajectory
-      ((apery8VarPolyPIVP init).toPIVP.field (sol.trajectory t)) t :=
+      ((apery8VarPolyPIVP init).toRealIVP.field (sol.trajectory t)) t :=
     sol.is_solution t ht.1
   have h_z : HasDerivAt (fun u : ℝ => sol.trajectory u apery_iZ)
-      ((apery8VarPolyPIVP init).toPIVP.field (sol.trajectory t) apery_iZ) t :=
+      ((apery8VarPolyPIVP init).toRealIVP.field (sol.trajectory t) apery_iZ) t :=
     hasDerivAt_pi.mp h_ode apery_iZ
   exact h_z.continuousAt.continuousWithinAt
 
@@ -381,7 +381,7 @@ lemma apery_exp_decay_eventually_below
 of `(0, z₁)` containing the `z`-image. -/
 lemma aperyTrajectory_prewindow_Icc_bounds
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
     (T₀ : ℝ) (hT₀ : 0 ≤ T₀)
     (hz_in_disk :
       ∀ τ : ℝ, 0 ≤ τ →
@@ -422,8 +422,8 @@ facts:
 -/
 theorem aperyTrajectory_local_F6_compact_along_bound
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
-    (hbdd : (apery8VarPolyPIVP init).toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
+    (hbdd : (apery8VarPolyPIVP init).toRealIVP.IsBounded sol.trajectory)
     (hz_init : (0 : ℝ) < ((init apery_iZ : ℚ) : ℝ) ∧
                  ((init apery_iZ : ℚ) : ℝ) < aperyConifoldZ1)
     (hf : AperyFrobeniusRatioBound)
@@ -528,8 +528,8 @@ series ratio and non-vanishing of `A''` on compact subintervals of
 `(0, z₁)`. -/
 theorem aperyFrobeniusRatioBound_along_of_local_F6_compact
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
-    (hbdd : (apery8VarPolyPIVP init).toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
+    (hbdd : (apery8VarPolyPIVP init).toRealIVP.IsBounded sol.trajectory)
     (hz_init : (0 : ℝ) < ((init apery_iZ : ℚ) : ℝ) ∧
                  ((init apery_iZ : ℚ) : ℝ) < aperyConifoldZ1)
     (hf : AperyFrobeniusRatioBound) :
@@ -545,8 +545,8 @@ only remaining explicit input is the normalized PIVP tracking statement.
 -/
 theorem aperyConifoldThreeHalvesBound_of_split
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
-    (hbdd : (apery8VarPolyPIVP init).toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
+    (hbdd : (apery8VarPolyPIVP init).toRealIVP.IsBounded sol.trajectory)
     (hz_init : (0 : ℝ) < ((init apery_iZ : ℚ) : ℝ) ∧
                  ((init apery_iZ : ℚ) : ℝ) < aperyConifoldZ1)
     (hf : AperyFrobeniusRatioBound)

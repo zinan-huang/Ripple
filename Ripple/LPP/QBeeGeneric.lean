@@ -51,13 +51,13 @@ namespace QBeeCertificate
 variable {n k : ℕ} (cert : QBeeCertificate n k)
 
 /-- The original PIVP carried by a QBee certificate. -/
-noncomputable def origPIVP (init : Fin n → ℝ) (output : Fin n) : PIVP n where
+noncomputable def origPIVP (init : Fin n → ℝ) (output : Fin n) : RealIVP n where
   field := cert.origField
   init := init
   output := output
 
 /-- The quadratized PIVP carried by a QBee certificate. -/
-noncomputable def quadPIVP (init : Fin n → ℝ) (output : Fin (n + k)) : PIVP (n + k) where
+noncomputable def quadPIVP (init : Fin n → ℝ) (output : Fin (n + k)) : RealIVP (n + k) where
   field := cert.quadField
   init := cert.embed init
   output := output

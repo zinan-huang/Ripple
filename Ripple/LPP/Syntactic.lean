@@ -12,7 +12,7 @@
   The syntactic `SynPPBalance` stores explicit ℚ≥0 coefficients:
     f_r(x) = Σ_{i,j} c_{r,i,j} · x_i · x_j
 
-  This mirrors the PolyPIVP / PIVP distinction in Core/PIVP.lean.
+  This mirrors the RationalPIVP / PIVP distinction in Core/PIVP.lean.
 -/
 
 import Ripple.LPP.Defs

@@ -55,7 +55,7 @@ theorems only use it to compare dimensions.  New semantic consumers should
 use `TightSelectiveSpec` below. -/
 def SelectiveSpec (_p : Fin d → MvPolynomial (Fin d) ℚ)
     (_R : Set (Fin d)) (d' : ℕ) : Prop :=
-  ∃ (system : PolyPIVP d'),
+  ∃ (system : RationalPIVP d'),
     (∀ i : Fin d', IsWellFormed system.field i) ∧
     (∀ (sol_orig : ℝ → Fin d → ℝ) (β : ℝ),
       (∀ t ≥ (0 : ℝ), ∀ i, |sol_orig t i| ≤ β) →
@@ -98,7 +98,7 @@ compiler can additionally prove that its decoder rails exactly those
 coordinates. -/
 def TightSelectiveSpec (p : Fin d → MvPolynomial (Fin d) ℚ)
     (_R : Set (Fin d)) (y₀ : Fin d → ℚ) (d' : ℕ) : Prop :=
-  ∃ (system : PolyPIVP d') (decode : (Fin d' → ℝ) → Fin d → ℝ),
+  ∃ (system : RationalPIVP d') (decode : (Fin d' → ℝ) → Fin d → ℝ),
     (∀ i : Fin d', IsWellFormed system.field i) ∧
     decode (fun K ↦ (system.init K : ℝ)) = (fun i ↦ (y₀ i : ℝ)) ∧
     (∀ (sol_orig : ℝ → Fin d → ℝ) (beta : ℝ),

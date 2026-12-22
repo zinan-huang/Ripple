@@ -5,6 +5,35 @@ Ongoing public-facing changes belong in [`CHANGELOG.md`](CHANGELOG.md);
 Technical Report handling, version namespaces, and the release procedure are
 defined in [`MAINTENANCE.md`](MAINTENANCE.md).
 
+## r2026.12 — 2026-12-21 (initial value problem names, a subfield theorem, paper index)
+
+The general initial value problem `Ripple.PIVP`, whose vector field and initial state may be
+any real data, is now `Ripple.RealIVP`. The polynomial problem `Ripple.PolyPIVP`, with
+rational coefficients and rational initial values, is now `Ripple.RationalPIVP`, and
+`P.toRealIVP` evaluates it over ℝ. The old names suggested that the general type was
+polynomial, although a computability claim needs the rational data of the second type. The
+import `Ripple.Core.PIVP` keeps its name, and so do the separate coefficient-parametric
+`GPAC.PIVP K` and named systems such as `fermiPIVP`. No statement changed apart from the
+names. Code that uses the old names must be updated: see the
+[migration guide](docs/INITIAL_VALUE_PROBLEMS.md) and the qualified names in
+[`docs/refactor/RENAMES.tsv`](docs/refactor/RENAMES.tsv).
+
+`Ripple.realtime_subfield` states that the real-time computable numbers form a subfield of ℝ
+(Theorem 4.9 of Huang, Klinge, Lathrop, Li and Lutz, 2019). The class is that of certified
+computations with a linear time modulus, which `isRealTimeComputable_iff_rtgpac` identifies
+with the real-time GPAC class.
+
+[`PAPERS.md`](PAPERS.md) links 198 declarations in 130 modules to 44 groups of sources and
+notes hypotheses, corrections and extensions. `python3 scripts/check_papers.py` checks its links.
+
+### Verification
+
+The release sources were built from scratch on one NERSC Perlmutter CPU node (job 63642692) on
+Lean v4.33.0 with Mathlib from the cache: 11122 jobs in 67 minutes, no error, no `sorry`, all
+1962 Ripple and 452 `Tri` modules. `#print axioms` of 246 declarations, including
+`realtime_subfield`, the renamed declarations and every declaration linked in `PAPERS.md`,
+prints only `propext`, `Classical.choice` and `Quot.sound`.
+
 ## r2026.11.11 — 2026-11-27 (counting and measure; agent scheduler and configuration chain)
 
 Model checking computes probabilities of a population protocol by counting scheduler words:

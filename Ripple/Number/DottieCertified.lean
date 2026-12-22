@@ -18,7 +18,7 @@
           u₂' = Z' = Y·(Y − x) = (u₁ + 1)² − (u₁ + 1)·u₀
                                 = u₁² + 2·u₁ + 1 − u₀·u₁ − u₀
 
-      Build `dottieShiftedPolyPIVP : PolyPIVP 3` with these polynomials, the
+      Build `dottieShiftedPolyPIVP : RationalPIVP 3` with these polynomials, the
       shifted initial condition, and output index `0`. Since the output is
       still the `x` coordinate, its convergence to `dottieNumber` is inherited
       verbatim from `dottieScalarSol_convergence`.
@@ -42,7 +42,7 @@ open Ripple
 open MvPolynomial
 open Real
 
-/-! ## The shifted PolyPIVP (zero-init variant of `dottiePolyPIVP`)
+/-! ## The shifted RationalPIVP (zero-init variant of `dottiePolyPIVP`)
 
   State `(u₀, u₁, u₂) = (x, Y − 1, Z)`. The original field on `(x, Y, Z)` is
     x' = Y − x,  Y' = Z·(x − Y),  Z' = Y·(Y − x).
@@ -53,7 +53,7 @@ open Real
 -/
 
 /-- The shifted (zero-init) syntactic polynomial PIVP for the Dottie number. -/
-noncomputable def dottieShiftedPolyPIVP : Ripple.PolyPIVP 3 where
+noncomputable def dottieShiftedPolyPIVP : Ripple.RationalPIVP 3 where
   field := fun i =>
     match i with
     | ⟨0, _⟩ => X 1 - X 0 + C 1
@@ -91,13 +91,13 @@ noncomputable def dottieShiftedTrajectory : ℝ → Fin 3 → ℝ := fun t =>
 
 /-- Direct evaluation of the shifted field at a real state. -/
 theorem dottieShiftedPolyPIVP_evalField_eq (x : Fin 3 → ℝ) (i : Fin 3) :
-    dottieShiftedPolyPIVP.toPIVP.field x i =
+    dottieShiftedPolyPIVP.toRealIVP.field x i =
       (match i with
         | (0 : Fin 3) => x 1 - x 0 + 1
         | (1 : Fin 3) => x 2 * x 0 - x 2 * x 1 - x 2
         | (2 : Fin 3) => x 1 * x 1 + 2 * x 1 + 1 - x 0 * x 1 - x 0) := by
   show dottieShiftedPolyPIVP.evalField x i = _
-  unfold PolyPIVP.evalField
+  unfold RationalPIVP.evalField
   fin_cases i
   · show ((X 1 - X 0 + C 1 : MvPolynomial (Fin 3) ℚ)).eval₂ (Rat.castHom ℝ) x
       = x 1 - x 0 + 1
@@ -118,7 +118,7 @@ field equation. Derived from `dottieTrajectory_hasDerivAt` using the chain
 rule on `cos(x(t))` and `sin(x(t))`. -/
 lemma dottieShiftedTrajectory_hasDerivAt (t : ℝ) (ht : 0 ≤ t) :
     HasDerivAt dottieShiftedTrajectory
-      (dottieShiftedPolyPIVP.toPIVP.field (dottieShiftedTrajectory t)) t := by
+      (dottieShiftedPolyPIVP.toRealIVP.field (dottieShiftedTrajectory t)) t := by
   apply hasDerivAt_pi.mpr
   intro i
   set x := dottieScalarSol t with hx_def
@@ -138,8 +138,8 @@ lemma dottieShiftedTrajectory_hasDerivAt (t : ℝ) (ht : 0 ≤ t) :
   fin_cases i
   · -- i = 0: u₀' = cos(x) − x.
     show HasDerivAt (fun s => dottieShiftedTrajectory s 0)
-      (dottieShiftedPolyPIVP.toPIVP.field (dottieShiftedTrajectory t) 0) t
-    have hfield : dottieShiftedPolyPIVP.toPIVP.field (dottieShiftedTrajectory t) 0
+      (dottieShiftedPolyPIVP.toRealIVP.field (dottieShiftedTrajectory t) 0) t
+    have hfield : dottieShiftedPolyPIVP.toRealIVP.field (dottieShiftedTrajectory t) 0
         = Real.cos x - x := by
       rw [dottieShiftedPolyPIVP_evalField_eq]
       show dottieShiftedTrajectory t 1 - dottieShiftedTrajectory t 0 + 1
@@ -154,8 +154,8 @@ lemma dottieShiftedTrajectory_hasDerivAt (t : ℝ) (ht : 0 ≤ t) :
     exact hx_deriv
   · -- i = 1: u₁' = −sin(x) · (cos x − x).
     show HasDerivAt (fun s => dottieShiftedTrajectory s 1)
-      (dottieShiftedPolyPIVP.toPIVP.field (dottieShiftedTrajectory t) 1) t
-    have hfield : dottieShiftedPolyPIVP.toPIVP.field (dottieShiftedTrajectory t) 1
+      (dottieShiftedPolyPIVP.toRealIVP.field (dottieShiftedTrajectory t) 1) t
+    have hfield : dottieShiftedPolyPIVP.toRealIVP.field (dottieShiftedTrajectory t) 1
         = -Real.sin x * (Real.cos x - x) := by
       rw [dottieShiftedPolyPIVP_evalField_eq]
       show dottieShiftedTrajectory t 2 * dottieShiftedTrajectory t 0
@@ -177,8 +177,8 @@ lemma dottieShiftedTrajectory_hasDerivAt (t : ℝ) (ht : 0 ≤ t) :
     exact this
   · -- i = 2: u₂' = cos(x) · (cos x − x).
     show HasDerivAt (fun s => dottieShiftedTrajectory s 2)
-      (dottieShiftedPolyPIVP.toPIVP.field (dottieShiftedTrajectory t) 2) t
-    have hfield : dottieShiftedPolyPIVP.toPIVP.field (dottieShiftedTrajectory t) 2
+      (dottieShiftedPolyPIVP.toRealIVP.field (dottieShiftedTrajectory t) 2) t
+    have hfield : dottieShiftedPolyPIVP.toRealIVP.field (dottieShiftedTrajectory t) 2
         = Real.cos x * (Real.cos x - x) := by
       rw [dottieShiftedPolyPIVP_evalField_eq]
       show dottieShiftedTrajectory t 1 * dottieShiftedTrajectory t 1
@@ -198,14 +198,14 @@ lemma dottieShiftedTrajectory_hasDerivAt (t : ℝ) (ht : 0 ≤ t) :
 
 /-- Initial condition matches. -/
 lemma dottieShiftedTrajectory_init :
-    dottieShiftedTrajectory 0 = dottieShiftedPolyPIVP.toPIVP.init := by
+    dottieShiftedTrajectory 0 = dottieShiftedPolyPIVP.toRealIVP.init := by
   rw [dottieShiftedTrajectory_zero]
   ext i
-  fin_cases i <;> simp [dottieShiftedPolyPIVP, PolyPIVP.toPIVP]
+  fin_cases i <;> simp [dottieShiftedPolyPIVP, RationalPIVP.toRealIVP]
 
-/-- The `PIVP.Solution` bundle for the shifted PIVP. -/
+/-- The `RealIVP.Solution` bundle for the shifted PIVP. -/
 noncomputable def dottieShiftedSolution :
-    Ripple.PIVP.Solution dottieShiftedPolyPIVP.toPIVP where
+    Ripple.RealIVP.Solution dottieShiftedPolyPIVP.toRealIVP where
   trajectory := dottieShiftedTrajectory
   init_cond := dottieShiftedTrajectory_init
   is_solution := dottieShiftedTrajectory_hasDerivAt
@@ -213,7 +213,7 @@ noncomputable def dottieShiftedSolution :
 /-! ## Boundedness of the shifted trajectory -/
 
 lemma dottieShiftedTrajectory_bounded :
-    dottieShiftedPolyPIVP.toPIVP.IsBounded dottieShiftedTrajectory := by
+    dottieShiftedPolyPIVP.toRealIVP.IsBounded dottieShiftedTrajectory := by
   refine ⟨3, by norm_num, ?_⟩
   intro t ht
   rw [pi_norm_le_iff_of_nonneg (by norm_num : (0:ℝ) ≤ 3)]
@@ -242,16 +242,16 @@ lemma dottieShiftedTrajectory_bounded :
 /-- The `SemanticBTC` bundle for the shifted Dottie PIVP. -/
 noncomputable def dottieShiftedBTC :
     Ripple.SemanticBTC 3 dottieNumber where
-  pivp := dottieShiftedPolyPIVP.toPIVP
+  pivp := dottieShiftedPolyPIVP.toRealIVP
   sol := dottieShiftedSolution
   modulus := fun r => (r : ℝ) + 1
   bounded := dottieShiftedTrajectory_bounded
   convergence := by
     intro r t ht
     -- Output coordinate is 0 = the scalar solution; same convergence as `dottieBTC`.
-    show |dottieShiftedSolution.trajectory t dottieShiftedPolyPIVP.toPIVP.output
+    show |dottieShiftedSolution.trajectory t dottieShiftedPolyPIVP.toRealIVP.output
           - dottieNumber| < Real.exp (-(r : ℝ))
-    have hout : dottieShiftedPolyPIVP.toPIVP.output = (0 : Fin 3) := rfl
+    have hout : dottieShiftedPolyPIVP.toRealIVP.output = (0 : Fin 3) := rfl
     rw [hout]
     have hcoord : dottieShiftedSolution.trajectory t 0 = dottieScalarSol t := rfl
     rw [hcoord]
@@ -284,15 +284,15 @@ noncomputable def dottieShiftedFieldPoly : Fin 3 → MvPolynomial (Fin 3) ℚ :=
 lemma dottieShiftedBTC_h_field (y : Fin 3 → ℝ) (i : Fin 3) :
     dottieShiftedBTC.pivp.field y i
       = (dottieShiftedFieldPoly i).eval₂ (Rat.castHom ℝ) y := by
-  show dottieShiftedPolyPIVP.toPIVP.field y i = _
+  show dottieShiftedPolyPIVP.toRealIVP.field y i = _
   show dottieShiftedPolyPIVP.evalField y i = _
-  unfold PolyPIVP.evalField dottieShiftedPolyPIVP dottieShiftedFieldPoly
+  unfold RationalPIVP.evalField dottieShiftedPolyPIVP dottieShiftedFieldPoly
   fin_cases i <;> rfl
 
 /-- The shifted PIVP has zero initial conditions. -/
 lemma dottieShiftedBTC_h_zero : ∀ j, dottieShiftedBTC.pivp.init j = 0 := by
   intro j
-  show (dottieShiftedPolyPIVP.toPIVP.init j : ℝ) = 0
+  show (dottieShiftedPolyPIVP.toRealIVP.init j : ℝ) = 0
   show ((dottieShiftedPolyPIVP.init j : ℚ) : ℝ) = 0
   fin_cases j <;> simp [dottieShiftedPolyPIVP]
 

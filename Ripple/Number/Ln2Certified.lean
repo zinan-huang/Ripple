@@ -40,10 +40,10 @@ open Ripple
 open MvPolynomial
 open Real
 
-/-! ## The syntactic PolyPIVP for log 2 -/
+/-! ## The syntactic RationalPIVP for log 2 -/
 
-/-- The syntactic `PolyPIVP 3` whose semantic image is `ln2PIVP`. -/
-noncomputable def ln2PolyPIVP : PolyPIVP 3 where
+/-- The syntactic `RationalPIVP 3` whose semantic image is `ln2PIVP`. -/
+noncomputable def ln2PolyPIVP : RationalPIVP 3 where
   field := fun i =>
     match i with
     | 0 => X 1 * X 2
@@ -60,9 +60,9 @@ noncomputable def ln2PolyPIVP : PolyPIVP 3 where
 
 /-- The evaluated polynomial field matches the semantic `ln2PIVP` field. -/
 theorem ln2PolyPIVP_evalField_eq (x : Fin 3 → ℝ) (i : Fin 3) :
-    ln2PolyPIVP.toPIVP.field x i = ln2PIVP.field x i := by
+    ln2PolyPIVP.toRealIVP.field x i = ln2PIVP.field x i := by
   show ln2PolyPIVP.evalField x i = ln2PIVP.field x i
-  unfold PolyPIVP.evalField
+  unfold RationalPIVP.evalField
   fin_cases i
   · show ((X 1 * X 2 : MvPolynomial (Fin 3) ℚ)).eval₂ (Rat.castHom ℝ) x =
         ln2PIVP.field x 0
@@ -80,7 +80,7 @@ theorem ln2PolyPIVP_evalField_eq (x : Fin 3 → ℝ) (i : Fin 3) :
 
 /-- Initial condition matches. -/
 theorem ln2PolyPIVP_init_eq (i : Fin 3) :
-    (ln2PolyPIVP.toPIVP.init i : ℝ) = ln2PIVP.init i := by
+    (ln2PolyPIVP.toRealIVP.init i : ℝ) = ln2PIVP.init i := by
   show ((ln2PolyPIVP.init i : ℚ) : ℝ) = ln2PIVP.init i
   fin_cases i <;> simp [ln2PolyPIVP, ln2PIVP]
 
@@ -154,10 +154,10 @@ theorem ln2SolutionExt_continuous : Continuous ln2SolutionExt := by
 
 /-! ## Solution bundle -/
 
-/-- `ln2SolutionExt` is a semantic solution of `ln2PolyPIVP.toPIVP`.
+/-- `ln2SolutionExt` is a semantic solution of `ln2PolyPIVP.toRealIVP`.
 On `t ≥ 0` it equals `ln2Solution`, and we reuse the derivative chain of
 `Ripple.Number.Ln2`. -/
-noncomputable def ln2PolySolution : PIVP.Solution ln2PolyPIVP.toPIVP where
+noncomputable def ln2PolySolution : RealIVP.Solution ln2PolyPIVP.toRealIVP where
   trajectory := ln2SolutionExt
   init_cond := by
     funext i
@@ -166,7 +166,7 @@ noncomputable def ln2PolySolution : PIVP.Solution ln2PolyPIVP.toPIVP where
     rw [ln2PolyPIVP_init_eq]
   is_solution := fun t ht => by
     -- Rewrite syntactic field to semantic field.
-    have hfield_eq : ln2PolyPIVP.toPIVP.field (ln2SolutionExt t)
+    have hfield_eq : ln2PolyPIVP.toRealIVP.field (ln2SolutionExt t)
         = ln2PIVP.field (ln2SolutionExt t) := by
       funext i; exact ln2PolyPIVP_evalField_eq _ i
     rw [hfield_eq]
@@ -224,7 +224,7 @@ noncomputable def ln2PolySolution : PIVP.Solution ln2PolyPIVP.toPIVP where
 
 /-- Boundedness transported through the trajectory extension. For `t ≥ 0`,
 `ln2SolutionExt t = ln2Solution t`, and `ln2_bounded` gives the bound. -/
-theorem ln2PolyPIVP_bounded : ln2PolyPIVP.toPIVP.IsBounded ln2SolutionExt := by
+theorem ln2PolyPIVP_bounded : ln2PolyPIVP.toRealIVP.IsBounded ln2SolutionExt := by
   obtain ⟨M, hM_pos, hM_bound⟩ := ln2_bounded
   refine ⟨M, hM_pos, ?_⟩
   intro t ht

@@ -1,13 +1,13 @@
 /-
   Ripple.Core.InitShift — DNA 25 semantic zero-init reduction
 
-  Formalizes [RTCRN2] Theorem 3 at the semantic `PIVP` / `SemanticBTC`
+  Formalizes [RTCRN2] Theorem 3 at the semantic `RealIVP` / `SemanticBTC`
   level: given a PIVP `y' = p(y)`, `y(0) = y₀` computing `α`, the substitution
   `ẑ(t) := y(t) − y₀` produces a zero-init PIVP `ẑ' = p̂(ẑ)` with
   `p̂(z) := p(z + y₀)`, computing `α − y₀.output`.
 
-  At the semantic level this is a direct change of variables. The syntactic `PolyPIVP`
-  variant (`PolyPIVP.shiftToZero`, `CertifiedBoundedTimeComputable.shiftToZero`) keeps the
+  At the semantic level this is a direct change of variables. The syntactic `RationalPIVP`
+  variant (`RationalPIVP.shiftToZero`, `CertifiedBoundedTimeComputable.shiftToZero`) keeps the
   rational coefficients explicit through `MvPolynomial.bind₁`.
 
   Reference: [RTCRN2] (Huang-Klinge-Lathrop, DNA 25, 2019) Theorem 3, pp. 11-12.
@@ -24,28 +24,28 @@ open Filter Topology
 
 /-- DNA 25 / [RTCRN2] Theorem 3 semantic zero-init shift. The new field
 `p̂(z) := p(z + y₀)` and the zero init `ẑ(0) = 0` give `ẑ(t) = y(t) − y₀`. -/
-noncomputable def PIVP.shiftToZero {d : ℕ} (P : PIVP d) : PIVP d where
+noncomputable def RealIVP.shiftToZero {d : ℕ} (P : RealIVP d) : RealIVP d where
   field z := P.field (fun j => z j + P.init j)
   init _ := 0
   output := P.output
 
-@[simp] theorem PIVP.shiftToZero_output {d : ℕ} (P : PIVP d) :
+@[simp] theorem RealIVP.shiftToZero_output {d : ℕ} (P : RealIVP d) :
     P.shiftToZero.output = P.output := rfl
 
-@[simp] theorem PIVP.shiftToZero_init {d : ℕ} (P : PIVP d) (j : Fin d) :
+@[simp] theorem RealIVP.shiftToZero_init {d : ℕ} (P : RealIVP d) (j : Fin d) :
     P.shiftToZero.init j = 0 := rfl
 
-theorem PIVP.shiftToZero_field {d : ℕ} (P : PIVP d) (z : Fin d → ℝ) :
+theorem RealIVP.shiftToZero_field {d : ℕ} (P : RealIVP d) (z : Fin d → ℝ) :
     P.shiftToZero.field z = P.field (fun j => z j + P.init j) := rfl
 
 /-- Shifted trajectory: `ẑ(t) := y(t) − y₀` solves the shifted PIVP. -/
-noncomputable def PIVP.Solution.shift {d : ℕ} {P : PIVP d}
-    (sol : PIVP.Solution P) : PIVP.Solution P.shiftToZero where
+noncomputable def RealIVP.Solution.shift {d : ℕ} {P : RealIVP d}
+    (sol : RealIVP.Solution P) : RealIVP.Solution P.shiftToZero where
   trajectory t := fun j => sol.trajectory t j - P.init j
   init_cond := by
     funext j
     have h : sol.trajectory 0 j = P.init j := congr_fun sol.init_cond j
-    simp [PIVP.shiftToZero, h]
+    simp [RealIVP.shiftToZero, h]
   is_solution t ht := by
     -- Target derivative: `P.shiftToZero.field (shifted t)`.
     -- `P.shiftToZero.field (shifted t) = P.field (shifted t + P.init) = P.field (sol t)`
@@ -67,15 +67,15 @@ noncomputable def PIVP.Solution.shift {d : ℕ} {P : PIVP d}
       hasDerivAt_pi.mp (sol.is_solution t ht) j
     exact h_comp.sub_const (P.init j)
 
-@[simp] theorem PIVP.Solution.shift_trajectory {d : ℕ} {P : PIVP d}
-    (sol : PIVP.Solution P) (t : ℝ) (j : Fin d) :
+@[simp] theorem RealIVP.Solution.shift_trajectory {d : ℕ} {P : RealIVP d}
+    (sol : RealIVP.Solution P) (t : ℝ) (j : Fin d) :
     sol.shift.trajectory t j = sol.trajectory t j - P.init j := rfl
 
 /-! ## SemanticBTC-level shift -/
 
 /-- Shifted trajectory inherits a uniform norm bound (with an enlarged constant). -/
-theorem PIVP.shiftToZero_isBounded {d : ℕ} (P : PIVP d)
-    (sol : PIVP.Solution P) (hbd : P.IsBounded sol.trajectory) :
+theorem RealIVP.shiftToZero_isBounded {d : ℕ} (P : RealIVP d)
+    (sol : RealIVP.Solution P) (hbd : P.IsBounded sol.trajectory) :
     P.shiftToZero.IsBounded sol.shift.trajectory := by
   obtain ⟨M, hMpos, hM⟩ := hbd
   refine ⟨M + ‖P.init‖ + 1, by positivity, fun t ht => ?_⟩
@@ -107,7 +107,7 @@ noncomputable def SemanticBTC.shiftToZero {d : ℕ} {α : ℝ}
         btc.sol.shift.trajectory t btc.pivp.shiftToZero.output
             - (α - btc.pivp.init btc.pivp.output)
           = btc.sol.trajectory t btc.pivp.output - α := by
-      simp [PIVP.Solution.shift_trajectory, PIVP.shiftToZero_output]
+      simp [RealIVP.Solution.shift_trajectory, RealIVP.shiftToZero_output]
     rw [h_eq]
     exact btc.convergence r t ht
 
@@ -124,24 +124,24 @@ theorem SemanticBTC.shiftToZero_zero_output_init {d : ℕ} {α : ℝ}
     (btc : SemanticBTC d α) :
     (btc.shiftToZero).pivp.init (btc.shiftToZero).pivp.output = 0 := rfl
 
-/-! ## Syntactic (`PolyPIVP`) shift
+/-! ## Syntactic (`RationalPIVP`) shift
 
 The same change of variables on the ℚ-polynomial field: `p̂ᵢ := pᵢ(X + y₀)`, written with
 `MvPolynomial.bind₁`, keeps rational coefficients; the initial value becomes `0`. -/
 
 /-- [RTCRN2] Theorem 3, syntactic form: the field `p̂ᵢ(z) = pᵢ(z + y₀)` as ℚ-polynomials and
 the zero initial value. -/
-noncomputable def PolyPIVP.shiftToZero {d : ℕ} (P : PolyPIVP d) : PolyPIVP d where
+noncomputable def RationalPIVP.shiftToZero {d : ℕ} (P : RationalPIVP d) : RationalPIVP d where
   field i := MvPolynomial.bind₁ (fun j => MvPolynomial.X j + MvPolynomial.C (P.init j))
     (P.field i)
   init _ := 0
   output := P.output
 
 /-- The evaluated shifted field is the original field at `z + y₀`. -/
-theorem PolyPIVP.shiftToZero_evalField {d : ℕ} (P : PolyPIVP d) (z : Fin d → ℝ) :
+theorem RationalPIVP.shiftToZero_evalField {d : ℕ} (P : RationalPIVP d) (z : Fin d → ℝ) :
     P.shiftToZero.evalField z = P.evalField (fun j => z j + (P.init j : ℝ)) := by
   funext i
-  simp only [PolyPIVP.evalField, PolyPIVP.shiftToZero]
+  simp only [RationalPIVP.evalField, RationalPIVP.shiftToZero]
   rw [← MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂Hom_bind₁]
   simp [MvPolynomial.coe_eval₂Hom]
 
@@ -151,8 +151,8 @@ noncomputable def CertifiedBoundedTimeComputable.shiftToZero {d : ℕ} {α : ℝ
     (btc : CertifiedBoundedTimeComputable d α) :
     CertifiedBoundedTimeComputable d (α - (btc.pivp.init btc.pivp.output : ℝ)) :=
   btc.toSemantic.shiftToZero.certify btc.pivp.shiftToZero
-    (fun z => PolyPIVP.shiftToZero_evalField btc.pivp z)
-    (fun _ => by simp [PolyPIVP.shiftToZero, SemanticBTC.shiftToZero, PIVP.shiftToZero])
+    (fun z => RationalPIVP.shiftToZero_evalField btc.pivp z)
+    (fun _ => by simp [RationalPIVP.shiftToZero, SemanticBTC.shiftToZero, RealIVP.shiftToZero])
     rfl
     (by
       refine continuous_pi fun j => ?_

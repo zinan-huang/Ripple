@@ -6,7 +6,7 @@
 
   1. **Structural extension (proved here).** Given a CertifiedBoundedTimeComputable
      witness for `β` with PolyCRNDecomposition, build a `d+1`-dimensional
-     extended `PolyPIVP` where a new "relaxation tracker" species `y` obeys
+     extended `RationalPIVP` where a new "relaxation tracker" species `y` obeys
      `y' = k·x_out + k·q − k·y` (with `k := 1` for the rate constant, just a
      convenient fixed positive rational). Lift the original polynomials via
      `MvPolynomial.rename Fin.castSucc` and `Fin.snoc` the new field for `y`.
@@ -33,7 +33,7 @@ namespace Algebraic
 
 open MvPolynomial
 
-/-! ## Step 1: lift an original `PolyPIVP d` to a `PolyPIVP (d+1)`.
+/-! ## Step 1: lift an original `RationalPIVP d` to a `RationalPIVP (d+1)`.
 
 We extend along `Fin.castSucc : Fin d ↪ Fin (d+1)` so that:
 - original species `i : Fin d` sits at `i.castSucc`;
@@ -41,18 +41,18 @@ We extend along `Fin.castSucc : Fin d ↪ Fin (d+1)` so that:
 -/
 
 /-- Rename the field polynomials along `Fin.castSucc`. -/
-noncomputable def liftField {d : ℕ} (P : PolyPIVP d) :
+noncomputable def liftField {d : ℕ} (P : RationalPIVP d) :
     Fin d → MvPolynomial (Fin (d+1)) ℚ :=
   fun i => rename Fin.castSucc (P.field i)
 
 /-- Rename the production polynomials along `Fin.castSucc`. -/
-noncomputable def liftProd {d : ℕ} {P : PolyPIVP d}
+noncomputable def liftProd {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) :
     Fin d → MvPolynomial (Fin (d+1)) ℚ :=
   fun i => rename Fin.castSucc (pcd.prod i)
 
 /-- Rename the degradation polynomials along `Fin.castSucc`. -/
-noncomputable def liftDegr {d : ℕ} {P : PolyPIVP d}
+noncomputable def liftDegr {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) :
     Fin d → MvPolynomial (Fin (d+1)) ℚ :=
   fun i => rename Fin.castSucc (pcd.degr i)
@@ -80,7 +80,7 @@ We use rate constant `k := 1` (a rational, positive), so:
 -/
 
 /-- Production polynomial for the tracker species `y` = `X_out + q`. -/
-noncomputable def trackerProd {d : ℕ} (P : PolyPIVP d) (q : ℚ) :
+noncomputable def trackerProd {d : ℕ} (P : RationalPIVP d) (q : ℚ) :
     MvPolynomial (Fin (d+1)) ℚ :=
   X (Fin.castSucc P.output) + C q
 
@@ -89,12 +89,12 @@ noncomputable def trackerDegr (d : ℕ) : MvPolynomial (Fin (d+1)) ℚ :=
   1
 
 /-- Field polynomial for the tracker species `y` = `X_out + q − X_y`. -/
-noncomputable def trackerField {d : ℕ} (P : PolyPIVP d) (q : ℚ) :
+noncomputable def trackerField {d : ℕ} (P : RationalPIVP d) (q : ℚ) :
     MvPolynomial (Fin (d+1)) ℚ :=
   trackerProd P q - trackerDegr d * X (Fin.last d)
 
 /-- Coefficients of `trackerProd P q = X_out + q` are non-negative when `0 ≤ q`. -/
-lemma trackerProd_coeff_nonneg {d : ℕ} (P : PolyPIVP d) (q : ℚ) (hq : 0 ≤ q) :
+lemma trackerProd_coeff_nonneg {d : ℕ} (P : RationalPIVP d) (q : ℚ) (hq : 0 ≤ q) :
     ∀ σ, 0 ≤ (trackerProd P q).coeff σ := by
   classical
   intro σ
@@ -123,36 +123,36 @@ lemma trackerDegr_coeff_nonneg (d : ℕ) :
   · norm_num
   · exact le_refl _
 
-/-! ## Step 3: build the extended `PolyPIVP (d+1)` via `Fin.snoc`. -/
+/-! ## Step 3: build the extended `RationalPIVP (d+1)` via `Fin.snoc`. -/
 
 /-- The extended polynomial IVP: original species lifted, plus a tracker `y`. -/
-noncomputable def relaxationPIVP {d : ℕ} (P : PolyPIVP d) (q : ℚ) :
-    PolyPIVP (d+1) where
+noncomputable def relaxationPIVP {d : ℕ} (P : RationalPIVP d) (q : ℚ) :
+    RationalPIVP (d+1) where
   field := Fin.snoc (liftField P) (trackerField P q)
   init := Fin.snoc (fun i => P.init i) q
   output := Fin.last d
 
-@[simp] lemma relaxationPIVP_output {d : ℕ} (P : PolyPIVP d) (q : ℚ) :
+@[simp] lemma relaxationPIVP_output {d : ℕ} (P : RationalPIVP d) (q : ℚ) :
     (relaxationPIVP P q).output = Fin.last d := rfl
 
-@[simp] lemma relaxationPIVP_field_castSucc {d : ℕ} (P : PolyPIVP d) (q : ℚ)
+@[simp] lemma relaxationPIVP_field_castSucc {d : ℕ} (P : RationalPIVP d) (q : ℚ)
     (i : Fin d) :
     (relaxationPIVP P q).field i.castSucc = rename Fin.castSucc (P.field i) := by
   unfold relaxationPIVP
   simp [liftField, Fin.snoc_castSucc]
 
-@[simp] lemma relaxationPIVP_field_last {d : ℕ} (P : PolyPIVP d) (q : ℚ) :
+@[simp] lemma relaxationPIVP_field_last {d : ℕ} (P : RationalPIVP d) (q : ℚ) :
     (relaxationPIVP P q).field (Fin.last d) = trackerField P q := by
   unfold relaxationPIVP
   simp [Fin.snoc_last]
 
-@[simp] lemma relaxationPIVP_init_castSucc {d : ℕ} (P : PolyPIVP d) (q : ℚ)
+@[simp] lemma relaxationPIVP_init_castSucc {d : ℕ} (P : RationalPIVP d) (q : ℚ)
     (i : Fin d) :
     (relaxationPIVP P q).init i.castSucc = P.init i := by
   unfold relaxationPIVP
   simp [Fin.snoc_castSucc]
 
-@[simp] lemma relaxationPIVP_init_last {d : ℕ} (P : PolyPIVP d) (q : ℚ) :
+@[simp] lemma relaxationPIVP_init_last {d : ℕ} (P : RationalPIVP d) (q : ℚ) :
     (relaxationPIVP P q).init (Fin.last d) = q := by
   unfold relaxationPIVP
   simp [Fin.snoc_last]
@@ -162,7 +162,7 @@ noncomputable def relaxationPIVP {d : ℕ} (P : PolyPIVP d) (q : ℚ) :
 /-- The extended system admits a `PolyCRNDecomposition` when the original does
 and `q ≥ 0`. Non-negativity of coefficients is preserved by `rename` (for the
 original block) and holds by construction for the tracker row. -/
-noncomputable def relaxationPIVP_polyCRN {d : ℕ} {P : PolyPIVP d} (q : ℚ)
+noncomputable def relaxationPIVP_polyCRN {d : ℕ} {P : RationalPIVP d} (q : ℚ)
     (hq : 0 ≤ q) (pcd : PolyCRNDecomposition d P) :
     PolyCRNDecomposition (d+1) (relaxationPIVP P q) where
   prod := Fin.snoc (liftProd pcd) (trackerProd P q)
@@ -202,7 +202,7 @@ noncomputable def relaxationPIVP_polyCRN {d : ℕ} {P : PolyPIVP d} (q : ℚ)
 
 /-! ## Step 5: explicit Duhamel trajectory for the tracker species.
 
-The extended `PolyPIVP` has, at the tracker coordinate `Fin.last d`, the scalar
+The extended `RationalPIVP` has, at the tracker coordinate `Fin.last d`, the scalar
 linear inhomogeneous ODE
   y'(t) = x_out(t) + q − y(t),   y(0) = q
 where `x_out(t) := cbtc.sol.trajectory t cbtc.pivp.output` is the original
@@ -291,7 +291,7 @@ lemma trackerTraj_zero {d : ℕ} {β : ℝ}
 PIVP's `init` vector. -/
 lemma extendedTraj_init {d : ℕ} {β : ℝ}
     (cbtc : CertifiedBoundedTimeComputable d β) (q : ℚ) :
-    extendedTraj cbtc q 0 = (relaxationPIVP cbtc.pivp q).toPIVP.init := by
+    extendedTraj cbtc q 0 = (relaxationPIVP cbtc.pivp q).toRealIVP.init := by
   funext k
   refine Fin.lastCases ?_ (fun i => ?_) k
   · -- last coord
@@ -372,7 +372,7 @@ lemma trackerIntegral_hasDerivAt {d : ℕ} {β : ℝ}
 
 /-- Per-coordinate uniform bound on `cbtc.sol.trajectory`, from the `IsBounded`
 witness. Analogous to `SemanticBTC.coord_bound` but at the semantic
-`PolyPIVP` layer. -/
+`RationalPIVP` layer. -/
 lemma cbtc_coord_bound {d : ℕ} {β : ℝ}
     (cbtc : CertifiedBoundedTimeComputable d β) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ t, 0 ≤ t → ∀ j : Fin d,
@@ -588,9 +588,9 @@ lemma trackerTraj_upper_of_outTraj_upper {d : ℕ} {β : ℝ}
   have hqR_nn : (0 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
   linarith [hSimp, hProd_le, hOneSub_le]
 
-/-! ## Step 5c: the full `PIVP.Solution` for the extended system.
+/-! ## Step 5c: the full `RealIVP.Solution` for the extended system.
 
-We now assemble the `extendedTraj` into a genuine `PIVP.Solution`. The
+We now assemble the `extendedTraj` into a genuine `RealIVP.Solution`. The
 `init_cond` is immediate from `extendedTraj_init`. The `is_solution` (ODE
 verification) splits by `Fin.lastCases`: for `Fin.castSucc i`, the derivative
 is inherited from `cbtc.sol.is_solution`; for `Fin.last d`, it comes from
@@ -604,11 +604,11 @@ For `i.castSucc`: equals the original field (via `rename`/`Fin.snoc` identity).
 For `Fin.last d`: equals `x_out(t) + q − y(t)`. -/
 lemma relaxationPIVP_evalField_castSucc {d : ℕ} {β : ℝ}
     (cbtc : CertifiedBoundedTimeComputable d β) (q : ℚ) (t : ℝ) (i : Fin d) :
-    (relaxationPIVP cbtc.pivp q).toPIVP.field (extendedTraj cbtc q t) i.castSucc
-      = cbtc.pivp.toPIVP.field (cbtc.sol.trajectory t) i := by
+    (relaxationPIVP cbtc.pivp q).toRealIVP.field (extendedTraj cbtc q t) i.castSucc
+      = cbtc.pivp.toRealIVP.field (cbtc.sol.trajectory t) i := by
   show (relaxationPIVP cbtc.pivp q).evalField (extendedTraj cbtc q t) i.castSucc
      = cbtc.pivp.evalField (cbtc.sol.trajectory t) i
-  unfold PolyPIVP.evalField
+  unfold RationalPIVP.evalField
   rw [relaxationPIVP_field_castSucc]
   -- eval₂ of rename Fin.castSucc P.field i = eval₂ P.field i (x ∘ Fin.castSucc).
   rw [MvPolynomial.eval₂_rename]
@@ -618,11 +618,11 @@ lemma relaxationPIVP_evalField_castSucc {d : ℕ} {β : ℝ}
 
 lemma relaxationPIVP_evalField_last {d : ℕ} {β : ℝ}
     (cbtc : CertifiedBoundedTimeComputable d β) (q : ℚ) {t : ℝ} (ht : 0 ≤ t) :
-    (relaxationPIVP cbtc.pivp q).toPIVP.field (extendedTraj cbtc q t) (Fin.last d)
+    (relaxationPIVP cbtc.pivp q).toRealIVP.field (extendedTraj cbtc q t) (Fin.last d)
       = outTraj cbtc t + (q : ℝ) - trackerTraj cbtc q t := by
   show (relaxationPIVP cbtc.pivp q).evalField (extendedTraj cbtc q t) (Fin.last d)
      = _
-  unfold PolyPIVP.evalField
+  unfold RationalPIVP.evalField
   rw [relaxationPIVP_field_last]
   -- trackerField = X P.output.castSucc + C q - 1 * X (Fin.last d)
   unfold trackerField trackerProd trackerDegr
@@ -640,13 +640,13 @@ lemma relaxationPIVP_evalField_last {d : ℕ} {β : ℝ}
   rw [one_mul]
   rfl
 
-/-- Construct the full `PIVP.Solution` of the extended system, using the
+/-- Construct the full `RealIVP.Solution` of the extended system, using the
 explicit `extendedTraj`. Uses `cbtc.sol.is_solution` on the first `d`
 coordinates (lifted via `Fin.castSucc`) and `trackerTraj_hasDerivAt` on
 the last coordinate. -/
 noncomputable def extendedSolution {d : ℕ} {β : ℝ}
     (cbtc : CertifiedBoundedTimeComputable d β) (q : ℚ) :
-    PIVP.Solution (relaxationPIVP cbtc.pivp q).toPIVP where
+    RealIVP.Solution (relaxationPIVP cbtc.pivp q).toRealIVP where
   trajectory := extendedTraj cbtc q
   init_cond := extendedTraj_init cbtc q
   is_solution := by
@@ -678,7 +678,7 @@ noncomputable def extendedSolution {d : ℕ} {β : ℝ}
 (from `cbtc.bounded`), and the tracker by `|q| + M`. -/
 lemma extendedTraj_isBounded {d : ℕ} {β : ℝ}
     (cbtc : CertifiedBoundedTimeComputable d β) (q : ℚ) :
-    (relaxationPIVP cbtc.pivp q).toPIVP.IsBounded (extendedTraj cbtc q) := by
+    (relaxationPIVP cbtc.pivp q).toRealIVP.IsBounded (extendedTraj cbtc q) := by
   obtain ⟨M, hMpos, hMbd⟩ := cbtc.bounded
   obtain ⟨Btr, hBtr_nn, hBtr_bd⟩ := trackerTraj_bound cbtc q
   -- B := max M (|q| + Btr) + 1 > 0.
@@ -1146,9 +1146,9 @@ of the explicit solution construction. The existence/boundedness parts are
 proved; only convergence remains as the narrower axiom above. -/
 theorem relaxation_tracker_solution {β : ℝ} (q : ℚ) (_hq : 0 < q) {d : ℕ}
     (cbtc : CertifiedBoundedTimeComputable d β) :
-    ∃ (sol' : PIVP.Solution (relaxationPIVP cbtc.pivp q).toPIVP)
+    ∃ (sol' : RealIVP.Solution (relaxationPIVP cbtc.pivp q).toRealIVP)
       (modulus' : TimeModulus),
-      (relaxationPIVP cbtc.pivp q).toPIVP.IsBounded sol'.trajectory ∧
+      (relaxationPIVP cbtc.pivp q).toRealIVP.IsBounded sol'.trajectory ∧
       (∀ r : ℕ, ∀ t : ℝ, t > modulus' r →
         |sol'.trajectory t (Fin.last d) - (β + (q : ℝ))| < Real.exp (-(r : ℝ))) ∧
       Continuous sol'.trajectory := by

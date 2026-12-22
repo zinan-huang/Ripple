@@ -35,9 +35,9 @@ noncomputable def minPolyField (P : Polynomial ℤ) : MvPolynomial (Fin 1) ℚ :
   ∑ k ∈ Finset.range (P.natDegree + 1),
     C ((P.coeff k : ℚ)) * (X 0 : MvPolynomial (Fin 1) ℚ) ^ k
 
-/-- The single-species PolyPIVP for RTCRN1's algebraic-number construction:
+/-- The single-species RationalPIVP for RTCRN1's algebraic-number construction:
     one species X₀ with ODE dx/dt = P(x), x(0) = 0, output = X₀. -/
-noncomputable def minPolyPIVP (P : Polynomial ℤ) : PolyPIVP 1 where
+noncomputable def minPolyPIVP (P : Polynomial ℤ) : RationalPIVP 1 where
   field := fun _ => minPolyField P
   init := fun _ => 0
   output := 0

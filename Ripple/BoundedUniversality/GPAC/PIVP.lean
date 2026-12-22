@@ -5,9 +5,9 @@ Re-exports Ripple's PIVP infrastructure and adds K-parameterized
 extensions for Route 3 (Q(π)-bounded GPAC Turing universality).
 
 Ripple provides:
-  - Ripple.PIVP (d : ℕ) — semantic PIVP with ℝ field and init
-  - Ripple.PolyPIVP (d : ℕ) — syntactic PIVP with MvPolynomial ℚ coefficients
-  - Ripple.PolyPIVP.evalField — evaluate Q-polynomial vector field at ℝ points
+  - Ripple.RealIVP (d : ℕ) — arbitrary real vector field and initial state
+  - Ripple.RationalPIVP (d : ℕ) — polynomial field over ℚ and rational initial state
+  - Ripple.RationalPIVP.evalField — evaluate Q-polynomial vector field at ℝ points
   - Ripple.boundedSurrogate — U_{n,m} = f^m/(1+f^n) and its bounds
 
 Ripple.BoundedUniversality adds:
@@ -21,7 +21,7 @@ import Ripple.Core.Compilation
 namespace Ripple.BoundedUniversality.GPAC
 
 /-- A PIVP parameterized over an arbitrary coefficient field K
-embedded in ℝ. Generalizes Ripple's PolyPIVP (which fixes K = ℚ). -/
+embedded in ℝ. Generalizes Ripple's RationalPIVP (which fixes K = ℚ). -/
 structure PIVP (K : Type*) [Field K] [Algebra K ℝ] where
   n : ℕ
   vf : Fin n → MvPolynomial (Fin n) K
@@ -39,8 +39,8 @@ noncomputable def realInit
     (P : PIVP K) (w : ℕ) : Fin P.n → ℝ :=
   fun i => algebraMap K ℝ (P.init w i)
 
-/-- Convert a Ripple.PolyPIVP to a Ripple.BoundedUniversality PIVP ℚ. -/
-noncomputable def ofPolyPIVP (P : Ripple.PolyPIVP d) : PIVP ℚ where
+/-- Convert a Ripple.RationalPIVP to a Ripple.BoundedUniversality PIVP ℚ. -/
+noncomputable def ofRationalPIVP (P : Ripple.RationalPIVP d) : PIVP ℚ where
   n := d
   vf := P.field
   init := fun _ i => P.init i

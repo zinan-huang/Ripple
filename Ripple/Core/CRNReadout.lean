@@ -491,14 +491,14 @@ noncomputable def ofIndexedPCD {ι : Type*} [Fintype ι] (prod degr : ι → MvP
     (x₀ : ι → ℚ) (o : ι) (hp : ∀ i m, 0 ≤ (prod i).coeff m) (hd : ∀ i m, 0 ≤ (degr i).coeff m)
     (h0 : ∀ i, 0 ≤ x₀ i) :
     PolyCRNDecomposition (Fintype.card ι)
-      (PolyPIVP.ofIndexed (fun i => prod i - degr i * X i) x₀ o) where
+      (RationalPIVP.ofIndexed (fun i => prod i - degr i * X i) x₀ o) where
   prod j := rename (Fintype.equivFin ι) (prod ((Fintype.equivFin ι).symm j))
   degr j := rename (Fintype.equivFin ι) (degr ((Fintype.equivFin ι).symm j))
   prod_nonneg j m := coeff_rename_nonneg _ (Fintype.equivFin ι).injective (hp _) m
   degr_nonneg j m := coeff_rename_nonneg _ (Fintype.equivFin ι).injective (hd _) m
   init_nonneg j := h0 _
   field_eq j := by
-    simp only [PolyPIVP.ofIndexed]
+    simp only [RationalPIVP.ofIndexed]
     rw [map_sub, map_mul, rename_X, Equiv.apply_symm_apply]
 
 set_option backward.isDefEq.respectTransparency false in
@@ -538,8 +538,8 @@ noncomputable def readDegr (p : Fin d → MvPolynomial (Fin d) ℚ) (o : Fin d) 
 /-- The composed CRN of BAC2-PAPER §7.5: dual rail of `p` and the double-inversion readout driven
 by `X⁺_o − X⁻_o + c⁺ − c⁻`; all initial values `0`; output `Z`. -/
 noncomputable def readoutCRN (p : Fin d → MvPolynomial (Fin d) ℚ) (o : Fin d) (cpos cneg : ℚ) :
-    PolyPIVP (Fintype.card (ReadIndex d)) :=
-  PolyPIVP.ofIndexed (fun i => readProd p o cneg i - readDegr p o cpos i * X i) (fun _ => 0)
+    RationalPIVP (Fintype.card (ReadIndex d)) :=
+  RationalPIVP.ofIndexed (fun i => readProd p o cneg i - readDegr p o cpos i * X i) (fun _ => 0)
     (.inr .z)
 
 theorem readProd_nonneg (p : Fin d → MvPolynomial (Fin d) ℚ) (o : Fin d) {cneg : ℚ}
@@ -637,7 +637,7 @@ theorem crn_of_certified {d : ℕ} {α : ℝ} (btc : CertifiedBoundedTimeComputa
   have hcomp : ∀ τ, (Zt τ ∘ Sum.inl) = solDR.trajectory τ := fun τ => rfl
   have hcastp : (Rat.castHom ℝ) cpos = (cpos : ℝ) := rfl
   have hcastn : (Rat.castHom ℝ) cneg = (cneg : ℝ) := rfl
-  obtain ⟨sol, hsol⟩ := PolyPIVP.ofIndexed_solution
+  obtain ⟨sol, hsol⟩ := RationalPIVP.ofIndexed_solution
     (fun i => readProd btc0.pivp.field o cneg i - readDegr btc0.pivp.field o cpos i * X i)
     (fun _ => 0) (.inr .z) Zt
     (by
@@ -646,7 +646,7 @@ theorem crn_of_certified {d : ℕ} {α : ℝ} (btc : CertifiedBoundedTimeComputa
       · have h0 := congrFun solDR.init_cond k
         simp only [hZt, readTraj, Rat.cast_zero]
         rw [h0]
-        simp [PolyPIVP.toPIVP, DualRail.polynomialScaleDualRail]
+        simp [RationalPIVP.toRealIVP, DualRail.polynomialScaleDualRail]
       · simp [hZt, readTraj, hY, invFilter_zero]
       · simp [hZt, readTraj, hZ, invFilter_zero])
     (by
@@ -675,7 +675,7 @@ theorem crn_of_certified {d : ℕ} {α : ℝ} (btc : CertifiedBoundedTimeComputa
     · exact (hYZnn τ hτ).2
   set Mall : ℝ := max (max BDR M) 1 with hMall
   have hMall0 : 0 < Mall := lt_max_of_lt_right one_pos
-  have hbd : P.toPIVP.IsBounded sol.trajectory := by
+  have hbd : P.toRealIVP.IsBounded sol.trajectory := by
     refine ⟨Mall, hMall0, fun τ hτ => ?_⟩
     refine (pi_norm_le_iff_of_nonneg hMall0.le).2 fun j => ?_
     rw [hval, Real.norm_eq_abs, abs_of_nonneg (hZtnn τ hτ _)]
@@ -689,7 +689,7 @@ theorem crn_of_certified {d : ℕ} {α : ℝ} (btc : CertifiedBoundedTimeComputa
   have hout : ∀ τ, sol.trajectory τ P.output = Z τ := by
     intro τ
     rw [hval]
-    simp [hP, readoutCRN, PolyPIVP.ofIndexed, hZt, readTraj]
+    simp [hP, readoutCRN, RationalPIVP.ofIndexed, hZt, readTraj]
   obtain ⟨btc', hpivp, hmod, heq⟩ := CertifiedBoundedTimeComputable.exists_of_solution P sol hbd
     (fun r => max (max (btc.modulus (r + k)) 0) 0 + (4 / α + 4 * α) * r + C)
     (fun r t ht => by rw [hout]; exact hconv r t ht)

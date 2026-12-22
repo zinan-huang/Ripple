@@ -178,7 +178,7 @@ theorem exists_extension_Iio {F : (Fin d → ℝ) → Fin d → ℝ} {T : ℝ} (
 /-- The data of the time change for an unbounded solution on `[0, T)` (BC.md §1.5): the
 re-chosen solution `y'`, the inverse time change `s` with values in `[0, T)` on `τ ≥ 0`, the
 equation `z' = F(z)/P(z)` for `z = y' ∘ s`, and `s → T⁻`. -/
-theorem exists_timeChange_of_blowup (P : PolyPIVP d) {N : ℕ} (hN : Even N)
+theorem exists_timeChange_of_blowup (P : RationalPIVP d) {N : ℕ} (hN : Even N)
     (hdeg : ∀ i, (P.field i).totalDegree ≤ N) {T : ℝ} (hT : 0 < T)
     (y : ℝ → Fin d → ℝ) (hy : ∀ t ∈ Set.Ico 0 T, HasDerivAt y (P.evalField (y t)) t)
     (hunb : ¬ BddAbove ((fun t => ‖y t‖) '' Set.Ico 0 T)) :
@@ -299,7 +299,7 @@ theorem pos_of_not_bddAbove {T : ℝ} {y : ℝ → Fin d → ℝ}
 on `[0, T)` that is unbounded there and whose output tends to `α` as `t → T⁻` compiles, for
 every even `N` at least the degree of the field, to the bounded ℚ-PIVP
 `P.jointSurrogateCompile N`, which computes `α`. -/
-theorem bounded_compilation_of_blowup_certified {α T : ℝ} (P : PolyPIVP d) {N : ℕ}
+theorem bounded_compilation_of_blowup_certified {α T : ℝ} (P : RationalPIVP d) {N : ℕ}
     (hN : Even N) (hdeg : ∀ i, (P.field i).totalDegree ≤ N)
     (y : ℝ → Fin d → ℝ) (hy0 : y 0 = fun i => (P.init i : ℝ))
     (hy : ∀ t ∈ Set.Ico 0 T, HasDerivAt y (P.evalField (y t)) t)
@@ -331,7 +331,7 @@ theorem bounded_compilation_of_blowup_certified {α T : ℝ} (P : PolyPIVP d) {N
   exact ⟨btc, hbtc⟩
 
 /-- [BAC] Prop 3.2 (`T* < ∞`), existence form. -/
-theorem bounded_compilation_of_blowup {α T : ℝ} (P : PolyPIVP d)
+theorem bounded_compilation_of_blowup {α T : ℝ} (P : RationalPIVP d)
     (y : ℝ → Fin d → ℝ) (hy0 : y 0 = fun i => (P.init i : ℝ))
     (hy : ∀ t ∈ Set.Ico 0 T, HasDerivAt y (P.evalField (y t)) t)
     (hunb : ¬ BddAbove ((fun t => ‖y t‖) '' Set.Ico 0 T))
@@ -348,24 +348,24 @@ theorem bounded_compilation_of_blowup {α T : ℝ} (P : PolyPIVP d)
 
 /-- The clock-compiled field over the index type: `s' = W₀` on the clock coordinate (`none`)
 and the surrogate lines on `some a`. -/
-noncomputable def clockField (P : PolyPIVP d) (N : ℕ) :
+noncomputable def clockField (P : RationalPIVP d) (N : ℕ) :
     CompiledIndex d N → MvPolynomial (CompiledIndex d N) ℚ
   | none => X (some (SurrogateIndex.zero d N))
   | some a => surrogateField P N a
 
 /-- The clock-compiled initial value: `s(0) = 0`, `W_a(0) = W_a(y₀)`. -/
-noncomputable def clockInit (P : PolyPIVP d) (N : ℕ) : CompiledIndex d N → ℚ
+noncomputable def clockInit (P : RationalPIVP d) (N : ℕ) : CompiledIndex d N → ℚ
   | none => 0
   | some a => surrogateInit P N a
 
 /-- [BAC] Thm 3.4 construction (BC.md §1.5, review P1): state `(s, (W_a)_{|a| ≤ N})`,
 `s' = W₀ = 1/P(y)`, output `s`. No original coordinate is kept, so the system is bounded even
 when the output coordinate of `P` blows up. -/
-noncomputable def PolyPIVP.jointClockCompile (P : PolyPIVP d) (N : ℕ) :
-    PolyPIVP (jointDim d N) :=
-  PolyPIVP.ofIndexed (clockField P N) (clockInit P N) none
+noncomputable def RationalPIVP.jointClockCompile (P : RationalPIVP d) (N : ℕ) :
+    RationalPIVP (jointDim d N) :=
+  RationalPIVP.ofIndexed (clockField P N) (clockInit P N) none
 
-theorem jointClockCompile_output (P : PolyPIVP d) (N : ℕ) :
+theorem jointClockCompile_output (P : RationalPIVP d) (N : ℕ) :
     (P.jointClockCompile N).output = Fintype.equivFin (CompiledIndex d N) none := rfl
 
 /-- The clock-compiled curve over the index type. -/
@@ -376,13 +376,13 @@ noncomputable def clockCurve (N : ℕ) (s : ℝ → ℝ) (z : ℝ → Fin d → 
 
 /-- A time change `s` with `s(0) = 0`, `s' = 1/P(z)` and a curve `z` with `z(0) = y₀`,
 `z' = F(z)/P(z)` give the solution `τ ↦ (s(τ), (W_a(z(τ)))_a)` of the clock-compiled system. -/
-theorem PolyPIVP.jointClockCompile_solution_of_curve (P : PolyPIVP d) {N : ℕ} (hN : Even N)
+theorem RationalPIVP.jointClockCompile_solution_of_curve (P : RationalPIVP d) {N : ℕ} (hN : Even N)
     (hdeg : ∀ i, (P.field i).totalDegree ≤ N) (s : ℝ → ℝ) (z : ℝ → Fin d → ℝ)
     (hs0 : s 0 = 0) (hz0 : z 0 = fun i => (P.init i : ℝ))
     (hsd : ∀ τ, 0 ≤ τ → HasDerivAt s (jointClock N (z τ))⁻¹ τ)
     (hz : ∀ τ, 0 ≤ τ → ∀ i, HasDerivAt (fun σ => z σ i)
       (P.evalField (z τ) i / jointClock N (z τ)) τ) :
-    ∃ sol' : PIVP.Solution (P.jointClockCompile N).toPIVP,
+    ∃ sol' : RealIVP.Solution (P.jointClockCompile N).toRealIVP,
       (∀ τ, sol'.trajectory τ (P.jointClockCompile N).output = s τ) ∧
       (∀ τ (a : SurrogateIndex d N),
         sol'.trajectory τ (surrogateCoord a) = jointSurrogate N a (z τ)) ∧
@@ -405,7 +405,7 @@ theorem PolyPIVP.jointClockCompile_solution_of_curve (P : PolyPIVP d) {N : ℕ} 
       exact hsd τ hτ
     | some a =>
       exact hasDerivAt_jointSurrogate P hN hdeg a z τ (hz τ hτ) _ (fun _ => rfl)
-  obtain ⟨sol', hsol'⟩ := PolyPIVP.ofIndexed_solution (clockField P N) (clockInit P N) none
+  obtain ⟨sol', hsol'⟩ := RationalPIVP.ofIndexed_solution (clockField P N) (clockInit P N) none
     _ hZ0 hZd
   refine ⟨sol', fun τ => ?_, fun τ a => ?_, fun hsc hzc => ?_⟩
   · rw [hsol']
@@ -425,7 +425,7 @@ theorem PolyPIVP.jointClockCompile_solution_of_curve (P : PolyPIVP d) {N : ℕ} 
 solution `y` on `[0, T)` that is unbounded there (the maximal existence time is `T < ∞`), then
 the bounded ℚ-PIVP `P.jointClockCompile N` computes `T`, for every even `N` at least the degree
 of the field. -/
-theorem isCRNComputable_blowupTime_certified {T : ℝ} (P : PolyPIVP d) {N : ℕ} (hN : Even N)
+theorem isCRNComputable_blowupTime_certified {T : ℝ} (P : RationalPIVP d) {N : ℕ} (hN : Even N)
     (hdeg : ∀ i, (P.field i).totalDegree ≤ N)
     (y : ℝ → Fin d → ℝ) (hy0 : y 0 = fun i => (P.init i : ℝ))
     (hy : ∀ t ∈ Set.Ico 0 T, HasDerivAt y (P.evalField (y t)) t)
@@ -438,7 +438,7 @@ theorem isCRNComputable_blowupTime_certified {T : ℝ} (P : PolyPIVP d) {N : ℕ
   have hz0 : y' (s 0) = fun i => (P.init i : ℝ) := by rw [hs0, hagree 0 le_rfl, hy0]
   obtain ⟨sol', hout, hsur, hcont⟩ := P.jointClockCompile_solution_of_curve hN hdeg s
     (fun σ => y' (s σ)) hs0 hz0 (fun τ _ => hsd τ) hz
-  have hbd : (P.jointClockCompile N).toPIVP.IsBounded sol'.trajectory := by
+  have hbd : (P.jointClockCompile N).toRealIVP.IsBounded sol'.trajectory := by
     refine ⟨max T 1, lt_max_of_lt_right one_pos, fun τ hτ => ?_⟩
     refine (pi_norm_le_iff_of_nonneg (le_trans zero_le_one (le_max_right _ _))).2 fun j => ?_
     rw [Real.norm_eq_abs]
@@ -457,7 +457,7 @@ theorem isCRNComputable_blowupTime_certified {T : ℝ} (P : PolyPIVP d) {N : ℕ
   exact ⟨btc, hbtc⟩
 
 /-- [BAC] Thm 3.4, existence form: the finite blow-up time of a ℚ-PIVP is CRN-computable. -/
-theorem isCRNComputable_blowupTime {T : ℝ} (P : PolyPIVP d)
+theorem isCRNComputable_blowupTime {T : ℝ} (P : RationalPIVP d)
     (y : ℝ → Fin d → ℝ) (hy0 : y 0 = fun i => (P.init i : ℝ))
     (hy : ∀ t ∈ Set.Ico 0 T, HasDerivAt y (P.evalField (y t)) t)
     (hunb : ¬ BddAbove ((fun t => ‖y t‖) '' Set.Ico 0 T)) :

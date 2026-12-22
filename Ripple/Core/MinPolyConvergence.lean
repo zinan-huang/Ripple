@@ -40,8 +40,8 @@ lemma minPolyPIVP_bounded
     (hα_pos : 0 < α)
     (hα_root : (Polynomial.aeval α P : ℝ) = 0)
     (hc0_pos : 0 < P.coeff 0)
-    (sol : PIVP.Solution (minPolyPIVP P).toPIVP) :
-    (minPolyPIVP P).toPIVP.IsBounded sol.trajectory := by
+    (sol : RealIVP.Solution (minPolyPIVP P).toRealIVP) :
+    (minPolyPIVP P).toRealIVP.IsBounded sol.trajectory := by
   refine ⟨α + 1, by linarith, ?_⟩
   intro t ht
   rw [norm_fin_one]
@@ -219,12 +219,12 @@ theorem minPolyPIVP_convergence_modulus_linear {α : ℝ} {P : Polynomial ℤ}
     (hα_smallest : ∀ β : ℝ, 0 < β → β < α → (Polynomial.aeval β P : ℝ) ≠ 0)
     (hc0_pos : 0 < P.coeff 0)
     (hα_simple : (Polynomial.aeval α P.derivative : ℝ) ≠ 0)
-    (sol : PIVP.Solution (minPolyPIVP P).toPIVP) :
+    (sol : RealIVP.Solution (minPolyPIVP P).toRealIVP) :
     ∃ (modulus : TimeModulus),
-      (minPolyPIVP P).toPIVP.IsBounded sol.trajectory ∧
+      (minPolyPIVP P).toRealIVP.IsBounded sol.trajectory ∧
       (∀ r : ℕ, ∀ t : ℝ, t > modulus r →
         |sol.trajectory t (minPolyPIVP P).output - α| < Real.exp (-(r : ℝ))) := by
-  have h_bdd : (minPolyPIVP P).toPIVP.IsBounded sol.trajectory :=
+  have h_bdd : (minPolyPIVP P).toRealIVP.IsBounded sol.trajectory :=
     minPolyPIVP_bounded hα_pos hα_root hc0_pos sol
   have h_tendsto : Filter.Tendsto (fun t => sol.trajectory t 0)
       Filter.atTop (nhds α) :=

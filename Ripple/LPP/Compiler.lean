@@ -41,7 +41,7 @@ open Filter Topology
 
 section VVariableRational
 
-variable {d : ℕ} {P : PolyPIVP d} (pcd : PolyCRNDecomposition d P) (D : ℕ)
+variable {d : ℕ} {P : RationalPIVP d} (pcd : PolyCRNDecomposition d P) (D : ℕ)
 
 /-- Rational form of the production coefficient `vCoeffA`. -/
 noncomputable def vCoeffAQ (α a b : MIndex d D) : ℚ :=
@@ -122,7 +122,7 @@ theorem stage1_vvariable_rat {d : ℕ} {α : ℝ}
     (∑ a : Fin d', B i a * x a) * x i
   let vinit : Fin d' → ℝ := fun i => vInit btc.pivp (enc.symm i)
   let voutput : Fin d' := enc (MIndex.basis hD btc.pivp.output)
-  let vpivp : PIVP d' := ⟨vfield, vinit, voutput⟩
+  let vpivp : RealIVP d' := ⟨vfield, vinit, voutput⟩
   let vtraj : ℝ → Fin d' → ℝ := fun t i => (enc.symm i).eval (btc.sol.trajectory t)
   have vinit_eq : vtraj 0 = vinit := by
     ext i
@@ -130,9 +130,9 @@ theorem stage1_vvariable_rat {d : ℕ} {α : ℝ}
     congr 1
     have := btc.sol.init_cond
     ext k
-    simp [PolyPIVP.toPIVP] at this
+    simp [RationalPIVP.toRealIVP] at this
     exact congr_fun this k
-  let vsol : PIVP.Solution vpivp := {
+  let vsol : RealIVP.Solution vpivp := {
     trajectory := vtraj
     init_cond := vinit_eq
     is_solution := fun t ht => by
@@ -156,7 +156,7 @@ theorem stage1_vvariable_rat {d : ℕ} {α : ℝ}
         ∑ k : Fin d, (∏ j ∈ Finset.univ.erase k,
           btc.sol.trajectory t j ^ ((enc.symm i j : ℕ))) *
           (((enc.symm i k : ℕ) : ℝ) * btc.sol.trajectory t k ^ ((enc.symm i k : ℕ) - 1) *
-            btc.pivp.toPIVP.field (btc.sol.trajectory t) k) := by
+            btc.pivp.toRealIVP.field (btc.sol.trajectory t) k) := by
         simp only [vpivp, vfield, A, B, vtraj]
         rw [Equiv.sum_comp enc.symm (fun α =>
               ∑ b : Fin d',
@@ -174,7 +174,7 @@ theorem stage1_vvariable_rat {d : ℕ} {α : ℝ}
                   β.eval (btc.sol.trajectory t))]
         have hcr := vfield_chain_rule_eq pcd D hDprod hDdegr
             (enc.symm i) (btc.sol.trajectory t)
-        simp only [PolyPIVP.evalField] at hcr
+        simp only [RationalPIVP.evalField] at hcr
         convert hcr using 2
         all_goals rfl
       rw [halg]
@@ -535,10 +535,10 @@ theorem isPLPPComputable_of_certified_of_lt_one {α : ℝ} {d : ℕ}
       congr_fun btc'.sol.init_cond btc'.pivp.output
     rw [← h_btc'_init, h0]
     have h_cbtc_init : cbtc₂.sol.trajectory 0 cbtc₂.pivp.output
-        = cbtc₂.pivp.toPIVP.init cbtc₂.pivp.output :=
+        = cbtc₂.pivp.toRealIVP.init cbtc₂.pivp.output :=
       congr_fun cbtc₂.sol.init_cond cbtc₂.pivp.output
     change cbtc₂.sol.trajectory 0 cbtc₂.pivp.output = 0
-    rw [h_cbtc_init, PolyPIVP.toPIVP_init, h_zero₂]
+    rw [h_cbtc_init, RationalPIVP.toRealIVP_init, h_zero₂]
     simp
   have h_M_out : ∀ σ, 0 ≤ σ → btc'.sol.trajectory σ btc'.pivp.output ≤ M_out :=
     fun σ hσ => by rw [h_out_eq σ]; exact h_bound₂ σ hσ

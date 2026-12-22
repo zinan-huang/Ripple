@@ -90,8 +90,8 @@ theorem power_lowpass_positive (x : ℝ → ℝ) {t : ℝ} (ht : 0 ≤ t) :
   ⟨exp_neg_le_lowpassSq x ht, lowpassSq_pos x ht⟩
 
 /-- Initialization of every indexed coordinate, without a convergence premise. -/
-theorem powCurve_initial (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
-    (sx : PIVP.Solution Px.toPIVP) (sy : PIVP.Solution Py.toPIVP)
+theorem powCurve_initial (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
+    (sx : RealIVP.Solution Px.toRealIVP) (sy : RealIVP.Solution Py.toRealIVP)
     {w : ℝ → ℝ} (hw : w 0 = 1) :
     ∀ k, powCurve sx.trajectory sy.trajectory Py.output w 0 k =
       (powInit Px Py k : ℝ) := by
@@ -102,8 +102,8 @@ theorem powCurve_initial (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
   · cases a <;> simp [powCurve, powInit, hw]
 
 /-- Every coordinate satisfies the actual polynomial field of powerSqCompile. -/
-theorem powCurve_derivative (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
-    (sx : PIVP.Solution Px.toPIVP) (sy : PIVP.Solution Py.toPIVP)
+theorem powCurve_derivative (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
+    (sx : RealIVP.Solution Px.toRealIVP) (sy : RealIVP.Solution Py.toRealIVP)
     {w : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t)
     (hw : HasDerivAt w (sx.trajectory t Px.output ^ 2 - w t) t)
     (hwpos : 0 < w t) :
@@ -183,9 +183,9 @@ theorem powCurve_derivative (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
 
 /-- Full public trajectory for arbitrary supplied global upstream solutions.
 No upstream boundedness, output limit, or uniqueness hypothesis is required. -/
-theorem powCurve_solution (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
-    (sx : PIVP.Solution Px.toPIVP) (sy : PIVP.Solution Py.toPIVP) :
-    ∃ sol : PIVP.Solution (Px.powerSqCompile Py).toPIVP,
+theorem powCurve_solution (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
+    (sx : RealIVP.Solution Px.toRealIVP) (sy : RealIVP.Solution Py.toRealIVP) :
+    ∃ sol : RealIVP.Solution (Px.powerSqCompile Py).toRealIVP,
       ∀ t, 0 ≤ t → ∀ k : PowIndex d₁ d₂,
         sol.trajectory t (Fintype.equivFin (PowIndex d₁ d₂) k) =
           powCurve sx.trajectory sy.trajectory Py.output
@@ -206,7 +206,7 @@ theorem powCurve_solution (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
       simpa only [powerInputExtension, max_eq_left ht] using
         lowpassSq_hasDerivAt (powerInputExtension_continuous hxc) t
     exact powCurve_derivative Px Py sx sy ht hw (lowpassSq_pos _ ht)
-  obtain ⟨sol, hsol⟩ := PolyPIVP.ofIndexed_solution
+  obtain ⟨sol, hsol⟩ := RationalPIVP.ofIndexed_solution
     (powField Px Py) (powInit Px Py) (Sum.inr (Sum.inr PowSlot.z)) Z hZzero hZd
   refine ⟨sol, ?_⟩
   intro t ht k
@@ -222,8 +222,8 @@ theorem powCurve_solution (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
 
 /-- Forward uniqueness against every finite or infinite forward solution.
 In particular, equality of arbitrary negative-time representatives is not asserted. -/
-theorem powCurve_forward_unique (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
-    (sx : PIVP.Solution Px.toPIVP) (sy : PIVP.Solution Py.toPIVP)
+theorem powCurve_forward_unique (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
+    (sx : RealIVP.Solution Px.toRealIVP) (sy : RealIVP.Solution Py.toRealIVP)
     (v : MaximalPIVP.ForwardSolution (Px.powerSqCompile Py))
     {t : ℝ} (ht : t ∈ MaximalPIVP.forwardInterval v.lifetime)
     (k : PowIndex d₁ d₂) :
@@ -242,9 +242,9 @@ theorem powCurve_forward_unique (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
   rw [heq]
   exact hsol t ht.1 k
 
-theorem powCurve_global_unique (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
-    (sx : PIVP.Solution Px.toPIVP) (sy : PIVP.Solution Py.toPIVP)
-    (v : PIVP.Solution (Px.powerSqCompile Py).toPIVP)
+theorem powCurve_global_unique (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
+    (sx : RealIVP.Solution Px.toRealIVP) (sy : RealIVP.Solution Py.toRealIVP)
+    (v : RealIVP.Solution (Px.powerSqCompile Py).toRealIVP)
     {t : ℝ} (ht : 0 ≤ t) (k : PowIndex d₁ d₂) :
     v.trajectory t (Fintype.equivFin (PowIndex d₁ d₂) k) =
       powCurve sx.trajectory sy.trajectory Py.output
@@ -422,7 +422,7 @@ theorem curve_cyclic_ode (t : ℝ) :
   exact curve_hasDerivAt t
 
 /-- A rational polynomial PIVP presenting the same mass-one dynamics. -/
-def problem : PolyPIVP 3 where
+def problem : RationalPIVP 3 where
   field := fun i => C 2 * (X (predecessor i) - X i)
   init := ![1, 0, 0]
   output := 0
@@ -430,15 +430,15 @@ def problem : PolyPIVP 3 where
 theorem problem_eval (x : Fin 3 → ℝ) :
     problem.evalField x = linearField x := by
   funext i
-  simp [problem, PolyPIVP.evalField, linearField]
+  simp [problem, RationalPIVP.evalField, linearField]
 
-def solution : PIVP.Solution problem.toPIVP where
+def solution : RealIVP.Solution problem.toRealIVP where
   trajectory := curve
   init_cond := by
     funext i
     fin_cases i <;>
       norm_num [curve, cosMode, sinMode, decay,
-        problem, PolyPIVP.toPIVP]
+        problem, RationalPIVP.toRealIVP]
   is_solution := by
     intro t _
     change HasDerivAt curve (problem.evalField (curve t)) t
@@ -447,7 +447,7 @@ def solution : PIVP.Solution problem.toPIVP where
 
 theorem curve_nonneg (t : ℝ) (ht : 0 ≤ t) (i : Fin 3) :
     0 ≤ curve t i := by
-  have hcrn : IsCRNImplementable 3 problem.toPIVP.field :=
+  have hcrn : IsCRNImplementable 3 problem.toRealIVP.field :=
     { prod := fun j x => 2 * x (predecessor j)
       degr := fun _ _ => 2
       prod_pos := by
@@ -463,18 +463,18 @@ theorem curve_nonneg (t : ℝ) (ht : 0 ≤ t) (i : Fin 3) :
         rw [problem_eval]
         dsimp [linearField]
         ring }
-  have hinit : ∀ j, 0 ≤ problem.toPIVP.init j := by
+  have hinit : ∀ j, 0 ≤ problem.toRealIVP.init j := by
     intro j
-    fin_cases j <;> norm_num [problem, PolyPIVP.toPIVP]
+    fin_cases j <;> norm_num [problem, RationalPIVP.toRealIVP]
   exact pivp_solution_nonneg hcrn
-    (polyPIVP_field_locally_lipschitz problem) hinit solution t ht i
+    (RationalPIVP.field_locally_lipschitz problem) hinit solution t ht i
 
 theorem curve_simplex (t : ℝ) (ht : 0 ≤ t) :
     (∀ i, 0 ≤ curve t i) ∧ ∑ i, curve t i = 1 :=
   ⟨curve_nonneg t ht, curve_sum t⟩
 
 /-- Uniqueness follows from polynomial ODE uniqueness. -/
-theorem solution_unique (s : PIVP.Solution problem.toPIVP) :
+theorem solution_unique (s : RealIVP.Solution problem.toRealIVP) :
     Set.EqOn s.trajectory curve (Set.Ici 0) :=
   MaximalPIVP.global_solution_unique problem s solution
 
@@ -498,11 +498,11 @@ theorem mass_one (x : ℝ → Fin 3 → ℝ)
       ((cyclicProtocol 3 (by decide)).meanFieldDrift (x t)) t)
     (t : ℝ) (ht : 0 ≤ t) :
     ∑ i, x t i = 1 := by
-  let P : PIVP 3 :=
+  let P : RealIVP 3 :=
     { field := (cyclicProtocol 3 (by decide)).meanFieldDrift
       init := x 0
       output := 0 }
-  let s : PIVP.Solution P :=
+  let s : RealIVP.Solution P :=
     { trajectory := x
       init_cond := rfl
       is_solution := hode }
@@ -528,7 +528,7 @@ theorem cyclic_solution_unique (x : ℝ → Fin 3 → ℝ)
     norm_num [Fin.sum_univ_succ]
   have hmass : ∀ t, 0 ≤ t → ∑ i, x t i = 1 :=
     mass_one x hmass_initial hode
-  let s : PIVP.Solution problem.toPIVP :=
+  let s : RealIVP.Solution problem.toRealIVP :=
     { trajectory := x
       init_cond := (hinit.trans curve_zero.symm).trans solution.init_cond
       is_solution := by
@@ -888,18 +888,18 @@ theorem translatePolynomial_degree_le {d : ℕ}
   exact (totalDegree_add _ _).trans
     (max_le (totalDegree_X _).le (by simp))
 
-def initialTranslation {d : ℕ} (P : PolyPIVP d) : PolyPIVP d where
+def initialTranslation {d : ℕ} (P : RationalPIVP d) : RationalPIVP d where
   field i := translatePolynomial P.init (P.field i)
   init _ := 0
   output := P.output
 
-theorem initialTranslation_evalField {d : ℕ} (P : PolyPIVP d) (z : Fin d → ℝ) :
+theorem initialTranslation_evalField {d : ℕ} (P : RationalPIVP d) (z : Fin d → ℝ) :
     (initialTranslation P).evalField z =
       P.evalField (z + fun i => (P.init i : ℝ)) := by
   funext i
   exact translatePolynomial_eval P.init (P.field i) z
 
-def translatedForward {d : ℕ} {P : PolyPIVP d}
+def translatedForward {d : ℕ} {P : RationalPIVP d}
     (v : MaximalPIVP.ForwardSolution (initialTranslation P)) :
     MaximalPIVP.ForwardSolution P where
   lifetime := v.lifetime
@@ -915,7 +915,7 @@ def translatedForward {d : ℕ} {P : PolyPIVP d}
       (v.ode t ht).add_const (fun i => (P.init i : ℝ))
 
 /-- Translation preserves the genuine maximal lifespan. -/
-def translatedMaximal {d : ℕ} {P : PolyPIVP d}
+def translatedMaximal {d : ℕ} {P : RationalPIVP d}
     (u : MaximalPIVP.MaximalSolution P) :
     MaximalPIVP.MaximalSolution (initialTranslation P) where
   lifetime := u.lifetime
@@ -940,7 +940,7 @@ def shiftedState {d m N : ℕ}
   | Sum.inr (Sum.inr a) => jointSurrogate N a z
 
 theorem shifted_solution_of_displacement {n d m : ℕ}
-    (S : PolyPIVPFamily n d m) {N : ℕ} (hN : Even N) (hNpos : 2 ≤ N)
+    (S : RationalPIVPFamily n d m) {N : ℕ} (hN : Even N) (hNpos : 2 ≤ N)
     (hdeg : ∀ i, (S.field i).totalDegree ≤ N)
     (x : Fin n → ℝ) (z : ℝ → Fin d → ℝ) (hzinit : z 0 = 0)
     (hz : ∀ τ, 0 ≤ τ → ∀ i,
@@ -961,7 +961,7 @@ theorem shifted_solution_of_displacement {n d m : ℕ}
   have hlift : ∀ τ i, (S.shiftLift N i).eval₂ (Rat.castHom ℝ) (Z τ) =
       S.evalField (z τ + c) i / jointClock N (z τ) := by
     intro τ i
-    rw [PolyPIVPFamily.shiftLift,
+    rw [RationalPIVPFamily.shiftLift,
       liftShift_eval ((totalDegree_shiftPoly_le _).trans (hdeg i))
         c (z τ) (Z τ) (fun _ => rfl) (fun _ => rfl),
       shiftPoly_eval, harg]
@@ -981,13 +981,13 @@ theorem shifted_solution_of_displacement {n d m : ℕ}
       have hclock : jointClock N (0 : Fin d → ℝ) = 1 := by
         simp [jointClock, zero_pow (by omega : N ≠ 0)]
       rw [hzinit, jointSurrogate, hclock, div_one,
-        PolyPIVPFamily.surrogateIndex_eval_zero]
+        RationalPIVPFamily.surrogateIndex_eval_zero]
       split_ifs <;> simp
   have hderiv : ∀ τ, 0 ≤ τ → ∀ k, HasDerivAt (fun σ => Z σ k)
       ((S.shiftField N k).eval₂ (Rat.castHom ℝ) (Z τ)) τ := by
     intro τ hτ k
     rcases k with i | j | a
-    · simpa [PolyPIVPFamily.shiftField, Z, shiftedState] using
+    · simpa [RationalPIVPFamily.shiftField, Z, shiftedState] using
         hasDerivAt_const τ (c i)
     · show HasDerivAt (fun σ => z σ (S.output j) + c (S.output j))
         ((S.shiftLift N (S.output j)).eval₂ (Rat.castHom ℝ) (Z τ)) τ
@@ -997,19 +997,19 @@ theorem shifted_solution_of_displacement {n d m : ℕ}
         (S.evalField (z τ + c)) (hz τ hτ)
       convert (config := { preTransparency := .instances }) h using 1
       · rfl
-      simp only [PolyPIVPFamily.shiftField, eval₂_sub, eval₂_mul, eval₂_sum,
+      simp only [RationalPIVPFamily.shiftField, eval₂_sub, eval₂_mul, eval₂_sum,
         eval₂_C, eval₂_X, hlift, eq_ratCast, Rat.cast_natCast]
       rfl
   refine ⟨fun τ j => Z τ ((Fintype.equivFin (ShiftIndex d m N)).symm j),
-    PolyPIVPFamily.ofIndexed_isSolution _ _ _ x Z hinit hderiv, ?_⟩
+    RationalPIVPFamily.ofIndexed_isSolution _ _ _ x Z hinit hderiv, ?_⟩
   intro τ k
   simp only [Equiv.symm_apply_apply]
   rfl
 
 /-- The existing shifted compiler on a supplied maximal source of either
 lifespan. Compatibility identifies its family input with that rational source. -/
-theorem shifted_solution_of_maximal {n d m : ℕ} {P : PolyPIVP d}
-    (u : MaximalPIVP.MaximalSolution P) (S : PolyPIVPFamily n d m)
+theorem shifted_solution_of_maximal {n d m : ℕ} {P : RationalPIVP d}
+    (u : MaximalPIVP.MaximalSolution P) (S : RationalPIVPFamily n d m)
     (x : Fin n → ℝ) (hfield : ∀ i, S.field i = P.field i)
     (hinit : S.evalInit x = fun i => (P.init i : ℝ))
     {N : ℕ} (hN : Even N) (hNpos : 2 ≤ N)
@@ -1024,7 +1024,7 @@ theorem shifted_solution_of_maximal {n d m : ℕ} {P : PolyPIVP d}
           jointClock N (fun i => u.trajectory v i - S.evalInit x i)) = t) ∧
       (∀ τ, 0 ≤ τ → ∀ k,
         Y τ (Fintype.equivFin (ShiftIndex d m N) k) =
-          PolyPIVPFamily.shiftCurve N S.output (S.evalInit x)
+          RationalPIVPFamily.shiftCurve N S.output (S.evalInit x)
             u.trajectory s τ k) := by
   classical
   have htranslated : ∀ i, ((initialTranslation P).field i).totalDegree ≤ N :=
@@ -1033,7 +1033,7 @@ theorem shifted_solution_of_maximal {n d m : ℕ} {P : PolyPIVP d}
   have hfamily : ∀ v, S.evalField v = P.evalField v := by
     intro v
     funext i
-    simp only [PolyPIVPFamily.evalField, PolyPIVP.evalField, hfield]
+    simp only [RationalPIVPFamily.evalField, RationalPIVP.evalField, hfield]
   have hzinit : tc.curve 0 = 0 := by
     simpa only [initialTranslation, Rat.cast_zero, Pi.zero_def] using tc.curve_initial
   have hz : ∀ τ, 0 ≤ τ → ∀ i,
@@ -1073,7 +1073,7 @@ theorem shifted_solution_of_maximal {n d m : ℕ} {P : PolyPIVP d}
       rfl
 
 /-- Two-sided inversion and the exact shifted-clock domain bijection. -/
-theorem shifted_clock_inverse_and_bijOn {d N : ℕ} {P : PolyPIVP d}
+theorem shifted_clock_inverse_and_bijOn {d N : ℕ} {P : RationalPIVP d}
     (u : MaximalPIVP.MaximalSolution P) (c : Fin d → ℝ)
     (s : ℝ → ℝ) (hN : Even N) (hmono : StrictMono s)
     (hmem : ∀ τ, 0 ≤ τ → s τ ∈ MaximalPIVP.forwardInterval u.lifetime)
@@ -1108,15 +1108,15 @@ theorem shifted_clock_inverse_and_bijOn {d N : ℕ} {P : PolyPIVP d}
 
 /-- Finite limits of all copied outputs bound every shifted state and
 preserve the complete output-vector limit. -/
-theorem shifted_trajectory_bounded_and_limit {n d m N : ℕ} {P : PolyPIVP d}
-    (u : MaximalPIVP.MaximalSolution P) (S : PolyPIVPFamily n d m)
+theorem shifted_trajectory_bounded_and_limit {n d m N : ℕ} {P : RationalPIVP d}
+    (u : MaximalPIVP.MaximalSolution P) (S : RationalPIVPFamily n d m)
     (x : Fin n → ℝ) (hN : Even N)
     (Y : ℝ → Fin (Fintype.card (ShiftIndex d m N)) → ℝ) (s : ℝ → ℝ)
     (hmem : ∀ τ, 0 ≤ τ → s τ ∈ MaximalPIVP.forwardInterval u.lifetime)
     (hslim : Tendsto s atTop (MaximalPIVP.endpointFilter u.lifetime))
     (hcurve : ∀ τ, 0 ≤ τ → ∀ k,
       Y τ (Fintype.equivFin (ShiftIndex d m N) k) =
-        PolyPIVPFamily.shiftCurve N S.output (S.evalInit x) u.trajectory s τ k)
+        RationalPIVPFamily.shiftCurve N S.output (S.evalInit x) u.trajectory s τ k)
     (L : Fin m → ℝ)
     (hlim : ∀ j, Tendsto (fun t => u.trajectory t (S.output j))
       (MaximalPIVP.endpointFilter u.lifetime) (𝓝 (L j))) :
@@ -1163,45 +1163,45 @@ theorem shifted_trajectory_bounded_and_limit {n d m N : ℕ} {P : PolyPIVP d}
     rfl
 
 /-- Exactly the constants occurring in the shifted source field p(z+c). -/
-def occurringConstants {n d m : ℕ} (S : PolyPIVPFamily n d m) :
+def occurringConstants {n d m : ℕ} (S : RationalPIVPFamily n d m) :
     Finset (Fin d) := by
   classical
   exact Finset.univ.filter fun j =>
     ∃ i, Sum.inl j ∈ (shiftPoly (S.field i)).vars
 
-abbrev ReducedShiftIndex {n d m : ℕ} (S : PolyPIVPFamily n d m) (N : ℕ) :=
+abbrev ReducedShiftIndex {n d m : ℕ} (S : RationalPIVPFamily n d m) (N : ℕ) :=
   {i : Fin d // i ∈ occurringConstants S} ⊕ (Fin m ⊕ SurrogateIndex d N)
 
 def reducedShiftEmbedding {n d m : ℕ}
-    (S : PolyPIVPFamily n d m) (N : ℕ) :
+    (S : RationalPIVPFamily n d m) (N : ℕ) :
     ReducedShiftIndex S N → ShiftIndex d m N
   | Sum.inl i => Sum.inl i.1
   | Sum.inr k => Sum.inr k
 
 def reducedShiftVar {n d m : ℕ}
-    (S : PolyPIVPFamily n d m) (N : ℕ) :
+    (S : RationalPIVPFamily n d m) (N : ℕ) :
     ShiftIndex d m N → MvPolynomial (ReducedShiftIndex S N) ℚ
   | Sum.inl i => if h : i ∈ occurringConstants S then X (Sum.inl ⟨i, h⟩) else 0
   | Sum.inr k => X (Sum.inr k)
 
 def reducedShiftHom {n d m : ℕ}
-    (S : PolyPIVPFamily n d m) (N : ℕ) :
+    (S : RationalPIVPFamily n d m) (N : ℕ) :
     MvPolynomial (ShiftIndex d m N) ℚ →ₐ[ℚ]
       MvPolynomial (ReducedShiftIndex S N) ℚ :=
   aeval (reducedShiftVar S N)
 
 theorem reducedShiftHom_C {n d m : ℕ}
-    (S : PolyPIVPFamily n d m) (N : ℕ) (q : ℚ) :
+    (S : RationalPIVPFamily n d m) (N : ℕ) (q : ℚ) :
     reducedShiftHom S N (C q) = C q := by
   simp [reducedShiftHom, aeval_C, MvPolynomial.algebraMap_eq]
 
 theorem reducedShiftHom_X {n d m : ℕ}
-    (S : PolyPIVPFamily n d m) (N : ℕ) (k : ShiftIndex d m N) :
+    (S : RationalPIVPFamily n d m) (N : ℕ) (k : ShiftIndex d m N) :
     reducedShiftHom S N (X k) = reducedShiftVar S N k := by
   simp [reducedShiftHom]
 
 theorem reduced_zMon_rebuild {n d m N : ℕ}
-    (S : PolyPIVPFamily n d m) (e : (Fin d ⊕ Fin d) →₀ ℕ) :
+    (S : RationalPIVPFamily n d m) (e : (Fin d ⊕ Fin d) →₀ ℕ) :
     rename (reducedShiftEmbedding S N)
       (reducedShiftHom S N (zMon (m := m) N e)) = zMon (m := m) N e := by
   classical
@@ -1211,11 +1211,11 @@ theorem reduced_zMon_rebuild {n d m N : ℕ}
   · simp
 
 theorem reduced_shiftLift_rebuild {n d m : ℕ}
-    (S : PolyPIVPFamily n d m) (N : ℕ) (i : Fin d) :
+    (S : RationalPIVPFamily n d m) (N : ℕ) (i : Fin d) :
     rename (reducedShiftEmbedding S N)
       (reducedShiftHom S N (S.shiftLift N i)) = S.shiftLift N i := by
   classical
-  unfold PolyPIVPFamily.shiftLift liftShift
+  unfold RationalPIVPFamily.shiftLift liftShift
   simp only [map_sum]
   refine Finset.sum_congr rfl fun e he => ?_
   have hp :
@@ -1238,46 +1238,46 @@ theorem reduced_shiftLift_rebuild {n d m : ℕ}
 
 /-- Exact reconstruction of every full field polynomial after renaming. -/
 theorem reducedShiftField_rebuild {n d m : ℕ}
-    (S : PolyPIVPFamily n d m) (N : ℕ) (k : ShiftIndex d m N) :
+    (S : RationalPIVPFamily n d m) (N : ℕ) (k : ShiftIndex d m N) :
     rename (reducedShiftEmbedding S N)
       (reducedShiftHom S N (S.shiftField N k)) = S.shiftField N k := by
   rcases k with i | j | a
-  · simp [PolyPIVPFamily.shiftField]
+  · simp [RationalPIVPFamily.shiftField]
   · exact reduced_shiftLift_rebuild S N (S.output j)
-  · simp only [PolyPIVPFamily.shiftField, map_sub, map_sum, map_mul,
+  · simp only [RationalPIVPFamily.shiftField, map_sub, map_sum, map_mul,
       reducedShiftHom_C, rename_C, reducedShiftHom_X,
       reducedShiftVar, reducedShiftEmbedding, rename_X,
       reduced_shiftLift_rebuild]
 
 def reducedShiftField {n d m : ℕ}
-    (S : PolyPIVPFamily n d m) (N : ℕ) (k : ReducedShiftIndex S N) :
+    (S : RationalPIVPFamily n d m) (N : ℕ) (k : ReducedShiftIndex S N) :
     MvPolynomial (ReducedShiftIndex S N) ℚ :=
   reducedShiftHom S N (S.shiftField N (reducedShiftEmbedding S N k))
 
 /-- Output initializers stay unchanged even if their constants are deleted. -/
 def reducedShiftInit {n d m : ℕ}
-    (S : PolyPIVPFamily n d m) (N : ℕ) (k : ReducedShiftIndex S N) :
+    (S : RationalPIVPFamily n d m) (N : ℕ) (k : ReducedShiftIndex S N) :
     MvPolynomial (Fin n) ℚ :=
   S.shiftInit N (reducedShiftEmbedding S N k)
 
 def reducedShiftCompile {n d m : ℕ}
-    (S : PolyPIVPFamily n d m) (N : ℕ) :
-    PolyPIVPFamily n (Fintype.card (ReducedShiftIndex S N)) m :=
-  PolyPIVPFamily.ofIndexed (reducedShiftField S N) (reducedShiftInit S N)
+    (S : RationalPIVPFamily n d m) (N : ℕ) :
+    RationalPIVPFamily n (Fintype.card (ReducedShiftIndex S N)) m :=
+  RationalPIVPFamily.ofIndexed (reducedShiftField S N) (reducedShiftInit S N)
     (fun j => Sum.inr (Sum.inl j))
 
 theorem card_reducedShiftIndex {n d m : ℕ}
-    (S : PolyPIVPFamily n d m) (N : ℕ) :
+    (S : RationalPIVPFamily n d m) (N : ℕ) :
     Fintype.card (ReducedShiftIndex S N) =
       (occurringConstants S).card + (m + (d + N).choose N) := by
   simp [ReducedShiftIndex, Fintype.card_sum, card_surrogateIndex]
 
 theorem reducedShiftInit_output {n d m : ℕ}
-    (S : PolyPIVPFamily n d m) (N : ℕ) (j : Fin m) :
+    (S : RationalPIVPFamily n d m) (N : ℕ) (j : Fin m) :
     reducedShiftInit S N (Sum.inr (Sum.inl j)) = S.init (S.output j) := rfl
 
 theorem reducedShiftHom_degree_le {n d m : ℕ}
-    (S : PolyPIVPFamily n d m) (N : ℕ)
+    (S : RationalPIVPFamily n d m) (N : ℕ)
     (q : MvPolynomial (ShiftIndex d m N) ℚ) :
     (reducedShiftHom S N q).totalDegree ≤ q.totalDegree := by
   apply linear_substitution_degree_le
@@ -1287,12 +1287,12 @@ theorem reducedShiftHom_degree_le {n d m : ℕ}
   · simp [reducedShiftVar]
 
 theorem shifted_field_degree_le {n d m : ℕ}
-    (S : PolyPIVPFamily n d m) (N : ℕ) {D : ℕ}
+    (S : RationalPIVPFamily n d m) (N : ℕ) {D : ℕ}
     (hdeg : ∀ i, (S.field i).totalDegree ≤ D) (k : ShiftIndex d m N) :
     (S.shiftField N k).totalDegree ≤ 3 + D := by
   let e := Fintype.equivFin (ShiftIndex d m N)
   have hforward : (rename e (S.shiftField N k)).totalDegree ≤ 3 + D := by
-    simpa only [PolyPIVPFamily.shiftedCompile, PolyPIVPFamily.ofIndexed,
+    simpa only [RationalPIVPFamily.shiftedCompile, RationalPIVPFamily.ofIndexed,
       e, Equiv.symm_apply_apply] using S.shiftedCompile_totalDegree_le N hdeg (e k)
   have hback := totalDegree_rename_le e.symm (rename e (S.shiftField N k))
   have hback' : (S.shiftField N k).totalDegree ≤
@@ -1302,7 +1302,7 @@ theorem shifted_field_degree_le {n d m : ℕ}
   exact hback'.trans hforward
 
 theorem reducedShiftCompile_degree_le {n d m : ℕ}
-    (S : PolyPIVPFamily n d m) (N : ℕ) {D : ℕ}
+    (S : RationalPIVPFamily n d m) (N : ℕ) {D : ℕ}
     (hdeg : ∀ i, (S.field i).totalDegree ≤ D)
     (j : Fin (Fintype.card (ReducedShiftIndex S N))) :
     ((reducedShiftCompile S N).field j).totalDegree ≤ 3 + D := by
@@ -1312,7 +1312,7 @@ theorem reducedShiftCompile_degree_le {n d m : ℕ}
 
 /-- Projection of any full shifted solution, with no increase in norm. -/
 theorem reducedShiftCompile_solution {n d m N : ℕ}
-    (S : PolyPIVPFamily n d m) (x : Fin n → ℝ)
+    (S : RationalPIVPFamily n d m) (x : Fin n → ℝ)
     (Y : ℝ → Fin (Fintype.card (ShiftIndex d m N)) → ℝ)
     (hY : (S.shiftedCompile N).IsSolution x Y) :
     ∃ R : ℝ → Fin (Fintype.card (ReducedShiftIndex S N)) → ℝ,
@@ -1330,8 +1330,8 @@ theorem reducedShiftCompile_solution {n d m N : ℕ}
     intro k
     change Y 0 (e (reducedShiftEmbedding S N k)) =
       (S.shiftInit N (reducedShiftEmbedding S N k)).eval₂ (Rat.castHom ℝ) x
-    simpa only [PolyPIVPFamily.evalInit, PolyPIVPFamily.shiftedCompile,
-      PolyPIVPFamily.ofIndexed, e, Equiv.symm_apply_apply] using
+    simpa only [RationalPIVPFamily.evalInit, RationalPIVPFamily.shiftedCompile,
+      RationalPIVPFamily.ofIndexed, e, Equiv.symm_apply_apply] using
       congrFun hY.1 (e (reducedShiftEmbedding S N k))
   have hderiv : ∀ τ, 0 ≤ τ → ∀ k, HasDerivAt (fun σ => Z σ k)
       ((reducedShiftField S N k).eval₂ (Rat.castHom ℝ) (Z τ)) τ := by
@@ -1346,7 +1346,7 @@ theorem reducedShiftCompile_solution {n d m N : ℕ}
       ← reducedShiftField_rebuild S N (reducedShiftEmbedding S N k), eval₂_rename]
     rfl
   refine ⟨fun τ j => Z τ (eR.symm j),
-    PolyPIVPFamily.ofIndexed_isSolution _ _ _ x Z hinit hderiv, ?_, ?_⟩
+    RationalPIVPFamily.ofIndexed_isSolution _ _ _ x Z hinit hderiv, ?_, ?_⟩
   · intro τ k
     change Z τ (eR.symm (eR k)) = Z τ k
     rw [Equiv.symm_apply_apply]
@@ -1356,8 +1356,8 @@ theorem reducedShiftCompile_solution {n d m N : ℕ}
 
 /-- Reduced-dimensional maximal-source theorem with exact trajectories,
 boundedness, and output-vector limit preservation. -/
-theorem reduced_shifted_solution_of_maximal {n d m : ℕ} {P : PolyPIVP d}
-    (u : MaximalPIVP.MaximalSolution P) (S : PolyPIVPFamily n d m)
+theorem reduced_shifted_solution_of_maximal {n d m : ℕ} {P : RationalPIVP d}
+    (u : MaximalPIVP.MaximalSolution P) (S : RationalPIVPFamily n d m)
     (x : Fin n → ℝ) (hfield : ∀ i, S.field i = P.field i)
     (hinit : S.evalInit x = fun i => (P.init i : ℝ))
     {N : ℕ} (hN : Even N) (hNpos : 2 ≤ N)
@@ -1372,7 +1372,7 @@ theorem reduced_shifted_solution_of_maximal {n d m : ℕ} {P : PolyPIVP d}
           jointClock N (fun i => u.trajectory v i - S.evalInit x i)) = t) ∧
       (∀ τ, 0 ≤ τ → ∀ k,
         R τ (Fintype.equivFin (ReducedShiftIndex S N) k) =
-          PolyPIVPFamily.shiftCurve N S.output (S.evalInit x)
+          RationalPIVPFamily.shiftCurve N S.output (S.evalInit x)
             u.trajectory s τ (reducedShiftEmbedding S N k)) ∧
       (∀ L : Fin m → ℝ,
         (∀ j, Tendsto (fun t => u.trajectory t (S.output j))
@@ -1416,7 +1416,7 @@ theorem productLift_degree (N : ℕ) (q : MvPolynomial (Fin d) ℚ) :
   exact (totalDegree_mul _ _).trans
     (by simpa only [totalDegree_C, zero_add] using hp)
 
-theorem productField_degree (P : PolyPIVP d) (N : ℕ) (i : Fin d)
+theorem productField_degree (P : RationalPIVP d) (N : ℕ) (i : Fin d)
     (m : Fin (N + 1)) :
     (productField P N i m).totalDegree ≤ d + 2 := by
   have ha : (C (((m : ℕ) : ℚ)) * X (some (i, predExp m)) :
@@ -1436,7 +1436,7 @@ theorem productField_degree (P : PolyPIVP d) (N : ℕ) (i : Fin d)
   have hl := productLift_degree N (P.field i)
   exact (totalDegree_mul _ _).trans (by omega)
 
-theorem productFieldAll_degree (P : PolyPIVP d) (N : ℕ)
+theorem productFieldAll_degree (P : RationalPIVP d) (N : ℕ)
     (k : ProductIndex d N) :
     (productFieldAll P N k).totalDegree ≤ d + 2 := by
   rcases k with _ | ⟨i, m⟩
@@ -1444,7 +1444,7 @@ theorem productFieldAll_degree (P : PolyPIVP d) (N : ℕ)
   · exact productField_degree P N i m
 
 /-- Degree bound for the actual reindexed product compiler. -/
-theorem productClockCompile_degree (P : PolyPIVP d) (N : ℕ)
+theorem productClockCompile_degree (P : RationalPIVP d) (N : ℕ)
     (j : Fin (productDim d N)) :
     ((P.productClockCompile N).field j).totalDegree ≤ d + 2 :=
   (totalDegree_rename_le _ _).trans (productFieldAll_degree P N _)
@@ -1470,7 +1470,7 @@ theorem jointClock_le_productClock {N : ℕ} (hN : Even N)
   exact h Finset.univ
 
 /-- Exact finite-source product-clock data. -/
-structure ProductFiniteChange (P : PolyPIVP d)
+structure ProductFiniteChange (P : RationalPIVP d)
     (u : MaximalPIVP.MaximalSolution P) (N : ℕ) where
   inverse : ℝ → ℝ
   inverse_zero : inverse 0 = 0
@@ -1495,7 +1495,7 @@ structure ProductFiniteChange (P : PolyPIVP d)
       (P.evalField (curve τ) i / productClock N (curve τ)) τ
 
 /-- Maximality supplies the finite product-clock time change. -/
-theorem exists_productFiniteChange (P : PolyPIVP d)
+theorem exists_productFiniteChange (P : RationalPIVP d)
     (u : MaximalPIVP.MaximalSolution P) (hfin : u.lifetime ≠ ⊤)
     {N : ℕ} (hN : Even N)
     (hdeg : ∀ i, (P.field i).totalDegree ≤ N) :
@@ -1594,12 +1594,12 @@ theorem exists_productFiniteChange (P : PolyPIVP d)
     rw [div_eq_inv_mul]
 
 /-- Complete finite-source trajectory and proved forward uniqueness. -/
-theorem productClockCompile_solution_finite (P : PolyPIVP d)
+theorem productClockCompile_solution_finite (P : RationalPIVP d)
     (u : MaximalPIVP.MaximalSolution P) (hfin : u.lifetime ≠ ⊤)
     {N : ℕ} (hN : Even N)
     (hdeg : ∀ i, (P.field i).totalDegree ≤ N) :
     ∃ (tc : ProductFiniteChange P u N)
-      (sol : PIVP.Solution (P.productClockCompile N).toPIVP),
+      (sol : RealIVP.Solution (P.productClockCompile N).toRealIVP),
       Continuous sol.trajectory ∧
       (∀ τ, 0 ≤ τ →
         sol.trajectory τ (P.productClockCompile N).output =
@@ -1607,7 +1607,7 @@ theorem productClockCompile_solution_finite (P : PolyPIVP d)
       (∀ τ, 0 ≤ τ → ∀ i (m : Fin (N + 1)),
         sol.trajectory τ (productCoord i m) =
           coordSurrogate N i m (u.trajectory (tc.inverse τ))) ∧
-      (∀ other : PIVP.Solution (P.productClockCompile N).toPIVP,
+      (∀ other : RealIVP.Solution (P.productClockCompile N).toRealIVP,
         Set.EqOn other.trajectory sol.trajectory (Set.Ici 0)) := by
   obtain ⟨tc⟩ := exists_productFiniteChange P u hfin hN hdeg
   obtain ⟨sol, hout, hsur, hcont⟩ :=
@@ -1621,7 +1621,7 @@ theorem productClockCompile_solution_finite (P : PolyPIVP d)
   · intro other
     exact MaximalPIVP.global_solution_unique _ other sol
 
-theorem productClockCompile_finite_certified (P : PolyPIVP d)
+theorem productClockCompile_finite_certified (P : RationalPIVP d)
     (u : MaximalPIVP.MaximalSolution P) (hfin : u.lifetime ≠ ⊤)
     {N : ℕ} (hN : Even N)
     (hdeg : ∀ i, (P.field i).totalDegree ≤ N)
@@ -1673,7 +1673,7 @@ def reducedProductLift {N : ℕ} (hpos : 0 < N)
   ∑ b : MIndex d N,
     C (q.coeff b.toFinsupp) * ∏ j, reducedProductVar hpos j (b j)
 
-def reducedProductField (P : PolyPIVP d)
+def reducedProductField (P : RationalPIVP d)
     {N : ℕ} (hpos : 0 < N) :
     ReducedProductIndex d N → MvPolynomial (ReducedProductIndex d N) ℚ
   | none => reducedProductLift hpos (P.field P.output)
@@ -1683,14 +1683,14 @@ def reducedProductField (P : PolyPIVP d)
           reducedProductVar hpos i m.castSucc) *
         reducedProductLift hpos (P.field i)
 
-def reducedProductInit (P : PolyPIVP d) (N : ℕ) :
+def reducedProductInit (P : RationalPIVP d) (N : ℕ) :
     ReducedProductIndex d N → ℚ
   | none => P.init P.output
   | some (i, m) => P.init i ^ (m : ℕ) / (1 + P.init i ^ N)
 
-def reducedProductCompile (P : PolyPIVP d)
-    {N : ℕ} (hpos : 0 < N) : PolyPIVP (reducedProductDim d N) :=
-  PolyPIVP.ofIndexed (reducedProductField P hpos) (reducedProductInit P N) none
+def reducedProductCompile (P : RationalPIVP d)
+    {N : ℕ} (hpos : 0 < N) : RationalPIVP (reducedProductDim d N) :=
+  RationalPIVP.ofIndexed (reducedProductField P hpos) (reducedProductInit P N) none
 
 def reducedProductEmbedding {N : ℕ} :
     ReducedProductIndex d N → ProductIndex d N
@@ -1703,7 +1703,7 @@ def reducedProductSubstitution {N : ℕ} (hpos : 0 < N) :
   | some (i, m) => reducedProductVar hpos i m
 
 /-- Exact affine substitution of the original field on retained coordinates. -/
-theorem reducedProductField_substitution (P : PolyPIVP d)
+theorem reducedProductField_substitution (P : RationalPIVP d)
     {N : ℕ} (hpos : 0 < N) (k : ReducedProductIndex d N) :
     reducedProductField P hpos k =
       (productFieldAll P N (reducedProductEmbedding k)).eval₂
@@ -1746,7 +1746,7 @@ theorem reducedProductLift_degree {N : ℕ} (hpos : 0 < N)
   exact (totalDegree_mul _ _).trans
     (by simpa only [totalDegree_C, zero_add] using hp)
 
-theorem reducedProductField_degree (P : PolyPIVP d)
+theorem reducedProductField_degree (P : RationalPIVP d)
     {N : ℕ} (hpos : 0 < N) (k : ReducedProductIndex d N) :
     (reducedProductField P hpos k).totalDegree ≤ d + 2 := by
   rcases k with _ | ⟨i, m⟩
@@ -1773,7 +1773,7 @@ theorem reducedProductField_degree (P : PolyPIVP d)
     have hl := reducedProductLift_degree hpos (P.field i)
     exact (totalDegree_mul _ _).trans (by omega)
 
-theorem reducedProductCompile_degree (P : PolyPIVP d)
+theorem reducedProductCompile_degree (P : RationalPIVP d)
     {N : ℕ} (hpos : 0 < N) (j : Fin (reducedProductDim d N)) :
     ((reducedProductCompile P hpos).field j).totalDegree ≤ d + 2 :=
   (totalDegree_rename_le _ _).trans (reducedProductField_degree P hpos _)
@@ -1832,7 +1832,7 @@ theorem reducedProductReconstruct_curve {N : ℕ}
   · exact reducedProductVar_eval hpos hN (z τ)
       (reducedProductCurve N o z τ) (fun _ _ => rfl) i m
 
-theorem reducedProductCompile_solution_of_curve (P : PolyPIVP d)
+theorem reducedProductCompile_solution_of_curve (P : RationalPIVP d)
     {N : ℕ} (hpos : 0 < N) (hN : Even N)
     (hdeg : ∀ i, (P.field i).totalDegree ≤ N)
     (z : ℝ → Fin d → ℝ)
@@ -1840,12 +1840,12 @@ theorem reducedProductCompile_solution_of_curve (P : PolyPIVP d)
     (hz : ∀ τ, 0 ≤ τ → ∀ i,
       HasDerivAt (fun σ => z σ i)
         (P.evalField (z τ) i / productClock N (z τ)) τ) :
-    ∃ sol : PIVP.Solution (reducedProductCompile P hpos).toPIVP,
+    ∃ sol : RealIVP.Solution (reducedProductCompile P hpos).toRealIVP,
       (∀ τ k,
         sol.trajectory τ (Fintype.equivFin (ReducedProductIndex d N) k) =
           reducedProductCurve N P.output z τ k) ∧
       (Continuous z → Continuous sol.trajectory) ∧
-      (∀ other : PIVP.Solution (reducedProductCompile P hpos).toPIVP,
+      (∀ other : RealIVP.Solution (reducedProductCompile P hpos).toRealIVP,
         Set.EqOn other.trajectory sol.trajectory (Set.Ici 0)) := by
   have hInitial : ∀ k,
       reducedProductCurve N P.output z 0 k =
@@ -1886,7 +1886,7 @@ theorem reducedProductCompile_solution_of_curve (P : PolyPIVP d)
         productCurve, hl, hr, hvar]
       rfl
   obtain ⟨sol, hsol⟩ :=
-    PolyPIVP.ofIndexed_solution (reducedProductField P hpos)
+    RationalPIVP.ofIndexed_solution (reducedProductField P hpos)
       (reducedProductInit P N) none
       (reducedProductCurve N P.output z) hInitial hDerivative
   refine ⟨sol, ?_, ?_, ?_⟩
@@ -1906,11 +1906,11 @@ theorem reducedProductCompile_solution_of_curve (P : PolyPIVP d)
 
 /-- The reduced compiler for an arbitrary supplied global source, with
 both clock identities and the complete forward trajectory. -/
-theorem reducedProductCompile_solution (P : PolyPIVP d)
+theorem reducedProductCompile_solution (P : RationalPIVP d)
     {N : ℕ} (hpos : 0 < N) (hN : Even N)
     (hdeg : ∀ i, (P.field i).totalDegree ≤ N)
-    (sol : PIVP.Solution P.toPIVP) :
-    ∃ (sol' : PIVP.Solution (reducedProductCompile P hpos).toPIVP)
+    (sol : RealIVP.Solution P.toRealIVP) :
+    ∃ (sol' : RealIVP.Solution (reducedProductCompile P hpos).toRealIVP)
       (s : ℝ → ℝ),
       Continuous sol'.trajectory ∧
       s 0 = 0 ∧ Continuous s ∧ StrictMono s ∧ Tendsto s atTop atTop ∧
@@ -1924,7 +1924,7 @@ theorem reducedProductCompile_solution (P : PolyPIVP d)
         sol'.trajectory τ (Fintype.equivFin (ReducedProductIndex d N) k) =
           reducedProductCurve N P.output
             (fun σ => sol.trajectory (s σ)) τ k) ∧
-      (∀ other : PIVP.Solution (reducedProductCompile P hpos).toPIVP,
+      (∀ other : RealIVP.Solution (reducedProductCompile P hpos).toRealIVP,
         Set.EqOn other.trajectory sol'.trajectory (Set.Ici 0)) := by
   obtain ⟨solc, hcont, heq⟩ := sol.exists_continuous
   have hρc : Continuous (fun t => productClock N (solc.trajectory t)) :=
@@ -1979,10 +1979,10 @@ theorem reducedProductCompile_solution (P : PolyPIVP d)
     · exact congrArg (coordSurrogate N i m)
         (heq (s τ) (hsNonneg τ hτ))
 
-theorem reducedProductCompile_certified (P : PolyPIVP d)
+theorem reducedProductCompile_certified (P : RationalPIVP d)
     {N : ℕ} (hpos : 0 < N) (hN : Even N)
     (hdeg : ∀ i, (P.field i).totalDegree ≤ N)
-    (sol : PIVP.Solution P.toPIVP)
+    (sol : RealIVP.Solution P.toRealIVP)
     {α : ℝ}
     (hlim : Tendsto (fun t => sol.trajectory t P.output) atTop (nhds α)) :
     ∃ btc : CertifiedBoundedTimeComputable (reducedProductDim d N) α,
@@ -2000,7 +2000,7 @@ theorem reducedProductCompile_certified (P : PolyPIVP d)
     intro τ hτ
     exact hcoord τ hτ none
   have hbd :
-      (reducedProductCompile P hpos).toPIVP.IsBounded sol'.trajectory := by
+      (reducedProductCompile P hpos).toRealIVP.IsBounded sol'.trajectory := by
     refine ⟨max M 1, lt_max_of_lt_right one_pos, fun τ hτ => ?_⟩
     refine (pi_norm_le_iff_of_nonneg
       (le_trans zero_le_one (le_max_right _ _))).2 fun j => ?_
@@ -2023,7 +2023,7 @@ theorem reducedProductCompile_certified (P : PolyPIVP d)
   exact ⟨btc, hb⟩
 
 /-- Every reduced solution reconstructs the full forward product solution. -/
-theorem reducedProductCompile_reconstruct_solution (P : PolyPIVP d)
+theorem reducedProductCompile_reconstruct_solution (P : RationalPIVP d)
     {N : ℕ} (hpos : 0 < N) (hN : Even N)
     (hdeg : ∀ i, (P.field i).totalDegree ≤ N)
     (z : ℝ → Fin d → ℝ)
@@ -2031,8 +2031,8 @@ theorem reducedProductCompile_reconstruct_solution (P : PolyPIVP d)
     (hz : ∀ τ, 0 ≤ τ → ∀ i,
       HasDerivAt (fun σ => z σ i)
         (P.evalField (z τ) i / productClock N (z τ)) τ)
-    (small : PIVP.Solution (reducedProductCompile P hpos).toPIVP)
-    (large : PIVP.Solution (P.productClockCompile N).toPIVP)
+    (small : RealIVP.Solution (reducedProductCompile P hpos).toRealIVP)
+    (large : RealIVP.Solution (P.productClockCompile N).toRealIVP)
     {τ : ℝ} (hτ : 0 ≤ τ) :
     reducedProductReconstruct hpos
       (fun k => small.trajectory τ (Fintype.equivFin (ReducedProductIndex d N) k)) =
@@ -2059,18 +2059,18 @@ theorem reducedProductCompile_reconstruct_solution (P : PolyPIVP d)
   · change coordSurrogate N i m (z τ) = lg.trajectory τ (productCoord i m)
     exact (hsur τ i m).symm
 
-theorem reducedProductCompile_solution_finite (P : PolyPIVP d)
+theorem reducedProductCompile_solution_finite (P : RationalPIVP d)
     (u : MaximalPIVP.MaximalSolution P) (hfin : u.lifetime ≠ ⊤)
     {N : ℕ} (hpos : 0 < N) (hN : Even N)
     (hdeg : ∀ i, (P.field i).totalDegree ≤ N) :
     ∃ (tc : ProductFiniteChange P u N)
-      (sol : PIVP.Solution (reducedProductCompile P hpos).toPIVP),
+      (sol : RealIVP.Solution (reducedProductCompile P hpos).toRealIVP),
       Continuous sol.trajectory ∧
       (∀ τ, 0 ≤ τ → ∀ k,
         sol.trajectory τ (Fintype.equivFin (ReducedProductIndex d N) k) =
           reducedProductCurve N P.output
             (fun σ => u.trajectory (tc.inverse σ)) τ k) ∧
-      (∀ other : PIVP.Solution (reducedProductCompile P hpos).toPIVP,
+      (∀ other : RealIVP.Solution (reducedProductCompile P hpos).toRealIVP,
         Set.EqOn other.trajectory sol.trajectory (Set.Ici 0)) := by
   obtain ⟨tc⟩ := exists_productFiniteChange P u hfin hN hdeg
   obtain ⟨sol, hcoord, hc, hu⟩ :=
@@ -2083,7 +2083,7 @@ theorem reducedProductCompile_solution_finite (P : PolyPIVP d)
   · exact congrFun (tc.curve_eq τ hτ) P.output
   · exact congrArg (coordSurrogate N i m) (tc.curve_eq τ hτ)
 
-theorem reducedProductCompile_finite_certified (P : PolyPIVP d)
+theorem reducedProductCompile_finite_certified (P : RationalPIVP d)
     (u : MaximalPIVP.MaximalSolution P) (hfin : u.lifetime ≠ ⊤)
     {N : ℕ} (hpos : 0 < N) (hN : Even N)
     (hdeg : ∀ i, (P.field i).totalDegree ≤ N)
@@ -2102,7 +2102,7 @@ theorem reducedProductCompile_finite_certified (P : PolyPIVP d)
         u.trajectory (tc.inverse τ) P.output := by
     intro τ hτ
     exact hcoord τ hτ none
-  have hbd : (reducedProductCompile P hpos).toPIVP.IsBounded sol.trajectory := by
+  have hbd : (reducedProductCompile P hpos).toRealIVP.IsBounded sol.trajectory := by
     refine ⟨max M 1, lt_max_of_lt_right one_pos, fun τ hτ => ?_⟩
     refine (pi_norm_le_iff_of_nonneg
       (le_trans zero_le_one (le_max_right _ _))).2 fun j => ?_

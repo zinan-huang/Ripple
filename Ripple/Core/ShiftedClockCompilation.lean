@@ -33,7 +33,7 @@ open MvPolynomial Filter MeasureTheory Topology
 /-- A family of ℚ-PIVPs with polynomial initial value: `y' = p(y)`, `p ∈ ℚ[y]^d`,
 `y(0) = y₀(x)`, `y₀ ∈ ℚ[x]^d` for an input `x ∈ ℝ^n`, and `m` designated output coordinates
 (the paper's `y_{1..m}`, up to a renaming of the coordinates). -/
-structure PolyPIVPFamily (n d m : ℕ) where
+structure RationalPIVPFamily (n d m : ℕ) where
   /-- The ℚ-polynomial vector field. -/
   field : Fin d → MvPolynomial (Fin d) ℚ
   /-- The initial value, a ℚ-polynomial in the input. -/
@@ -41,35 +41,35 @@ structure PolyPIVPFamily (n d m : ℕ) where
   /-- The output coordinates. -/
   output : Fin m → Fin d
 
-namespace PolyPIVPFamily
+namespace RationalPIVPFamily
 
 variable {n d m : ℕ}
 
 /-- The evaluated vector field. -/
-noncomputable def evalField (S : PolyPIVPFamily n d m) (y : Fin d → ℝ) : Fin d → ℝ :=
+noncomputable def evalField (S : RationalPIVPFamily n d m) (y : Fin d → ℝ) : Fin d → ℝ :=
   fun i => (S.field i).eval₂ (Rat.castHom ℝ) y
 
 /-- The initial value at the input `x`. -/
-noncomputable def evalInit (S : PolyPIVPFamily n d m) (x : Fin n → ℝ) : Fin d → ℝ :=
+noncomputable def evalInit (S : RationalPIVPFamily n d m) (x : Fin n → ℝ) : Fin d → ℝ :=
   fun i => (S.init i).eval₂ (Rat.castHom ℝ) x
 
 /-- `y` solves the system at input `x` on `[0, ∞)`. -/
-def IsSolution (S : PolyPIVPFamily n d m) (x : Fin n → ℝ) (y : ℝ → Fin d → ℝ) : Prop :=
+def IsSolution (S : RationalPIVPFamily n d m) (x : Fin n → ℝ) (y : ℝ → Fin d → ℝ) : Prop :=
   y 0 = S.evalInit x ∧ ∀ t, 0 ≤ t → HasDerivAt y (S.evalField (y t)) t
 
 /-- The output vector `y_{o}(t) ∈ ℝ^m`. -/
-def outputAt (S : PolyPIVPFamily n d m) (y : ℝ → Fin d → ℝ) (t : ℝ) : Fin m → ℝ :=
+def outputAt (S : RationalPIVPFamily n d m) (y : ℝ → Fin d → ℝ) (t : ℝ) : Fin m → ℝ :=
   fun j => y t (S.output j)
 
 /-- Trajectory length `L(t) = ∫₀ᵗ ‖p(y(u))‖ du` (sup norm). -/
-noncomputable def arcLength (S : PolyPIVPFamily n d m) (y : ℝ → Fin d → ℝ) (t : ℝ) : ℝ :=
+noncomputable def arcLength (S : RationalPIVPFamily n d m) (y : ℝ → Fin d → ℝ) (t : ℝ) : ℝ :=
   ∫ u in (0 : ℝ)..t, ‖S.evalField (y u)‖
 
 /-- [BAC] Def 2.4 (journal draft `def:bounded-function`): the system computes `f` on `K` with
 time modulus `μ` if for every `x ∈ K` the solution `y_x` exists on `[0, ∞)`, the state is
 bounded uniformly, `sup_{x ∈ K, t ≥ 0} ‖y_x(t)‖ < ∞`, and `‖(y_x)_o(t) − f(x)‖ < e^{−r}`
 whenever `t > μ(r)` (sup norm on `ℝ^m`). -/
-def ComputesOn (S : PolyPIVPFamily n d m) (f : (Fin n → ℝ) → Fin m → ℝ)
+def ComputesOn (S : RationalPIVPFamily n d m) (f : (Fin n → ℝ) → Fin m → ℝ)
     (K : Set (Fin n → ℝ)) (μ : TimeModulus) : Prop :=
   ∃ y : (Fin n → ℝ) → ℝ → Fin d → ℝ,
     (∀ x ∈ K, S.IsSolution x (y x)) ∧
@@ -77,7 +77,7 @@ def ComputesOn (S : PolyPIVPFamily n d m) (f : (Fin n → ℝ) → Fin m → ℝ
     (∀ x ∈ K, ∀ r : ℕ, ∀ t : ℝ, t > μ r →
       ‖S.outputAt (y x) t - f x‖ < Real.exp (-(r : ℝ)))
 
-theorem continuous_evalField (S : PolyPIVPFamily n d m) : Continuous S.evalField := by
+theorem continuous_evalField (S : RationalPIVPFamily n d m) : Continuous S.evalField := by
   refine continuous_pi fun i => ?_
   show Continuous fun x => (S.field i).eval₂ (Rat.castHom ℝ) x
   convert (config := { preTransparency := .instances })
@@ -86,7 +86,7 @@ theorem continuous_evalField (S : PolyPIVPFamily n d m) : Continuous S.evalField
   ext x
   exact MvPolynomial.eval₂_eq_eval_map (Rat.castHom ℝ) x (S.field i)
 
-theorem continuous_evalInit (S : PolyPIVPFamily n d m) : Continuous S.evalInit := by
+theorem continuous_evalInit (S : RationalPIVPFamily n d m) : Continuous S.evalInit := by
   refine continuous_pi fun i => ?_
   show Continuous fun x => (S.init i).eval₂ (Rat.castHom ℝ) x
   convert (config := { preTransparency := .instances })
@@ -95,13 +95,13 @@ theorem continuous_evalInit (S : PolyPIVPFamily n d m) : Continuous S.evalInit :
   ext x
   exact MvPolynomial.eval₂_eq_eval_map (Rat.castHom ℝ) x (S.init i)
 
-theorem speed_continuousOn (S : PolyPIVPFamily n d m) {x : Fin n → ℝ} {y : ℝ → Fin d → ℝ}
+theorem speed_continuousOn (S : RationalPIVPFamily n d m) {x : Fin n → ℝ} {y : ℝ → Fin d → ℝ}
     (hy : S.IsSolution x y) (a b : ℝ) (ha : 0 ≤ a) :
     ContinuousOn (fun u => ‖S.evalField (y u)‖) (Set.Icc a b) :=
   fun u hu => ((S.continuous_evalField.continuousAt.comp
     (hy.2 u (ha.trans hu.1)).continuousAt).norm).continuousWithinAt
 
-theorem arcLength_mono (S : PolyPIVPFamily n d m) {x : Fin n → ℝ} {y : ℝ → Fin d → ℝ}
+theorem arcLength_mono (S : RationalPIVPFamily n d m) {x : Fin n → ℝ} {y : ℝ → Fin d → ℝ}
     (hy : S.IsSolution x y) {t₁ t₂ : ℝ} (h₀ : 0 ≤ t₁) (h : t₁ ≤ t₂) :
     S.arcLength y t₁ ≤ S.arcLength y t₂ := by
   have hi1 : IntervalIntegrable (fun u => ‖S.evalField (y u)‖) volume 0 t₁ :=
@@ -115,7 +115,7 @@ theorem arcLength_mono (S : PolyPIVPFamily n d m) {x : Fin n → ℝ} {y : ℝ �
   linarith
 
 /-- [BAC] Lemma 4.3 for the family: `|yᵢ(t) − yᵢ(0)| ≤ L(t)`. -/
-theorem abs_sub_init_le_arcLength (S : PolyPIVPFamily n d m) {x : Fin n → ℝ}
+theorem abs_sub_init_le_arcLength (S : RationalPIVPFamily n d m) {x : Fin n → ℝ}
     {y : ℝ → Fin d → ℝ} (hy : S.IsSolution x y) (i : Fin d) {t : ℝ} (ht : 0 ≤ t) :
     |y t i - y 0 i| ≤ S.arcLength y t := by
   have hderiv : ∀ u ∈ Set.uIcc 0 t, HasDerivAt (fun u => y u i) (S.evalField (y u) i) u := by
@@ -143,7 +143,7 @@ theorem abs_sub_init_le_arcLength (S : PolyPIVPFamily n d m) {x : Fin n → ℝ}
 
 /-- A system over a finite index type, reindexed to `Fin` by `Fintype.equivFin`. -/
 noncomputable def ofIndexed {ι : Type*} [Fintype ι] (G : ι → MvPolynomial ι ℚ)
-    (y₀ : ι → MvPolynomial (Fin n) ℚ) (o : Fin m → ι) : PolyPIVPFamily n (Fintype.card ι) m where
+    (y₀ : ι → MvPolynomial (Fin n) ℚ) (o : Fin m → ι) : RationalPIVPFamily n (Fintype.card ι) m where
   field j := rename (Fintype.equivFin ι) (G ((Fintype.equivFin ι).symm j))
   init j := y₀ ((Fintype.equivFin ι).symm j)
   output j := Fintype.equivFin ι (o j)
@@ -167,13 +167,13 @@ theorem ofIndexed_isSolution {ι : Type*} [Fintype ι] (G : ι → MvPolynomial 
     funext k
     simp [Function.comp]
 
-end PolyPIVPFamily
+end RationalPIVPFamily
 
 /-- [BAC] Def 2.4: `f` is computed on the compact set `K` by some family of bounded ℚ-PIVPs
 with polynomial initial value, with time modulus `μ`. -/
 def IsBoundedTimeComputableOn {n m : ℕ} (f : (Fin n → ℝ) → Fin m → ℝ) (K : Set (Fin n → ℝ))
     (μ : TimeModulus) : Prop :=
-  IsCompact K ∧ ∃ d : ℕ, ∃ S : PolyPIVPFamily n d m, S.ComputesOn f K μ
+  IsCompact K ∧ ∃ d : ℕ, ∃ S : RationalPIVPFamily n d m, S.ComputesOn f K μ
 
 /-- [BAC] Def 2.4, polynomial time: a time modulus `μ(r) ≤ C (r+1)^k`. -/
 def IsPolyTimeComputableOn {n m : ℕ} (f : (Fin n → ℝ) → Fin m → ℝ) (K : Set (Fin n → ℝ))
@@ -286,18 +286,18 @@ theorem liftShift_totalDegree_le {m N : ℕ} (Q : MvPolynomial (Fin d ⊕ Fin d)
 
 /-! ## The shifted compilation ([BAC] Remark 3.8) -/
 
-namespace PolyPIVPFamily
+namespace RationalPIVPFamily
 
 variable {n m : ℕ}
 
 /-- The lifted shifted field `pᵢ^W = (pᵢ(z + c))^W`. -/
-noncomputable def shiftLift (S : PolyPIVPFamily n d m) (N : ℕ) (i : Fin d) :
+noncomputable def shiftLift (S : RationalPIVPFamily n d m) (N : ℕ) (i : Fin d) :
     MvPolynomial (ShiftIndex d m N) ℚ :=
   liftShift N (shiftPoly (S.field i))
 
 /-- The compiled field of the shifted clock: `c' = 0`, `x̄_j' = p_{o_j}^W`,
 `w_a' = Σᵢ aᵢ w_{a−eᵢ} pᵢ^W − N w_a Σᵢ w_{(N−1)eᵢ} pᵢ^W`. -/
-noncomputable def shiftField (S : PolyPIVPFamily n d m) (N : ℕ) :
+noncomputable def shiftField (S : RationalPIVPFamily n d m) (N : ℕ) :
     ShiftIndex d m N → MvPolynomial (ShiftIndex d m N) ℚ
   | Sum.inl _ => 0
   | Sum.inr (Sum.inl j) => S.shiftLift N (S.output j)
@@ -308,7 +308,7 @@ noncomputable def shiftField (S : PolyPIVPFamily n d m) (N : ℕ) :
 
 /-- The compiled initial value, polynomial in `x`: `c(0) = y₀(x)`, `x̄_j(0) = y₀,o_j(x)`,
 `w₀(0) = 1`, `w_a(0) = 0` for `a ≠ 0`. -/
-noncomputable def shiftInit (S : PolyPIVPFamily n d m) (N : ℕ) :
+noncomputable def shiftInit (S : RationalPIVPFamily n d m) (N : ℕ) :
     ShiftIndex d m N → MvPolynomial (Fin n) ℚ
   | Sum.inl i => S.init i
   | Sum.inr (Sum.inl j) => S.init (S.output j)
@@ -316,8 +316,8 @@ noncomputable def shiftInit (S : PolyPIVPFamily n d m) (N : ℕ) :
 
 /-- [BAC] Remark 3.8 (journal draft `rmk:shifted-clock`): the shifted-clock compilation of the
 family `S`, with output the kept copies `x̄`. -/
-noncomputable def shiftedCompile (S : PolyPIVPFamily n d m) (N : ℕ) :
-    PolyPIVPFamily n (Fintype.card (ShiftIndex d m N)) m :=
+noncomputable def shiftedCompile (S : RationalPIVPFamily n d m) (N : ℕ) :
+    RationalPIVPFamily n (Fintype.card (ShiftIndex d m N)) m :=
   ofIndexed (S.shiftField N) (S.shiftInit N) (fun j => Sum.inr (Sum.inl j))
 
 /-- [BAC] Remark 3.8 / Thm 4.4, dimension: `d + m + C(d+N, N)`. -/
@@ -327,7 +327,7 @@ theorem card_shiftIndex (d m N : ℕ) :
 
 /-- [BAC] Remark 3.8 / Thm 4.4, degree: every line of the shifted compiled field has degree
 `≤ 3 + D` when the original field has degree `≤ D`. -/
-theorem shiftedCompile_totalDegree_le (S : PolyPIVPFamily n d m) (N : ℕ) {D : ℕ}
+theorem shiftedCompile_totalDegree_le (S : RationalPIVPFamily n d m) (N : ℕ) {D : ℕ}
     (hdeg : ∀ i, (S.field i).totalDegree ≤ D) (j : Fin (Fintype.card (ShiftIndex d m N))) :
     ((S.shiftedCompile N).field j).totalDegree ≤ 3 + D := by
   refine (totalDegree_rename_le _ _).trans ?_
@@ -358,7 +358,7 @@ theorem shiftedCompile_totalDegree_le (S : PolyPIVPFamily n d m) (N : ℕ) {D : 
         omega
       exact (totalDegree_mul _ _).trans (by omega)
 
-end PolyPIVPFamily
+end RationalPIVPFamily
 
 /-! ## The derivative identity for a general numerator -/
 
@@ -409,7 +409,7 @@ theorem hasDerivAt_jointSurrogate_of {N : ℕ} (hN : Even N) (a : SurrogateIndex
 
 /-! ## The solution of the shifted compilation -/
 
-namespace PolyPIVPFamily
+namespace RationalPIVPFamily
 
 variable {n m : ℕ}
 
@@ -440,7 +440,7 @@ noncomputable def shiftCurve (N : ℕ) (o : Fin m → Fin d) (c : Fin d → ℝ)
 /-- [BAC] Remark 3.8 with Prop 3.4 (`T* = ∞`): for a solution `y` of `S` at input `x` on
 `[0, ∞)`, the shifted compilation has the solution `τ ↦ (c, y_o(s τ), W_a(y(s τ) − c))` with
 `c = y₀(x)`, where `s` inverts the clock `θ(t) = ∫₀ᵗ (1 + Σᵢ (yᵢ(u) − cᵢ)^N) du`. -/
-theorem shiftedCompile_solution (S : PolyPIVPFamily n d m) {N : ℕ} (hN : Even N)
+theorem shiftedCompile_solution (S : RationalPIVPFamily n d m) {N : ℕ} (hN : Even N)
     (hN2 : 2 ≤ N) (hdeg : ∀ i, (S.field i).totalDegree ≤ N) {x : Fin n → ℝ}
     {y : ℝ → Fin d → ℝ} (hy : S.IsSolution x y) :
     ∃ (Y : ℝ → Fin (Fintype.card (ShiftIndex d m N)) → ℝ) (s : ℝ → ℝ),
@@ -523,11 +523,11 @@ theorem shiftedCompile_solution (S : PolyPIVPFamily n d m) {N : ℕ} (hN : Even 
     rw [hint, hsθ]
   · simp only [Equiv.symm_apply_apply, hZ_def]
 
-end PolyPIVPFamily
+end RationalPIVPFamily
 
 /-! ## [BAC] Thm 4.4, second part: functions on a compact domain -/
 
-namespace PolyPIVPFamily
+namespace RationalPIVPFamily
 
 variable {n m : ℕ}
 
@@ -539,7 +539,7 @@ degree of the field, the shifted compilation (`shiftedCompile`, [BAC] Remark 3.8
 initial value, dimension `d + m + C(d+N, N)` by `card_shiftIndex`, degree `≤ 3 + D` by
 `shiftedCompile_totalDegree_le`) computes `f` on `K` in the sense of [BAC] Def 2.4 with the time
 modulus `C'_f (r+1)^{k(N+1)}`, `C'_f = C (1 + d C^N)`, independent of `x`. -/
-theorem shiftedCompile_computesOn (S : PolyPIVPFamily n d m) {f : (Fin n → ℝ) → Fin m → ℝ}
+theorem shiftedCompile_computesOn (S : RationalPIVPFamily n d m) {f : (Fin n → ℝ) → Fin m → ℝ}
     {K : Set (Fin n → ℝ)} (hK : IsCompact K) (y : (Fin n → ℝ) → ℝ → Fin d → ℝ)
     (hy : ∀ x ∈ K, S.IsSolution x (y x)) (μ : (Fin n → ℝ) → TimeModulus) (k : ℕ) (C : ℝ)
     (hconv : ∀ x ∈ K, ∀ r : ℕ, ∀ t : ℝ, t > μ x r →
@@ -696,7 +696,7 @@ theorem shiftedCompile_computesOn (S : PolyPIVPFamily n d m) {f : (Fin n → ℝ
 /-- [BAC] Thm 4.4, second part, as a class statement ([BAC] Def 2.4, polynomial time):
 under the hypotheses of `shiftedCompile_computesOn`, `f` is computed on `K` by a bounded
 ℚ-PIVP family with polynomial initial value in time `O((r+1)^{k(N+1)})`. -/
-theorem isPolyTimeComputableOn_of_modulus (S : PolyPIVPFamily n d m)
+theorem isPolyTimeComputableOn_of_modulus (S : RationalPIVPFamily n d m)
     {f : (Fin n → ℝ) → Fin m → ℝ} {K : Set (Fin n → ℝ)} (hK : IsCompact K)
     (y : (Fin n → ℝ) → ℝ → Fin d → ℝ) (hy : ∀ x ∈ K, S.IsSolution x (y x))
     (μ : (Fin n → ℝ) → TimeModulus) (k : ℕ) (C : ℝ)
@@ -714,15 +714,15 @@ theorem isPolyTimeComputableOn_of_modulus (S : PolyPIVPFamily n d m)
   have hr : (0 : ℝ) ≤ ((r : ℝ) + 1) ^ (k * (N + 1)) := by positivity
   exact mul_le_mul_of_nonneg_right (le_max_left _ _) hr
 
-end PolyPIVPFamily
+end RationalPIVPFamily
 
 /-! ## [BAC] Thm 4.6 for functions, from [BGP, Def 2.3] -/
 
-namespace PolyPIVPFamily
+namespace RationalPIVPFamily
 
 variable {n m : ℕ}
 
-theorem arcLength_continuousOn (S : PolyPIVPFamily n d m) {x : Fin n → ℝ}
+theorem arcLength_continuousOn (S : RationalPIVPFamily n d m) {x : Fin n → ℝ}
     {y : ℝ → Fin d → ℝ} (hy : S.IsSolution x y) {b : ℝ} (hb : 0 ≤ b) :
     ContinuousOn (S.arcLength y) (Set.Icc 0 b) := by
   have h : IntegrableOn (fun u => ‖S.evalField (y u)‖) (Set.Icc 0 b) :=
@@ -730,20 +730,20 @@ theorem arcLength_continuousOn (S : PolyPIVPFamily n d m) {x : Fin n → ℝ}
   rw [← Set.uIcc_of_le hb] at h ⊢
   exact intervalIntegral.continuousOn_primitive_interval h
 
-@[simp] theorem arcLength_zero (S : PolyPIVPFamily n d m) (y : ℝ → Fin d → ℝ) :
+@[simp] theorem arcLength_zero (S : RationalPIVPFamily n d m) (y : ℝ → Fin d → ℝ) :
     S.arcLength y 0 = 0 :=
   intervalIntegral.integral_same
 
-end PolyPIVPFamily
+end RationalPIVPFamily
 
 /-- [BAC] §2.3 (journal draft `subsec:bgp`) = [BGP, Def 2.3] on a domain `K`: `f` is
-*poly-length-computable* on `K` if there are `p ∈ ℚ[y]^d`, `q ∈ ℚ[x]^d` (a `PolyPIVPFamily`)
+*poly-length-computable* on `K` if there are `p ∈ ℚ[y]^d`, `q ∈ ℚ[x]^d` (a `RationalPIVPFamily`)
 and a polynomial `Ω` in two variables (real coefficients) such that for every `x ∈ K` the
 solution `y_x` of `y' = p(y)`, `y(0) = q(x)` exists on `[0, ∞)` and, for all `t, μ ≥ 0`,
 `L_x(t) ≥ Ω(‖x‖, μ) ⇒ ‖(y_x)_o(t) − f(x)‖ ≤ e^{−μ}` and `L_x(t) ≥ t` (sup norms). -/
 def IsBGPPolyLengthComputableOn {n m : ℕ} (f : (Fin n → ℝ) → Fin m → ℝ)
     (K : Set (Fin n → ℝ)) : Prop :=
-  ∃ d : ℕ, ∃ S : PolyPIVPFamily n d m, ∃ y : (Fin n → ℝ) → ℝ → Fin d → ℝ,
+  ∃ d : ℕ, ∃ S : RationalPIVPFamily n d m, ∃ y : (Fin n → ℝ) → ℝ → Fin d → ℝ,
     ∃ Ω : MvPolynomial (Fin 2) ℝ, ∀ x ∈ K, S.IsSolution x (y x) ∧
       (∀ t μ : ℝ, 0 ≤ t → 0 ≤ μ → Ω.eval ![‖x‖, μ] ≤ S.arcLength (y x) t →
         ‖S.outputAt (y x) t - f x‖ ≤ Real.exp (-μ)) ∧
@@ -809,7 +809,7 @@ theorem isPolyTimeComputableOn_of_isBGPPolyLengthComputableOn {n m : ℕ}
     · obtain ⟨hsol, -, hnorm⟩ := hS x hx
       have hivt := intermediate_value_Icc (hω0 r) (S.arcLength_continuousOn hsol (hω0 r))
       have hmem : ω r ∈ Set.Icc (S.arcLength (y x) 0) (S.arcLength (y x) (ω r)) :=
-        ⟨by rw [PolyPIVPFamily.arcLength_zero]; exact hω0 r, hnorm _ (hω0 r)⟩
+        ⟨by rw [RationalPIVPFamily.arcLength_zero]; exact hω0 r, hnorm _ (hω0 r)⟩
       obtain ⟨t₀, ht₀, hL⟩ := hivt hmem
       exact ⟨t₀, fun _ => ⟨ht₀, hL⟩⟩
     · exact ⟨0, fun h => absurd h hx⟩
@@ -848,7 +848,7 @@ theorem isPolyTimeComputableOn_of_isBGPPolyLengthComputableOn {n m : ℕ}
 
 /-- `c' = 0`, `c(0) = x`; `s' = 1`, `s(0) = 0` (unbounded); `u' = c − u`, `u(0) = 0`; output
 `u = x (1 − e^{−t}) → x`. The clock `s` makes the sup-norm speed `1`, so `L(t) = t`. -/
-noncomputable def idTrackSys : PolyPIVPFamily 1 3 1 where
+noncomputable def idTrackSys : RationalPIVPFamily 1 3 1 where
   field := ![0, 1, X 0 - X 2]
   init := ![X 0, 0, 0]
   output := ![2]
@@ -860,12 +860,12 @@ noncomputable def idTrackSol (x : Fin 1 → ℝ) (t : ℝ) : Fin 3 → ℝ :=
 theorem idTrackSys_evalField (x : Fin 1 → ℝ) (t : ℝ) :
     idTrackSys.evalField (idTrackSol x t) = ![0, 1, x 0 * Real.exp (-t)] := by
   funext i
-  fin_cases i <;> simp [idTrackSys, idTrackSol, PolyPIVPFamily.evalField] <;> ring
+  fin_cases i <;> simp [idTrackSys, idTrackSol, RationalPIVPFamily.evalField] <;> ring
 
 theorem idTrackSys_isSolution (x : Fin 1 → ℝ) : idTrackSys.IsSolution x (idTrackSol x) := by
   refine ⟨?_, fun t _ => ?_⟩
   · funext i
-    fin_cases i <;> simp [idTrackSys, idTrackSol, PolyPIVPFamily.evalInit]
+    fin_cases i <;> simp [idTrackSys, idTrackSol, RationalPIVPFamily.evalInit]
   · rw [idTrackSys_evalField]
     refine hasDerivAt_pi.mpr fun i => ?_
     fin_cases i
@@ -896,7 +896,7 @@ theorem idTrackSys_arcLength {x : Fin 1 → ℝ} (hx : ‖x‖ ≤ 1) {t : ℝ} 
       · simpa using hb
     · have := norm_le_pi_norm (![0, 1, x 0 * Real.exp (-u)] : Fin 3 → ℝ) 1
       simpa using this
-  unfold PolyPIVPFamily.arcLength
+  unfold RationalPIVPFamily.arcLength
   rw [intervalIntegral.integral_congr h]
   simp
 
@@ -905,7 +905,7 @@ theorem idTrackSys_output_err {x : Fin 1 → ℝ} (hx : ‖x‖ ≤ 1) {t : ℝ}
   have hx0 : |x 0| ≤ 1 := by simpa using (norm_le_pi_norm x 0).trans hx
   refine (pi_norm_le_iff_of_nonneg (Real.exp_pos _).le).mpr fun j => ?_
   fin_cases j
-  simp only [PolyPIVPFamily.outputAt, idTrackSys, idTrackSol, Pi.sub_apply]
+  simp only [RationalPIVPFamily.outputAt, idTrackSys, idTrackSol, Pi.sub_apply]
   simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_two,
     Matrix.cons_val_one, Matrix.head_cons, Matrix.tail_cons, Real.norm_eq_abs]
   rw [show x 0 * (1 - Real.exp (-t)) - x 0 = -(x 0 * Real.exp (-t)) by ring, abs_neg, abs_mul,

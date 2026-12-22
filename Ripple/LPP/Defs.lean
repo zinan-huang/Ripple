@@ -54,7 +54,7 @@ structure IsCRNImplementable (n : ℕ) (field : (Fin n → ℝ) → Fin n → �
   field_eq : ∀ x : Fin n → ℝ, ∀ i : Fin n,
     field x i = prod i x - degr i x * x i
 
-/-- Syntactic CRN decomposition of a `PolyPIVP`: each field polynomial
+/-- Syntactic CRN decomposition of a `RationalPIVP`: each field polynomial
 decomposes as `prod_i - degr_i * X_i` where `prod_i` and `degr_i` are
 multivariate polynomials with non-negative rational coefficients.
 
@@ -66,7 +66,7 @@ The semantic `IsCRNImplementable` (which uses `IsPositivePoly` = non-negative
 *values* on ℝ≥0) is strictly weaker. The v-variable construction (Theorem 12
 in [LPP]) needs non-negative *coefficients* to produce A_{i,a,b} ≥ 0 in the
 quadraticized system. -/
-structure PolyCRNDecomposition (d : ℕ) (P : PolyPIVP d) where
+structure PolyCRNDecomposition (d : ℕ) (P : RationalPIVP d) where
   /-- Production polynomial for each species (non-negative coefficients). -/
   prod : Fin d → MvPolynomial (Fin d) ℚ
   /-- Degradation polynomial for each species (non-negative coefficients). -/
@@ -95,16 +95,16 @@ private theorem mvpoly_eval₂_nonneg {d : ℕ}
   · exact Rat.cast_nonneg.mpr (hc σ)
   · exact Finset.prod_nonneg fun i _ => pow_nonneg (hx i) _
 
-noncomputable def toIsCRNImplementable {d : ℕ} {P : PolyPIVP d}
+noncomputable def toIsCRNImplementable {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) :
-    IsCRNImplementable d P.toPIVP.field where
+    IsCRNImplementable d P.toRealIVP.field where
   prod := fun i x => (pcd.prod i).eval₂ (Rat.castHom ℝ) x
   degr := fun i x => (pcd.degr i).eval₂ (Rat.castHom ℝ) x
   prod_pos := fun i x hx => mvpoly_eval₂_nonneg (pcd.prod i) x hx (pcd.prod_nonneg i)
   degr_pos := fun i x hx => mvpoly_eval₂_nonneg (pcd.degr i) x hx (pcd.degr_nonneg i)
   field_eq := fun x i => by
     change P.evalField x i = _
-    simp only [PolyPIVP.evalField, pcd.field_eq i]
+    simp only [RationalPIVP.evalField, pcd.field_eq i]
     -- eval₂ is eval₂Hom applied, which is a ring homomorphism
     change (MvPolynomial.eval₂Hom (Rat.castHom ℝ) x)
       (pcd.prod i - pcd.degr i * MvPolynomial.X i) = _

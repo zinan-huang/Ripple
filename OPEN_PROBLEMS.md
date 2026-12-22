@@ -72,8 +72,8 @@ surrogates `W_a = y^a / P` for `|a| ≤ N`, time change `dt/dτ = 1/P(y)`
   (`Ripple/Core/SurrogateCompilationBlowup.lean`); the latter compiles to
   `jointClockCompile`, state `(s, (W_a)_a)`, output `s`, so the blowing-up coordinate is not
   kept.
-- [BAC] Lemma 4.1, Lemma 4.3: `PolyPIVP.arcLength_le_of_bounded`,
-  `PolyPIVP.abs_sub_init_le_arcLength` (`Ripple/Core/ArcLength.lean`).
+- [BAC] Lemma 4.1, Lemma 4.3: `RationalPIVP.arcLength_le_of_bounded`,
+  `RationalPIVP.abs_sub_init_le_arcLength` (`Ripple/Core/ArcLength.lean`).
 - [BAC] Thm 4.5 (joint form) and Thm 4.6: `bounded_compilation_polyTime_certified` (modulus at
   most `C' (r+1)^{k(N+1)}`, compiled arc length linear, dimension `jointDim d N ≤ 1 + (N+1)^d`
   by `jointDim_le`) and `bounded_compilation_polyTime`.
@@ -243,7 +243,7 @@ degree-6 monomial (`Ripple/LPP/NAPTransport.lean`). In Lean (`Ripple/LPP/NAP*.le
 
 ---
 
-## 6. Cited-paper results not formalized
+## 6. Cited results, corrections and remaining questions
 
 ### 6.1 Kanaya et al. 2025, Theorem 4: time and state bounds of P_EM
 **Status: FORMALIZED** (r2026.11.3) for the paper instance with `trank = 40`,
@@ -253,7 +253,8 @@ and becomes silent within O(n) expected and O(n log n) w.h.p. parallel time.
 Proved: the qualitative part, `P_EM_solves_silent_SSEM_linear`
 (`Ripple/PopulationProtocol/SSEM/Convergence/SilentPEM.lean`), for `n ≥ 4`.
 
-Open:
+The following results distinguish the different instances.
+
 - **O(n) states: proved for the Lean instance.** `P_EM_fin_silent_SSEM_states`
   (`Ripple/PopulationProtocol/SSEM/Convergence/FiniteStatePEM.lean`): for `n ≥ 4` the Lean
   P_EM (`trank = Rmax = Emax = Dmax = n`), run on the role-indexed finite type `PEMFinState`
@@ -397,6 +398,11 @@ machine), `scwb_stochastic_bound` (error bound 1) and
 `scwb_stochastic_bound_of_enabled_of_clock` (premise `hEnabled` unsatisfiable for n ≥ 2).
 
 ### 6.3 CF'24 protocol: readout limit from every interior initial condition
+
+The [canonical initial condition](Ripple/LPP/CF24Canonical.lean)
+`(1, 0, 0)` gives the claimed limit by `cf24_readout_canonical`.
+The question below concerns all interior initial conditions.
+
 **Status: statement as posed REFUTED (r2026.11.6); corrected statement proved on paper, open in Lean
 (not a claim of the cited paper).** The PP-to-NAP note claims the readout limit `(3 − √5)/6` from
 the canonical initial condition `(1, 0, 0)`; that is proved (`Ripple/LPP/CF24Canonical.lean`,

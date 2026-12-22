@@ -13,7 +13,7 @@
   several pieces (invariant region, Frobenius analysis at the
   conifold singularity z₁ = 17 − 12√2, exponential adaptation) are
   genuine open sub-lemmas — but to record the polynomial system
-  faithfully as a `PolyPIVP 8` and to state each open sub-lemma with
+  faithfully as a `RationalPIVP 8` and to state each open sub-lemma with
   a named signature so future work has explicit targets.
 
   The companion file `Apery.lean` remains in place.
@@ -176,7 +176,7 @@ noncomputable def apery8VarField : Fin 8 → MvPolynomial (Fin 8) ℚ := fun i =
   -- dζ/dτ = ε (ρ − ζ)
   | ⟨7, _⟩ => C aperyEps * (ρ - ζ)
 
-/-! ## The parameterised PolyPIVP
+/-! ## The parameterised RationalPIVP
 
   The initial condition is supplied as an abstract rational vector
   `init : Fin 8 → ℚ`.  The intended values are the Taylor-truncation
@@ -191,7 +191,7 @@ noncomputable def apery8VarField : Fin 8 → MvPolynomial (Fin 8) ℚ := fun i =
 
 /-- The 8-variable Apéry PIVP parameterised by an abstract rational
 initial vector.  Output index is `iZeta` (the adaptation output). -/
-noncomputable def apery8VarPolyPIVP (init : Fin 8 → ℚ) : PolyPIVP 8 where
+noncomputable def apery8VarPolyPIVP (init : Fin 8 → ℚ) : RationalPIVP 8 where
   field  := apery8VarField
   init   := init
   output := iZeta
@@ -219,18 +219,18 @@ invariant.
 **Why the hypothesis is necessary.** Without a forward-invariant region,
 the 8-variable polynomial ODE may blow up in finite time for arbitrary
 initial data (e.g. `dz/dτ = z² − 34z³ + z⁴` has `z ↗ ∞` finite-time
-from large enough `z(0)`), so the required `PIVP.Solution` — which
+from large enough `z(0)`), so the required `RealIVP.Solution` — which
 demands `HasDerivAt` on all of `[0, ∞)` — does not exist in general.
 
 **Proof pipeline.**
   (A) Local Lipschitz of the 8-variable polynomial vector field on every
-      closed ball, via `polyPIVP_field_locally_lipschitz` (which itself
+      closed ball, via `RationalPIVP.field_locally_lipschitz` (which itself
       comes from `ContDiffOn.lipschitzOnWith` on the compact ball).
   (B) The hypothesised `h_invariant` supplies the a priori bound.
   (C) `locally_lipschitz_bounded_global_ode_proved_continuous` combines
       (A)+(B) into a globally-defined trajectory with `HasDerivAt` on
       `[0, ∞)` and `Continuous` overall.
-  (D) Package as a `PIVP.Solution` and re-extract the `IsBounded` bound
+  (D) Package as a `RealIVP.Solution` and re-extract the `IsBounded` bound
       by instantiating `h_invariant` on `Ico 0 (t+1)`.
 -/
 theorem apery_exists_bounded_trajectory
@@ -239,23 +239,23 @@ theorem apery_exists_bounded_trajectory
     (h_invariant : ∀ (T : ℝ), 0 < T → ∀ (y : ℝ → Fin 8 → ℝ),
       y 0 = (fun i => ((init i : ℚ) : ℝ)) →
       (∀ t ∈ Set.Ico (0 : ℝ) T,
-        HasDerivAt y ((apery8VarPolyPIVP init).toPIVP.field (y t)) t) →
+        HasDerivAt y ((apery8VarPolyPIVP init).toRealIVP.field (y t)) t) →
       ∀ t ∈ Set.Ico (0 : ℝ) T, ‖y t‖ ≤ M) :
-    ∃ sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP,
-      (apery8VarPolyPIVP init).toPIVP.IsBounded sol.trajectory := by
+    ∃ sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP,
+      (apery8VarPolyPIVP init).toRealIVP.IsBounded sol.trajectory := by
   -- Abbreviations.
   set F : (Fin 8 → ℝ) → Fin 8 → ℝ :=
-    (apery8VarPolyPIVP init).toPIVP.field with hF_def
-  set y₀ : Fin 8 → ℝ := (apery8VarPolyPIVP init).toPIVP.init with hy₀_def
+    (apery8VarPolyPIVP init).toRealIVP.field with hF_def
+  set y₀ : Fin 8 → ℝ := (apery8VarPolyPIVP init).toRealIVP.init with hy₀_def
   -- `y₀` is just `init` coerced to ℝ componentwise.
   have hy₀_eq : y₀ = fun i => ((init i : ℚ) : ℝ) := by
     funext i
-    show (apery8VarPolyPIVP init).toPIVP.init i = ((init i : ℚ) : ℝ)
-    simp [PolyPIVP.toPIVP_init, apery8VarPolyPIVP]
+    show (apery8VarPolyPIVP init).toRealIVP.init i = ((init i : ℚ) : ℝ)
+    simp [RationalPIVP.toRealIVP_init, apery8VarPolyPIVP]
   -- (A) Local Lipschitz of F on every closed ball.
   have h_lip : ∀ R : ℝ, 0 < R → ∃ L : ℝ, ∀ x y : Fin 8 → ℝ,
       ‖x‖ ≤ R → ‖y‖ ≤ R → ‖F x - F y‖ ≤ L * ‖x - y‖ :=
-    polyPIVP_field_locally_lipschitz (apery8VarPolyPIVP init)
+    RationalPIVP.field_locally_lipschitz (apery8VarPolyPIVP init)
   -- (B) Convert h_invariant to the exact shape the global-existence theorem
   --     wants (i.e. stated in terms of `F` and `y₀`).
   have h_invariant' : ∀ (T : ℝ), 0 < T → ∀ (y : ℝ → Fin 8 → ℝ),
@@ -270,7 +270,7 @@ theorem apery_exists_bounded_trajectory
   obtain ⟨y, hy0, hy_deriv, _hy_cont⟩ :=
     locally_lipschitz_bounded_global_ode_proved_continuous F y₀
       h_lip M hM h_invariant'
-  -- (D) Package as PIVP.Solution and extract IsBounded.
+  -- (D) Package as RealIVP.Solution and extract IsBounded.
   refine
     ⟨ { trajectory := y,
         init_cond := hy0,
@@ -340,7 +340,7 @@ more closely than the earlier linear-distance packaging: the ratio error is
 controlled by `|z₁ - z|^(3/2)` written as `|z₁ - z| * sqrt |z₁ - z|`. -/
 def AperyConifoldThreeHalvesBound
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP) : Prop :=
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP) : Prop :=
   ∃ K32 : ℝ, 0 < K32 ∧
     ∀ t : ℝ, 0 ≤ t →
       |sol.trajectory t iR - (∑' k : ℕ, 1 / ((k + 1 : ℝ) ^ 3))|
@@ -352,7 +352,7 @@ asymptotic from `(F5)`, the already-proved scalar exponential convergence
 of `z(τ)` upgrades it to exponential convergence of `ρ(τ)`. -/
 theorem apery_three_halves_bound_exponential
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
     (hz_exp : ∃ C lam : ℝ, 0 < C ∧ 0 < lam ∧
       ∀ t : ℝ, 0 ≤ t →
         |aperyConifoldZ1 - sol.trajectory t iZ|
@@ -424,7 +424,7 @@ theorem apery_three_halves_bound_exponential
 finite nonnegative time. -/
 theorem apery_z_component_in_open_conifold
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
     (h_z_init : (0 : ℝ) < ((init iZ : ℚ) : ℝ) ∧
                  ((init iZ : ℚ) : ℝ) < aperyConifoldZ1) :
     ∀ t : ℝ, 0 ≤ t →
@@ -436,16 +436,16 @@ theorem apery_z_component_in_open_conifold
   have hz₀_lt : z₀ < aperyZ1 := by simpa [z₀, hZ1_eq] using h_z_init.2
   have hz_init_eq : sol.trajectory 0 iZ = z₀ := by
     rw [sol.init_cond]
-    simp [z₀, PolyPIVP.toPIVP_init, apery8VarPolyPIVP]
+    simp [z₀, RationalPIVP.toRealIVP_init, apery8VarPolyPIVP]
   have hz_ode : ∀ t : ℝ, 0 ≤ t →
       HasDerivAt (fun s => sol.trajectory s iZ)
         (aperyScalarP (sol.trajectory t iZ)) t := by
     intro t ht
     have h := (hasDerivAt_pi.mp (sol.is_solution t ht)) iZ
     have hfield :
-        (apery8VarPolyPIVP init).toPIVP.field (sol.trajectory t) iZ =
+        (apery8VarPolyPIVP init).toRealIVP.field (sol.trajectory t) iZ =
           aperyScalarP (sol.trajectory t iZ) := by
-      unfold PolyPIVP.toPIVP PolyPIVP.evalField apery8VarPolyPIVP
+      unfold RationalPIVP.toRealIVP RationalPIVP.evalField apery8VarPolyPIVP
       change MvPolynomial.eval₂ (Rat.castHom ℝ) (sol.trajectory t) apery8VarP =
         aperyScalarP (sol.trajectory t iZ)
       unfold apery8VarP aperyScalarP
@@ -478,8 +478,8 @@ stability statement, independent of the Frobenius / regular-singular
 machinery behind Apéry's theorem. -/
 theorem apery_z_component_exponential_to_conifold
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
-    (_hbdd : (apery8VarPolyPIVP init).toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
+    (_hbdd : (apery8VarPolyPIVP init).toRealIVP.IsBounded sol.trajectory)
     (_h_z_init : (0 : ℝ) < ((init iZ : ℚ) : ℝ) ∧
                  ((init iZ : ℚ) : ℝ) < aperyConifoldZ1) :
     ∃ C lam : ℝ, 0 < C ∧ 0 < lam ∧
@@ -490,14 +490,14 @@ theorem apery_z_component_exponential_to_conifold
     rfl
   have hz_init_eq : sol.trajectory 0 iZ = ((init iZ : ℚ) : ℝ) := by
     rw [sol.init_cond]
-    simp [PolyPIVP.toPIVP_init, apery8VarPolyPIVP]
+    simp [RationalPIVP.toRealIVP_init, apery8VarPolyPIVP]
   have hz_ode : ∀ t : ℝ, 0 ≤ t → HasDerivAt (fun s => sol.trajectory s iZ)
       (aperyScalarP (sol.trajectory t iZ)) t := by
     intro t ht
     have h := (hasDerivAt_pi.mp (sol.is_solution t ht)) iZ
-    have hfield : (apery8VarPolyPIVP init).toPIVP.field (sol.trajectory t) iZ =
+    have hfield : (apery8VarPolyPIVP init).toRealIVP.field (sol.trajectory t) iZ =
         aperyScalarP (sol.trajectory t iZ) := by
-      unfold PolyPIVP.toPIVP PolyPIVP.evalField apery8VarPolyPIVP
+      unfold RationalPIVP.toRealIVP RationalPIVP.evalField apery8VarPolyPIVP
       change MvPolynomial.eval₂ (Rat.castHom ℝ) (sol.trajectory t) apery8VarP =
         aperyScalarP (sol.trajectory t iZ)
       unfold apery8VarP aperyScalarP
@@ -522,8 +522,8 @@ regular-singular/Frobenius data `(F3)`–`(F5)` into the explicit asymptotic
 convergence follows mechanically from `(F6)`. -/
 theorem apery_conifold_frobenius_bridge
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
-    (_hbdd : (apery8VarPolyPIVP init).toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
+    (_hbdd : (apery8VarPolyPIVP init).toRealIVP.IsBounded sol.trajectory)
     (_h_z_init : (0 : ℝ) < ((init iZ : ℚ) : ℝ) ∧
                   ((init iZ : ℚ) : ℝ) < aperyConifoldZ1)
     (hthree : AperyConifoldThreeHalvesBound init sol)
@@ -544,8 +544,8 @@ proved separately in `apery_z_component_exponential_to_conifold`, and the
 remaining Frobenius content is `apery_three_halves_bound_exponential`. -/
 theorem apery_conifold_frobenius_witness
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
-    (hbdd : (apery8VarPolyPIVP init).toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
+    (hbdd : (apery8VarPolyPIVP init).toRealIVP.IsBounded sol.trajectory)
     (h_z_init : (0 : ℝ) < ((init iZ : ℚ) : ℝ) ∧
                  ((init iZ : ℚ) : ℝ) < aperyConifoldZ1)
     (hthree : AperyConifoldThreeHalvesBound init sol) :
@@ -574,19 +574,19 @@ full `is_solution` onto the output index, combined with the explicit
 polynomial field expression. -/
 private lemma apery_zeta_hasDerivAt
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
     (t : ℝ) (ht : 0 ≤ t) :
     HasDerivAt (fun s => sol.trajectory s iZeta)
       ((aperyEps : ℝ) *
         (sol.trajectory t iR - sol.trajectory t iZeta)) t := by
   have h := (hasDerivAt_pi.mp (sol.is_solution t ht)) iZeta
   -- Simplify the field at iZeta to the closed polynomial expression.
-  have hfield : (apery8VarPolyPIVP init).toPIVP.field (sol.trajectory t) iZeta =
+  have hfield : (apery8VarPolyPIVP init).toRealIVP.field (sol.trajectory t) iZeta =
       (aperyEps : ℝ) *
         (sol.trajectory t iR - sol.trajectory t iZeta) := by
-    -- Unfold through the toPIVP / evalField / apery8VarField layer.
+    -- Unfold through the toRealIVP / evalField / apery8VarField layer.
     show (apery8VarPolyPIVP init).evalField (sol.trajectory t) iZeta = _
-    unfold PolyPIVP.evalField apery8VarPolyPIVP
+    unfold RationalPIVP.evalField apery8VarPolyPIVP
     simp [apery8VarField, iZeta, iR, MvPolynomial.eval₂_C,
       MvPolynomial.eval₂_X, MvPolynomial.eval₂_sub, MvPolynomial.eval₂_mul]
   rw [hfield] at h
@@ -596,7 +596,7 @@ private lemma apery_zeta_hasDerivAt
 `u̇ = ε(ρ − ζ(3)) − ε u`. -/
 private lemma apery_u_hasDerivAt
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
     (t : ℝ) (ht : 0 ≤ t) :
     HasDerivAt (fun s => sol.trajectory s iZeta -
           (∑' k : ℕ, 1 / ((k + 1 : ℝ) ^ 3)))
@@ -616,7 +616,7 @@ private lemma apery_u_hasDerivAt
 /-- `w(t) := e^(εt) · u(t)` has derivative `e^(εt) · ε · (ρ − ζ(3))`. -/
 private lemma apery_w_hasDerivAt
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
     (t : ℝ) (ht : 0 ≤ t) :
     HasDerivAt
       (fun s => Real.exp ((aperyEps : ℝ) * s) *
@@ -673,8 +673,8 @@ linear-ODE fencing estimate: apply
 `w(t) = e^(εt)·(ζ(t)−ζ(3))`, then translate back through `e^(−εt)`. -/
 theorem apery_adaptation_tracks_ratio
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
-    (_hbdd : (apery8VarPolyPIVP init).toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
+    (_hbdd : (apery8VarPolyPIVP init).toRealIVP.IsBounded sol.trajectory)
     (K κ : ℝ) (_hK : 0 < K) (_hκ : 0 < κ)
     (_hρ : ∀ t : ℝ, 0 ≤ t →
         |sol.trajectory t iR - (∑' k : ℕ, 1 / ((k + 1 : ℝ) ^ 3))|
@@ -1093,8 +1093,8 @@ so `exp(κ' t) > exp(L + r) = K' exp(r)`, whence
 strict `< exp(−r)`. -/
 theorem apery_combined_linear_modulus
     (init : Fin 8 → ℚ)
-    (sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP)
-    (_hbdd : (apery8VarPolyPIVP init).toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP)
+    (_hbdd : (apery8VarPolyPIVP init).toRealIVP.IsBounded sol.trajectory)
     (K' κ' : ℝ) (hK' : 0 < K') (hκ' : 0 < κ')
     (hζ : ∀ t : ℝ, 0 ≤ t →
         |sol.trajectory t iZeta - (∑' k : ℕ, 1 / ((k + 1 : ℝ) ^ 3))|
@@ -1207,12 +1207,12 @@ theorem apery_real_time_from_adaptation
     (h_invariant : ∀ (T : ℝ), 0 < T → ∀ (y : ℝ → Fin 8 → ℝ),
       y 0 = (fun i => ((init i : ℚ) : ℝ)) →
       (∀ t ∈ Set.Ico (0 : ℝ) T,
-        HasDerivAt y ((apery8VarPolyPIVP init).toPIVP.field (y t)) t) →
+        HasDerivAt y ((apery8VarPolyPIVP init).toRealIVP.field (y t)) t) →
       ∀ t ∈ Set.Ico (0 : ℝ) T, ‖y t‖ ≤ M)
     (h_z_init : (0 : ℝ) < ((init iZ : ℚ) : ℝ) ∧
                 ((init iZ : ℚ) : ℝ) < aperyConifoldZ1)
-    (hthree : ∀ sol : PIVP.Solution (apery8VarPolyPIVP init).toPIVP,
-      (apery8VarPolyPIVP init).toPIVP.IsBounded sol.trajectory →
+    (hthree : ∀ sol : RealIVP.Solution (apery8VarPolyPIVP init).toRealIVP,
+      (apery8VarPolyPIVP init).toRealIVP.IsBounded sol.trajectory →
       AperyConifoldThreeHalvesBound init sol) :
     IsRealTimeComputable (∑' k : ℕ, 1 / ((k + 1 : ℝ) ^ 3)) := by
   -- (a) bounded global trajectory.

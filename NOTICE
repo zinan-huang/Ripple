@@ -16,7 +16,7 @@ which imported it from https://github.com/ldct/lean-eval-chudnovsky.
 The port keeps the copyright and license header of every file. Changes (stated at the top of each
 ported file): module-system syntax removed, namespace `Chudnovsky` renamed
 `Ripple.Number.Milla`, and the proofs adapted to the Mathlib version pinned by Ripple.
-The mathematics follows C. Milla, "A detailed proof of the Chudnovsky formula with means of
+The mathematics follows Lorenz Milla, "A detailed proof of the Chudnovsky formula with means of
 basic complex analysis" (arXiv:1809.00533).
 
 Ripple/Stochastic/ (the L2 Ito integral: ItoIntegralCLM, ItoIntegralL2, ItoIntegralL2Dense, ItoIntegralProcess,

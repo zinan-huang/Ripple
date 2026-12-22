@@ -136,7 +136,7 @@ theorem one_div_48_lt_sharp : (1 : ℝ) / 48 < (13 - 4 * Real.sqrt 5) ^ 2 / 784 
   nlinarith [h]
 
 /-- The global CF'24 trajectory from the canonical initial condition. -/
-noncomputable abbrev canonicalSolution : PIVP.Solution (cf24PIVP canonicalInit) :=
+noncomputable abbrev canonicalSolution : RealIVP.Solution (cf24PIVP canonicalInit) :=
   cf24_global_solution canonicalInit canonicalInit_nonneg canonicalInit_simplex
 
 /-- **Basin entry from `(1, 0, 0)`.**  The canonical trajectory reaches the sharp basin. -/

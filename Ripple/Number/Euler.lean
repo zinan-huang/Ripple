@@ -33,7 +33,7 @@ open Real
 -/
 
 /-- The PIVP computing e: dimension 2, output = component 1. -/
-noncomputable def eulerPIVP : Ripple.PIVP 2 where
+noncomputable def eulerPIVP : Ripple.RealIVP 2 where
   field := fun y => ![- y 0, y 0 * y 1]
   init := ![1, 1]
   output := 1
@@ -176,9 +176,9 @@ noncomputable def eulerBTC : Ripple.SemanticBTC 2 (exp 1) := {
 /-! ## The ℚ-polynomial presentation -/
 
 open MvPolynomial in
-/-- The syntactic `PolyPIVP 2` whose semantic image is `eulerPIVP`:
+/-- The syntactic `RationalPIVP 2` whose semantic image is `eulerPIVP`:
 `x' = -x`, `y' = x·y`, `x(0) = y(0) = 1`. -/
-noncomputable def eulerPolyPIVP : Ripple.PolyPIVP 2 where
+noncomputable def eulerPolyPIVP : Ripple.RationalPIVP 2 where
   field := ![-X 0, X 0 * X 1]
   init := ![1, 1]
   output := 1
@@ -187,7 +187,7 @@ theorem eulerPolyPIVP_evalField (x : Fin 2 → ℝ) :
     eulerPolyPIVP.evalField x = eulerPIVP.field x := by
   funext i
   fin_cases i <;>
-    simp [Ripple.PolyPIVP.evalField, eulerPolyPIVP, eulerPIVP, MvPolynomial.eval₂_mul,
+    simp [Ripple.RationalPIVP.evalField, eulerPolyPIVP, eulerPIVP, MvPolynomial.eval₂_mul,
       MvPolynomial.eval₂_neg, MvPolynomial.eval₂_X]
 
 theorem eulerSolution_continuous : Continuous eulerSolution := by

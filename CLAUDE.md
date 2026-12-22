@@ -1,4 +1,4 @@
-# Ripple — Lean 4 Framework for CRN Computable Numbers
+# Ripple — Computing with chemical reaction networks in Lean 4
 
 ## Mandatory Maintenance Policy
 
@@ -9,16 +9,17 @@ publication lineage; never merge or push private development history into it.
 
 ## What This Is
 
-Ripple formalizes the theory of Chemical Reaction Network (CRN) computable
-numbers in Lean 4, building on work about real-time CRN computability,
-real-time equivalence with analog computers, large-population protocols, and
-bounded analog complexity.
+The [paper and theorem index](PAPERS.md) links the literature to results
+across both Lean libraries. It covers analog computation, chemical reaction
+networks, protocols, constants, stochastic processes and universal simulation.
+For a paper-specific task, check the hypotheses at the linked declaration.
+Run `python3 scripts/check_papers.py` after editing a linked result.
 
 ## Architecture
 
 ```
 Ripple/
-├── Core/                  — PIVP (GPAC), computability predicates (BoundedTime), bounded surrogate compilation
+├── Core/                  — RealIVP, RationalPIVP, time bounds and bounded surrogate compilation
 ├── Analysis/, ODE/        — Gronwall-type stability; scalar barriers
 ├── DualRail/              — Dual-rail encoding of polynomial dynamics
 ├── LPP/                   — Large-population protocols: definitions, compiler, Theorem 17
@@ -33,8 +34,12 @@ Ripple/
 Tri/                       — Tri-molecular approximate majority (second Lean library)
 ```
 
-Names follow the convention described in `RELEASE_NOTES.md` (r2026.11); the
-old-to-new map of that release is `docs/refactor/RENAMES.tsv`.
+See the [rename table](docs/refactor/RENAMES.tsv) and the
+[initial value problem guide](docs/INITIAL_VALUE_PROBLEMS.md). Keep
+`import Ripple.Core.PIVP`. A `RealIVP` allows any real vector field.
+A `RationalPIVP` requires a polynomial field with rational coefficients
+and rational initial values. The separate `GPAC.PIVP K` has a coefficient
+field parameter.
 
 ## The Vision
 
@@ -42,9 +47,12 @@ old-to-new map of that release is `docs/refactor/RENAMES.tsv`.
 **Middle:** Lean 4 formal proof infrastructure — encode integrals as ODEs, verify boundedness, prove convergence rate.
 **Backend:** (future) ODE simulator to validate constructions numerically.
 
-## Current Goal
+## Finding the current question
 
-Prove Apéry's constant ζ(3) is CRN-computable in the **first floor** of the bounded complexity hierarchy (real-time, μ(r) = Θ(r)). The existing manual proof is second-floor.
+Check [open questions](OPEN_PROBLEMS.md) and [changes](CHANGELOG.md)
+against the current source. The [Fermi construction](Ripple/Number/AperyFermi.lean)
+already gives a real-time computation of Apéry's constant. See
+`fermi_certifiedBoundedTimeComputable` and `apery_is_realtime`.
 
 ## Build
 
@@ -52,7 +60,10 @@ Prove Apéry's constant ζ(3) is CRN-computable in the **first floor** of the bo
 export PATH="$HOME/.elan/bin:$PATH"
 cd /path/to/Ripple
 lake build
+lake build Ripple
 ```
+
+The second command includes modules outside the two default import closures.
 
 ## Conventions
 

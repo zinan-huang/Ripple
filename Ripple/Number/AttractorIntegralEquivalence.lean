@@ -36,7 +36,7 @@
   when `y = x_k`; at the limit `y = α`, making `α` the value the
   adaptation coordinate is drawn to. The adaptation equation is
   polynomial (`x_k − y` is polynomial in the augmented state), so the
-  augmented system remains a `PolyPIVP`.
+  augmented system remains a `RationalPIVP`.
 
   This file formalizes both directions on certified computations
   (`CertifiedBoundedTimeComputable`, ℚ-polynomial field, ℚ initial value). The reverse
@@ -99,7 +99,7 @@ theorem integral_to_attractor {α : ℝ} (h : IsIntegralClass α) :
     rw [Rat.cast_zero, add_zero] at h
     rw [Algebraic.relaxationPIVP_output]
     exact h
-  · simp only [PolyPIVP.evalField, Algebraic.relaxationPIVP_field_last,
+  · simp only [RationalPIVP.evalField, Algebraic.relaxationPIVP_field_last,
       Algebraic.trackerField, Algebraic.trackerProd, Algebraic.trackerDegr,
       MvPolynomial.eval₂_sub, MvPolynomial.eval₂_add, MvPolynomial.eval₂_mul,
       MvPolynomial.eval₂_X, MvPolynomial.eval₂_C, MvPolynomial.eval₂_one, map_zero,

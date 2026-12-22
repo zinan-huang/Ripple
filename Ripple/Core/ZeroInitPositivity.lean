@@ -24,7 +24,7 @@
 
   Status.
   * `crn_trajectory_nonneg` — **PROVED** via `pivp_solution_nonneg` and
-    `polyPIVP_field_locally_lipschitz` (a narrow technical lemma).
+    `RationalPIVP.field_locally_lipschitz` (a narrow technical lemma).
   * `zero_init_no_collapse` — **PROVED** with **zero custom axioms**.
     All analytic steps (Step 2 Grönwall, Step 3 SCC induction, Step 3
     graph traversal) and the reachability theorem
@@ -54,7 +54,7 @@ open MvPolynomial
 via positive-coefficient production edges. Recursive definition: either `i`
 is itself a root, or `prod i` contains a monomial with strictly positive
 coefficient whose every active input species is already root-reachable. -/
-inductive RootReachable {d : ℕ} {P : PolyPIVP d}
+inductive RootReachable {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) : Fin d → Prop
   | root (i : Fin d) (hroot : 0 < (pcd.prod i).coeff 0) : RootReachable pcd i
   | step (i : Fin d) (σ : Fin d →₀ ℕ)
@@ -64,8 +64,8 @@ inductive RootReachable {d : ℕ} {P : PolyPIVP d}
 
 /-! ## Zero initialization -/
 
-/-- A `PolyPIVP` is zero-initialized if every species starts at 0. -/
-def PolyPIVP.IsZeroInit {d : ℕ} (P : PolyPIVP d) : Prop :=
+/-- A `RationalPIVP` is zero-initialized if every species starts at 0. -/
+def RationalPIVP.IsZeroInit {d : ℕ} (P : RationalPIVP d) : Prop :=
   ∀ i : Fin d, P.init i = 0
 
 /-! ## Root species
@@ -79,38 +79,27 @@ monomial). -/
 
 /-- A species `i` is a root if its production polynomial has a positive
 constant term. -/
-def PolyCRNDecomposition.IsRootSpecies {d : ℕ} {P : PolyPIVP d}
+def PolyCRNDecomposition.IsRootSpecies {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) (i : Fin d) : Prop :=
   0 < (pcd.prod i).coeff 0
 
 /-- The constant (origin) production value for species `i`: the production
 polynomial evaluated at 0. Equals the constant coefficient of `prod i`. -/
-def PolyCRNDecomposition.ProductionAtZero {d : ℕ} {P : PolyPIVP d}
+def PolyCRNDecomposition.ProductionAtZero {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) (i : Fin d) : ℚ :=
   (pcd.prod i).coeff 0
 
 theorem PolyCRNDecomposition.productionAtZero_nonneg
-    {d : ℕ} {P : PolyPIVP d} (pcd : PolyCRNDecomposition d P) (i : Fin d) :
+    {d : ℕ} {P : RationalPIVP d} (pcd : PolyCRNDecomposition d P) (i : Fin d) :
     0 ≤ pcd.ProductionAtZero i :=
   pcd.prod_nonneg i 0
 
 /-! ## Polynomial Lipschitz infrastructure
 
-To reuse `pivp_solution_nonneg` (which demands a local-Lipschitz hypothesis on
-the semantic field), we need to know that the semantic realization of a
-`PolyPIVP` is locally Lipschitz. Polynomials are `C^∞`, and `ContDiff` fields
-are locally Lipschitz on every closed ball (`contDiff_locally_lipschitz` in
-`Ripple.LPP.Stages`). The routing below is purely technical: no structural
-content is hidden.
-
-**Narrow technical axiom** `polyPIVP_field_locally_lipschitz` states that
-every `PolyPIVP`'s evaluated vector field is locally Lipschitz. Its content
-is "smooth functions on compact sets are Lipschitz", a pure Mathlib-style
-analytic fact with no CRN-specific reasoning. It is isolated here as a
-focused axiom because fully proving `MvPolynomial.eval₂`-level smoothness
-over `ℝ` requires a modest Mathlib API (`MvPolynomial.contDiff`) that is
-not currently available in this project. Discharging this single axiom is
-an unconditional Mathlib-API task. -/
+The nonnegativity theorem `pivp_solution_nonneg` needs a Lipschitz bound on each
+closed ball. For a `RationalPIVP`, the evaluated coordinates are smooth by induction
+on multivariate polynomials. We apply `contDiff_locally_lipschitz` to obtain
+`RationalPIVP.field_locally_lipschitz`. -/
 
 /-- Every multivariate polynomial over `ℝ` (obtained from a `ℚ`-coefficient
 `MvPolynomial` by coefficient extension) is `C^∞` on `ℝ^d`.
@@ -134,25 +123,24 @@ theorem mvPolynomial_eval₂_contDiff {d : ℕ} (p : MvPolynomial (Fin d) ℚ) :
     simp only [h_eval]
     exact hp.mul (contDiff_apply ℝ ℝ i)
 
-/-- **Narrow technical lemma (formerly axiom): `PolyPIVP` semantic field is
-locally Lipschitz.**
+/-- The evaluated vector field of a `RationalPIVP` is locally Lipschitz.
 
 On every closed ball of radius `R > 0`, there is a constant `L` such that
 `‖field x − field y‖ ≤ L · ‖x − y‖`. Proved from
 `mvPolynomial_eval₂_contDiff` + `contDiff_locally_lipschitz`. -/
-theorem polyPIVP_field_locally_lipschitz {d : ℕ} (P : PolyPIVP d) :
+theorem RationalPIVP.field_locally_lipschitz {d : ℕ} (P : RationalPIVP d) :
     ∀ R : ℝ, 0 < R → ∃ L : ℝ, ∀ x y : Fin d → ℝ,
       ‖x‖ ≤ R → ‖y‖ ≤ R →
-      ‖P.toPIVP.field x - P.toPIVP.field y‖ ≤ L * ‖x - y‖ := by
-  have h_cd_comp : ∀ i, ContDiff ℝ ⊤ (fun x : Fin d → ℝ => P.toPIVP.field x i) := by
+      ‖P.toRealIVP.field x - P.toRealIVP.field y‖ ≤ L * ‖x - y‖ := by
+  have h_cd_comp : ∀ i, ContDiff ℝ ⊤ (fun x : Fin d → ℝ => P.toRealIVP.field x i) := by
     intro i
-    have : (fun x : Fin d → ℝ => P.toPIVP.field x i)
+    have : (fun x : Fin d → ℝ => P.toRealIVP.field x i)
         = fun x => (P.field i).eval₂ (Rat.castHom ℝ) x := by
       funext x; rfl
     rw [this]
     exact mvPolynomial_eval₂_contDiff (P.field i)
   have h_cd : ContDiff ℝ ⊤ (fun x : Fin d → ℝ =>
-      (fun i => P.toPIVP.field x i : Fin d → ℝ)) :=
+      (fun i => P.toRealIVP.field x i : Fin d → ℝ)) :=
     contDiff_pi' h_cd_comp
   exact contDiff_locally_lipschitz h_cd
 
@@ -171,17 +159,17 @@ The boundedness hypothesis `_hbnd` is not needed for non-negativity itself
 (it is kept in the signature so the lemma plugs directly into the
 `zero_of_limit_is_trivial` consumer, which does need boundedness for the
 no-collapse conjecture). -/
-theorem crn_trajectory_nonneg {d : ℕ} {P : PolyPIVP d}
+theorem crn_trajectory_nonneg {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) (hzi : P.IsZeroInit)
-    (sol : PIVP.Solution P.toPIVP)
-    (_hbnd : P.toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution P.toRealIVP)
+    (_hbnd : P.toRealIVP.IsBounded sol.trajectory)
     (i : Fin d) (t : ℝ) (ht : 0 ≤ t) :
     0 ≤ sol.trajectory t i := by
-  have h_crn : IsCRNImplementable d P.toPIVP.field := pcd.toIsCRNImplementable
-  have h_lip := polyPIVP_field_locally_lipschitz P
-  have h_init_nn : ∀ j, 0 ≤ P.toPIVP.init j := by
+  have h_crn : IsCRNImplementable d P.toRealIVP.field := pcd.toIsCRNImplementable
+  have h_lip := RationalPIVP.field_locally_lipschitz P
+  have h_init_nn : ∀ j, 0 ≤ P.toRealIVP.init j := by
     intro j
-    simp only [PolyPIVP.toPIVP_init]
+    simp only [RationalPIVP.toRealIVP_init]
     have := hzi j
     simp [this]
   exact pivp_solution_nonneg h_crn h_lip h_init_nn sol t ht i
@@ -315,20 +303,20 @@ theorem mvpoly_eval₂_le_polyUpperBound {d : ℕ}
 
 /-! ### Step 2 helpers: derivative of a specific coordinate -/
 
-/-- If `sol` has derivative `P.toPIVP.field (sol t)` at `t`, then component
+/-- If `sol` has derivative `P.toRealIVP.field (sol t)` at `t`, then component
 `r` of the trajectory has derivative `prod_r(x) - degr_r(x) * x_r` at `t`. -/
-theorem crn_component_hasDerivAt {d : ℕ} {P : PolyPIVP d}
+theorem crn_component_hasDerivAt {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P)
-    (sol : PIVP.Solution P.toPIVP) (r : Fin d) (t : ℝ)
-    (h_ode : HasDerivAt sol.trajectory (P.toPIVP.field (sol.trajectory t)) t) :
+    (sol : RealIVP.Solution P.toRealIVP) (r : Fin d) (t : ℝ)
+    (h_ode : HasDerivAt sol.trajectory (P.toRealIVP.field (sol.trajectory t)) t) :
     HasDerivAt (fun s => sol.trajectory s r)
       ((pcd.prod r).eval₂ (Rat.castHom ℝ) (sol.trajectory t)
         - (pcd.degr r).eval₂ (Rat.castHom ℝ) (sol.trajectory t) *
           sol.trajectory t r) t := by
   have hcomp : HasDerivAt (fun s => sol.trajectory s r)
-      (P.toPIVP.field (sol.trajectory t) r) t :=
+      (P.toRealIVP.field (sol.trajectory t) r) t :=
     hasDerivAt_pi.mp h_ode r
-  have hfield_eq : P.toPIVP.field (sol.trajectory t) r
+  have hfield_eq : P.toRealIVP.field (sol.trajectory t) r
       = (pcd.prod r).eval₂ (Rat.castHom ℝ) (sol.trajectory t)
         - (pcd.degr r).eval₂ (Rat.castHom ℝ) (sol.trajectory t) *
           sol.trajectory t r := by
@@ -369,10 +357,10 @@ For any `t ≥ 0`, this yields `sol t r ≥ c` for a specific `c > 0`; in fact
 the asymptotic liminf is `c_r / (D_r + 1)`, so taking `c := c_r / (2 · (D_r + 1))`
 works once `t` is large enough. For cofinality we pick
 `t := max T (large-enough threshold)`. -/
-theorem noCollapse_step2_root_liminf {d : ℕ} {P : PolyPIVP d}
+theorem noCollapse_step2_root_liminf {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) (hzi : P.IsZeroInit)
-    (sol : PIVP.Solution P.toPIVP)
-    (hbnd : P.toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution P.toRealIVP)
+    (hbnd : P.toRealIVP.IsBounded sol.trajectory)
     (r : Fin d) (hroot : 0 < (pcd.prod r).coeff 0) :
     ∃ c : ℝ, 0 < c ∧
       ∀ T : ℝ, ∃ t : ℝ, T ≤ t ∧ c ≤ sol.trajectory t r := by
@@ -443,22 +431,22 @@ theorem noCollapse_step2_root_liminf {d : ℕ} {P : PolyPIVP d}
   -- thus gronwallBound δ K_g ε s with K_g = -D_r, ε = -α, δ = f(0) = α.
   have hf0 : f 0 = α := by
     change α - sol.trajectory 0 r = α
-    rw [show sol.trajectory 0 = P.toPIVP.init from sol.init_cond]
-    have : P.toPIVP.init r = 0 := by
-      simp [PolyPIVP.toPIVP_init, hzi r]
+    rw [show sol.trajectory 0 = P.toRealIVP.init from sol.init_cond]
+    have : P.toRealIVP.init r = 0 := by
+      simp [RationalPIVP.toRealIVP_init, hzi r]
     rw [this]; ring
   -- Prove f is continuous on [0, t]
   have h_sol_contOn : ContinuousOn sol.trajectory (Set.Icc 0 t) := by
     intro s hs
-    have h_ode : HasDerivAt sol.trajectory (P.toPIVP.field (sol.trajectory s)) s :=
+    have h_ode : HasDerivAt sol.trajectory (P.toRealIVP.field (sol.trajectory s)) s :=
       sol.is_solution s hs.1
     exact h_ode.continuousAt.continuousWithinAt
   have h_sol_r_contOn : ContinuousOn (fun s => sol.trajectory s r) (Set.Icc 0 t) := by
     intro s hs
-    have h_ode : HasDerivAt sol.trajectory (P.toPIVP.field (sol.trajectory s)) s :=
+    have h_ode : HasDerivAt sol.trajectory (P.toRealIVP.field (sol.trajectory s)) s :=
       sol.is_solution s hs.1
     have h_r : HasDerivAt (fun u => sol.trajectory u r)
-        (P.toPIVP.field (sol.trajectory s) r) s :=
+        (P.toRealIVP.field (sol.trajectory s) r) s :=
       hasDerivAt_pi.mp h_ode r
     exact h_r.continuousAt.continuousWithinAt
   have h_f_contOn : ContinuousOn f (Set.Icc 0 t) := by
@@ -474,7 +462,7 @@ theorem noCollapse_step2_root_liminf {d : ℕ} {P : PolyPIVP d}
         (Set.Ici s) s := by
     intro s hs
     have h_ode : HasDerivAt sol.trajectory
-        (P.toPIVP.field (sol.trajectory s)) s :=
+        (P.toRealIVP.field (sol.trajectory s)) s :=
       sol.is_solution s hs.1
     have h_deriv_r := crn_component_hasDerivAt pcd sol r s h_ode
     have : HasDerivAt f
@@ -687,10 +675,10 @@ This is the analytic content of the SCC induction. The graph-theoretic
 certification that the production polynomial is eventually lower-bounded is
 supplied separately by the proved combinatorial traversal theorems below. -/
 theorem eventualLowerBound_of_prod_eventual_lower_bound
-    {d : ℕ} {P : PolyPIVP d}
+    {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) (hzi : P.IsZeroInit)
-    (sol : PIVP.Solution P.toPIVP)
-    (hbnd : P.toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution P.toRealIVP)
+    (hbnd : P.toRealIVP.IsBounded sol.trajectory)
     (j : Fin d) {c_p : ℝ} (hc_p : 0 < c_p)
     (h_prod_lb : ∃ T_p : ℝ, 0 ≤ T_p ∧
       ∀ s, T_p ≤ s →
@@ -726,10 +714,10 @@ theorem eventualLowerBound_of_prod_eventual_lower_bound
     intro s hs
     have h_s_nn : 0 ≤ s := le_trans hT_p_nn hs
     have h_ode : HasDerivAt sol.trajectory
-        (P.toPIVP.field (sol.trajectory s)) s :=
+        (P.toRealIVP.field (sol.trajectory s)) s :=
       sol.is_solution s h_s_nn
     have h_r : HasDerivAt (fun u => sol.trajectory u j)
-        (P.toPIVP.field (sol.trajectory s) j) s :=
+        (P.toRealIVP.field (sol.trajectory s) j) s :=
       hasDerivAt_pi.mp h_ode j
     exact h_r.continuousAt.continuousWithinAt
   -- Nonnegativity at T_p.
@@ -740,7 +728,7 @@ theorem eventualLowerBound_of_prod_eventual_lower_bound
     intro s hs
     have h_s_nn : 0 ≤ s := le_trans hT_p_nn hs
     have h_ode : HasDerivAt sol.trajectory
-        (P.toPIVP.field (sol.trajectory s)) s :=
+        (P.toRealIVP.field (sol.trajectory s)) s :=
       sol.is_solution s h_s_nn
     have h_deriv_j := crn_component_hasDerivAt pcd sol j s h_ode
     -- h_deriv_j : HasDerivAt f (prod_j - degr_j * x_j) s
@@ -788,10 +776,10 @@ the strictly stronger form needed to feed the combinatorial traversal. -/
 
 A root species along a bounded, zero-init trajectory admits a positive
 *eventual* lower bound (i.e., for some `T`, `sol t r ≥ c` for every `t ≥ T`). -/
-theorem noCollapse_step2_root_eventual {d : ℕ} {P : PolyPIVP d}
+theorem noCollapse_step2_root_eventual {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) (hzi : P.IsZeroInit)
-    (sol : PIVP.Solution P.toPIVP)
-    (hbnd : P.toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution P.toRealIVP)
+    (hbnd : P.toRealIVP.IsBounded sol.trajectory)
     (r : Fin d) (hroot : 0 < (pcd.prod r).coeff 0) :
     ∃ c : ℝ, 0 < c ∧ HasEventualLowerBound sol.trajectory r c := by
   -- Apply the analytic inductive step: the production polynomial has
@@ -821,10 +809,9 @@ The combinatorial content of Step 3 splits into two parts:
   Grönwall lemma.
 
 * **Reachability.** Any species that ever takes a positive value on the
-  trajectory is `RootReachable`. This is the single remaining axiom, a
-  purely structural claim about positive-coefficient polynomial ODEs with
-  zero init. It is strictly weaker than the original bundled graph-traversal
-  axiom, which mixed reachability with propagation.
+  trajectory is `RootReachable`. The theorem `everPositive_rootReachable`
+  follows by applying Grönwall to the sum of squared concentrations of
+  species outside the reachable set.
 -/
 
 /-- **Monomial lower bound.** If each active species `j` (those with
@@ -888,9 +875,9 @@ If some monomial `σ` in `prod i` has strictly positive coefficient and every
 active species `j` (with `σ j > 0`) has an eventual positive lower bound,
 then the full production polynomial `(prod i)(sol s)` is eventually bounded
 below by a strictly positive constant. -/
-theorem prod_eventual_lower_bound_of_monomial {d : ℕ} {P : PolyPIVP d}
+theorem prod_eventual_lower_bound_of_monomial {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P)
-    (sol : PIVP.Solution P.toPIVP)
+    (sol : RealIVP.Solution P.toRealIVP)
     (h_nn : ∀ (t : ℝ), 0 ≤ t → ∀ i, 0 ≤ sol.trajectory t i)
     (i : Fin d) (σ : Fin d →₀ ℕ)
     (hσ_pos : 0 < (pcd.prod i).coeff σ)
@@ -977,10 +964,10 @@ theorem prod_eventual_lower_bound_of_monomial {d : ℕ} {P : PolyPIVP d}
 /-- **Propagation theorem.** Every root-reachable species has an eventual
 positive lower bound. Proved by induction on `RootReachable`, with each step
 invoking the analytic eventual-Grönwall lemma. -/
-theorem rootReachable_hasEventualLowerBound {d : ℕ} {P : PolyPIVP d}
+theorem rootReachable_hasEventualLowerBound {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) (hzi : P.IsZeroInit)
-    (sol : PIVP.Solution P.toPIVP)
-    (hbnd : P.toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution P.toRealIVP)
+    (hbnd : P.toRealIVP.IsBounded sol.trajectory)
     (i : Fin d) (hreach : RootReachable pcd i) :
     ∃ c : ℝ, 0 < c ∧ HasEventualLowerBound sol.trajectory i c := by
   induction hreach with
@@ -1053,7 +1040,7 @@ monomial of `prod j` has at least one feeder that is itself not
 `RootReachable`. This is the two-way contrapositive of `RootReachable`'s
 `root` and `step` constructors, used to close the induction step in the
 `S`-functional argument. -/
-theorem rootReachable_negation {d : ℕ} {P : PolyPIVP d}
+theorem rootReachable_negation {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) {j : Fin d}
     (hj : ¬ RootReachable pcd j) :
     (pcd.prod j).coeff 0 = 0 ∧
@@ -1151,10 +1138,10 @@ on the quadratic functional
 set of root-reachable species. Zero init gives `S(0) = 0`; the field
 structure plus the negation of `RootReachable.step` gives `S' ≤ C · S`;
 scalar Grönwall closes the argument. -/
-theorem everPositive_rootReachable {d : ℕ} {P : PolyPIVP d}
+theorem everPositive_rootReachable {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) (hzi : P.IsZeroInit)
-    (sol : PIVP.Solution P.toPIVP)
-    (hbnd : P.toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution P.toRealIVP)
+    (hbnd : P.toRealIVP.IsBounded sol.trajectory)
     (i : Fin d) (t₀ : ℝ) (ht₀ : 0 ≤ t₀) (hpos : 0 < sol.trajectory t₀ i) :
     RootReachable pcd i := by
   classical
@@ -1187,7 +1174,7 @@ theorem everPositive_rootReachable {d : ℕ} {P : PolyPIVP d}
     intro j _
     have : sol.trajectory 0 j = 0 := by
       rw [sol.init_cond]
-      simp [PolyPIVP.toPIVP_init, hzi j]
+      simp [RationalPIVP.toRealIVP_init, hzi j]
     rw [this]; ring
   -- S(t) ≥ 0 everywhere.
   have hS_nn : ∀ t, 0 ≤ S t := by
@@ -1205,21 +1192,21 @@ theorem everPositive_rootReachable {d : ℕ} {P : PolyPIVP d}
   have h_S_hasDerivAt : ∀ t, 0 ≤ t →
       HasDerivAt S
         (2 * ∑ j ∈ N, sol.trajectory t j *
-          P.toPIVP.field (sol.trajectory t) j) t := by
+          P.toRealIVP.field (sol.trajectory t) j) t := by
     intro t ht
     have h_ode : HasDerivAt sol.trajectory
-        (P.toPIVP.field (sol.trajectory t)) t := sol.is_solution t ht
+        (P.toRealIVP.field (sol.trajectory t)) t := sol.is_solution t ht
     -- Each coord has derivative field(sol t) j.
     have h_coord : ∀ j, HasDerivAt (fun s => sol.trajectory s j)
-        (P.toPIVP.field (sol.trajectory t) j) t :=
+        (P.toRealIVP.field (sol.trajectory t) j) t :=
       fun j => hasDerivAt_pi.mp h_ode j
     -- Derivative of (sol s j)^2 is 2 * sol t j * field...
     have h_sq : ∀ j, HasDerivAt (fun s => (sol.trajectory s j) ^ 2)
-        (2 * sol.trajectory t j ^ 1 * P.toPIVP.field (sol.trajectory t) j) t :=
+        (2 * sol.trajectory t j ^ 1 * P.toRealIVP.field (sol.trajectory t) j) t :=
       fun j => (h_coord j).pow 2
     -- Simplify 2 * x^1 * y = 2 * x * y.
     have h_sq' : ∀ j, HasDerivAt (fun s => (sol.trajectory s j) ^ 2)
-        (2 * sol.trajectory t j * P.toPIVP.field (sol.trajectory t) j) t := by
+        (2 * sol.trajectory t j * P.toRealIVP.field (sol.trajectory t) j) t := by
       intro j
       have := h_sq j
       simpa [pow_one] using this
@@ -1233,9 +1220,9 @@ theorem everPositive_rootReachable {d : ℕ} {P : PolyPIVP d}
       exact Finset.sum_apply _ _ _
     rw [h_fun_eq] at h_sum_raw
     have h_sum_eq : (2 * ∑ j ∈ N, sol.trajectory t j *
-        P.toPIVP.field (sol.trajectory t) j)
+        P.toRealIVP.field (sol.trajectory t) j)
           = (∑ j ∈ N, 2 * sol.trajectory t j *
-            P.toPIVP.field (sol.trajectory t) j) := by
+            P.toRealIVP.field (sol.trajectory t) j) := by
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
       intros; ring
@@ -1277,18 +1264,18 @@ theorem everPositive_rootReachable {d : ℕ} {P : PolyPIVP d}
   -- Bound the derivative (2 · ∑_{j ∈ N} sol t j · field j (sol t)) ≤ C · S(t).
   have h_deriv_bound : ∀ t, 0 ≤ t →
       (2 * ∑ j ∈ N, sol.trajectory t j *
-        P.toPIVP.field (sol.trajectory t) j) ≤ C * S t := by
+        P.toRealIVP.field (sol.trajectory t) j) ≤ C * S t := by
     intro t ht
     have h_xs_nn : ∀ k, 0 ≤ sol.trajectory t k := h_nn t ht
     have h_xs_le : ∀ k, sol.trajectory t k ≤ M := h_coord_bnd t ht
     -- For each j, expand the field and drop degradation.
     have h_field_bd : ∀ j ∈ N,
-        sol.trajectory t j * P.toPIVP.field (sol.trajectory t) j
+        sol.trajectory t j * P.toRealIVP.field (sol.trajectory t) j
           ≤ ∑ σ ∈ (pcd.prod j).support,
             (((pcd.prod j).coeff σ : ℚ) : ℝ) * M ^ (∑ k, σ k - 1) * S t := by
       intro j hjN
       -- Field split.
-      have hfield_eq : P.toPIVP.field (sol.trajectory t) j
+      have hfield_eq : P.toRealIVP.field (sol.trajectory t) j
           = (pcd.prod j).eval₂ (Rat.castHom ℝ) (sol.trajectory t)
             - (pcd.degr j).eval₂ (Rat.castHom ℝ) (sol.trajectory t) *
               sol.trajectory t j := by
@@ -1437,7 +1424,7 @@ theorem everPositive_rootReachable {d : ℕ} {P : PolyPIVP d}
     -- ∑_{j ∈ N} sol t j * field j (sol t)
     --   ≤ ∑_{j ∈ N} ∑_{σ ∈ supp(prod j)} coeff σ * M^(|σ|-1) * S(t).
     have h_sum_bd : (∑ j ∈ N, sol.trajectory t j *
-        P.toPIVP.field (sol.trajectory t) j)
+        P.toRealIVP.field (sol.trajectory t) j)
           ≤ ∑ j ∈ N, ∑ σ ∈ (pcd.prod j).support,
             (((pcd.prod j).coeff σ : ℚ) : ℝ) * M ^ (∑ k, σ k - 1) * S t := by
       apply Finset.sum_le_sum
@@ -1458,7 +1445,7 @@ theorem everPositive_rootReachable {d : ℕ} {P : PolyPIVP d}
       simp_rw [h_inner_factor]
       rw [Finset.sum_mul]
     calc 2 * ∑ j ∈ N, sol.trajectory t j *
-          P.toPIVP.field (sol.trajectory t) j
+          P.toRealIVP.field (sol.trajectory t) j
         ≤ 2 * ∑ j ∈ N, ∑ σ ∈ (pcd.prod j).support,
             (((pcd.prod j).coeff σ : ℚ) : ℝ) * M ^ (∑ k, σ k - 1) * S t := by
               have h_two_nn : (0 : ℝ) ≤ 2 := by norm_num
@@ -1475,7 +1462,7 @@ theorem everPositive_rootReachable {d : ℕ} {P : PolyPIVP d}
     exact (h_S_hasDerivAt t ht_nn).continuousAt.continuousWithinAt
   have h_S_deriv_withinAt : ∀ t ∈ Set.Ico (0 : ℝ) t₀,
       HasDerivWithinAt S (2 * ∑ j ∈ N, sol.trajectory t j *
-        P.toPIVP.field (sol.trajectory t) j) (Set.Ici t) t := by
+        P.toRealIVP.field (sol.trajectory t) j) (Set.Ici t) t := by
     intro t ht
     have ht_nn : 0 ≤ t := ht.1
     exact (h_S_hasDerivAt t ht_nn).hasDerivWithinAt
@@ -1518,20 +1505,18 @@ theorem everPositive_rootReachable {d : ℕ} {P : PolyPIVP d}
 
 Given eventual positive lower bounds on every root species and a species `i`
 that is positive at some time `t₀`, `i` has an eventual positive lower
-bound. The proof factors through the pure-combinatorial reachability axiom
-`everPositive_rootReachable` (whose content is graph-theoretic, not analytic)
-and the analytic propagation theorem `rootReachable_hasEventualLowerBound`
-(fully proved).
+bound. The proof combines `everPositive_rootReachable` with
+`rootReachable_hasEventualLowerBound`.
 
 The hypothesis `root_feed_eventual` is not used directly in this form —
 after factoring, root lower bounds are always derived from
 `noCollapse_step2_root_eventual` inside the propagation proof. It is kept
 in the signature to preserve the downstream call site in
 `noCollapse_step3_scc_induction`. -/
-theorem noCollapse_step3_graph_traversal {d : ℕ} {P : PolyPIVP d}
+theorem noCollapse_step3_graph_traversal {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) (hzi : P.IsZeroInit)
-    (sol : PIVP.Solution P.toPIVP)
-    (hbnd : P.toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution P.toRealIVP)
+    (hbnd : P.toRealIVP.IsBounded sol.trajectory)
     (i : Fin d) (t₀ : ℝ) (ht₀ : 0 ≤ t₀) (hpos : 0 < sol.trajectory t₀ i)
     (_root_feed_eventual : ∀ r : Fin d, 0 < (pcd.prod r).coeff 0 →
       ∃ c : ℝ, 0 < c ∧ HasEventualLowerBound sol.trajectory r c) :
@@ -1541,16 +1526,16 @@ theorem noCollapse_step3_graph_traversal {d : ℕ} {P : PolyPIVP d}
   exact rootReachable_hasEventualLowerBound pcd hzi sol hbnd i hreach
 
 /-- **Step 3 (SCC induction step) — theorem composed from the analytic
-inductive step and the combinatorial graph-traversal axiom.**
+inductive step and the graph traversal theorem.**
 
 The original `noCollapse_step3_scc_induction` axiom is discharged by (i)
 strengthening the root-feed hypothesis from cofinal to eventual using Step 2,
 (ii) running the combinatorial traversal to get an eventual lower bound on
 species `i`, and (iii) relaxing back to the cofinal form. -/
-theorem noCollapse_step3_scc_induction {d : ℕ} {P : PolyPIVP d}
+theorem noCollapse_step3_scc_induction {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) (hzi : P.IsZeroInit)
-    (sol : PIVP.Solution P.toPIVP)
-    (hbnd : P.toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution P.toRealIVP)
+    (hbnd : P.toRealIVP.IsBounded sol.trajectory)
     (i : Fin d) (t₀ : ℝ) (ht₀ : 0 ≤ t₀) (hpos : 0 < sol.trajectory t₀ i)
     (_root_feed : ∀ r : Fin d, 0 < (pcd.prod r).coeff 0 →
       ∃ c : ℝ, 0 < c ∧ ∀ T : ℝ, ∃ t : ℝ, T ≤ t ∧ c ≤ sol.trajectory t r) :
@@ -1587,11 +1572,11 @@ production polynomial); Step 3 (`noCollapse_step3_graph_traversal`) propagates
 it along the production graph to every species reachable from a root, which
 every ever-positive species is (`everPositive_rootReachable`). The weaker
 cofinal form is `noCollapse_step3_scc_induction`. -/
-theorem zero_init_no_collapse {d : ℕ} {P : PolyPIVP d}
+theorem zero_init_no_collapse {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P)
     (hzi : P.IsZeroInit)
-    (sol : PIVP.Solution P.toPIVP)
-    (hbnd : P.toPIVP.IsBounded sol.trajectory)
+    (sol : RealIVP.Solution P.toRealIVP)
+    (hbnd : P.toRealIVP.IsBounded sol.trajectory)
     (i : Fin d) (t₀ : ℝ) (ht₀ : 0 ≤ t₀) (hpos : 0 < sol.trajectory t₀ i) :
     ∃ c : ℝ, 0 < c ∧ ∃ T : ℝ, ∀ t : ℝ, T ≤ t → c ≤ sol.trajectory t i :=
   noCollapse_step3_graph_traversal pcd hzi sol hbnd i t₀ ht₀ hpos
@@ -1602,11 +1587,11 @@ theorem zero_init_no_collapse {d : ℕ} {P : PolyPIVP d}
 If a bounded zero-init CRN's designated output converges to 0, then the
 output trajectory is identically 0 on `[0, ∞)`. The constant 0 is not a
 non-trivial CRN-computable number from zero init. -/
-theorem zero_of_limit_is_trivial {d : ℕ} {P : PolyPIVP d}
+theorem zero_of_limit_is_trivial {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) (hzi : P.IsZeroInit)
-    (sol : PIVP.Solution P.toPIVP)
-    (hbnd : P.toPIVP.IsBounded sol.trajectory)
-    (hconv : PIVP.Computes P.toPIVP sol 0) :
+    (sol : RealIVP.Solution P.toRealIVP)
+    (hbnd : P.toRealIVP.IsBounded sol.trajectory)
+    (hconv : RealIVP.Computes P.toRealIVP sol 0) :
     ∀ t : ℝ, 0 ≤ t → sol.trajectory t P.output = 0 := by
   intro t ht
   by_contra hne

@@ -5,6 +5,10 @@ computability predicates to match the source papers, and adds the bounded
 surrogate compilation theorems. This directory holds the public records of
 those changes. Lean docstrings cite the paper notes by file and section.
 
+For the current `RealIVP` and `RationalPIVP` interface, see the
+[initial value problem guide](../INITIAL_VALUE_PROBLEMS.md).
+Earlier proof notes use the names in force when they were written.
+
 | File | Content |
 |---|---|
 | [`RENAMES.tsv`](RENAMES.tsv) | Old name, new name and kind (`decl`, `module`, `namespace`, `dir`) for every declaration, module, namespace and directory of `r2026.08` that was renamed, followed by the renames of the incremental releases. Apply it before updating code that imports Ripple. |

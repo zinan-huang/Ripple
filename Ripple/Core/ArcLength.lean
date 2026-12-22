@@ -4,10 +4,10 @@
   The Bournez–Graça–Pouly resource `L(t) = ∫₀ᵗ ‖p(y(u))‖ du` (sup norm), and the two facts of
   [BAC] §4 that use it:
   - Lemma 4.1 (one-sided bound): on a bounded trajectory, `L(t) ≤ v_max t`
-    (`PolyPIVP.arcLength_le_of_bounded`). The converse `L(t) ≥ v_min t` fails for convergent
+    (`RationalPIVP.arcLength_le_of_bounded`). The converse `L(t) ≥ v_min t` fails for convergent
     systems ([BAC] p. 9) and is not stated.
   - Lemma 4.3 (state bound from arc length): `|yᵢ(t) − yᵢ(0)| ≤ L(t)`
-    (`PolyPIVP.abs_sub_init_le_arcLength`).
+    (`RationalPIVP.abs_sub_init_le_arcLength`).
 
   Numbering of [BAC]: the DNA 32 version, as in `docs/refactor/BC.md` (journal-draft labels in
   the header of `Ripple.Core.SurrogateCompilation`).
@@ -22,10 +22,10 @@ open MeasureTheory
 
 variable {d : ℕ}
 
-namespace PolyPIVP
+namespace RationalPIVP
 
 /-- The evaluated polynomial vector field is continuous. -/
-theorem continuous_evalField (P : PolyPIVP d) : Continuous P.evalField := by
+theorem continuous_evalField (P : RationalPIVP d) : Continuous P.evalField := by
   refine continuous_pi fun i => ?_
   show Continuous fun x => (P.field i).eval₂ (Rat.castHom ℝ) x
   convert MvPolynomial.continuous_eval (p := MvPolynomial.map (Rat.castHom ℝ) (P.field i))
@@ -35,26 +35,26 @@ theorem continuous_evalField (P : PolyPIVP d) : Continuous P.evalField := by
 
 /-- Trajectory (arc) length `L(t) = ∫₀ᵗ ‖p(y(u))‖ du` ([BAC] §2.3, Bournez–Graça–Pouly),
 with the sup norm of `Fin d → ℝ`. -/
-noncomputable def arcLength (P : PolyPIVP d) (y : ℝ → Fin d → ℝ) (t : ℝ) : ℝ :=
+noncomputable def arcLength (P : RationalPIVP d) (y : ℝ → Fin d → ℝ) (t : ℝ) : ℝ :=
   ∫ u in (0 : ℝ)..t, ‖P.evalField (y u)‖
 
 /-- A solution is continuous at every `t ≥ 0`. -/
-theorem solution_continuousAt (P : PolyPIVP d) (sol : PIVP.Solution P.toPIVP) {t : ℝ}
+theorem solution_continuousAt (P : RationalPIVP d) (sol : RealIVP.Solution P.toRealIVP) {t : ℝ}
     (ht : 0 ≤ t) : ContinuousAt sol.trajectory t :=
   (sol.is_solution t ht).continuousAt
 
 /-- The speed `‖p(y(u))‖` is continuous on `[0, t]`. -/
-theorem speed_continuousOn (P : PolyPIVP d) (sol : PIVP.Solution P.toPIVP) (a b : ℝ)
+theorem speed_continuousOn (P : RationalPIVP d) (sol : RealIVP.Solution P.toRealIVP) (a b : ℝ)
     (ha : 0 ≤ a) : ContinuousOn (fun u => ‖P.evalField (sol.trajectory u)‖) (Set.Icc a b) :=
   fun u hu => ((P.continuous_evalField.continuousAt.comp
     (P.solution_continuousAt sol (ha.trans hu.1))).norm).continuousWithinAt
 
-theorem arcLength_nonneg (P : PolyPIVP d) (y : ℝ → Fin d → ℝ) {t : ℝ} (ht : 0 ≤ t) :
+theorem arcLength_nonneg (P : RationalPIVP d) (y : ℝ → Fin d → ℝ) {t : ℝ} (ht : 0 ≤ t) :
     0 ≤ P.arcLength y t :=
   intervalIntegral.integral_nonneg ht fun _ _ => norm_nonneg _
 
 /-- The arc length is nondecreasing on `[0, ∞)`. -/
-theorem arcLength_mono (P : PolyPIVP d) (sol : PIVP.Solution P.toPIVP) {t₁ t₂ : ℝ}
+theorem arcLength_mono (P : RationalPIVP d) (sol : RealIVP.Solution P.toRealIVP) {t₁ t₂ : ℝ}
     (h₀ : 0 ≤ t₁) (h : t₁ ≤ t₂) :
     P.arcLength sol.trajectory t₁ ≤ P.arcLength sol.trajectory t₂ := by
   have hi1 : IntervalIntegrable (fun u => ‖P.evalField (sol.trajectory u)‖) volume 0 t₁ :=
@@ -86,29 +86,29 @@ theorem exists_norm_deriv_le_of_norm_le (F : Fin d → MvPolynomial (Fin d) ℚ)
   rw [(hy t ht).deriv]
   exact hC _ (mem_closedBall_zero_iff.mpr (hb t ht))
 
-/-- [BAC] Prop 2.2 for a solution of a bounded `PolyPIVP` (`PIVP.IsBounded`). -/
-theorem exists_norm_deriv_le_of_bounded (P : PolyPIVP d) (sol : PIVP.Solution P.toPIVP)
-    (hbd : P.toPIVP.IsBounded sol.trajectory) :
+/-- [BAC] Prop 2.2 for a solution of a bounded `RationalPIVP` (`RealIVP.IsBounded`). -/
+theorem exists_norm_deriv_le_of_bounded (P : RationalPIVP d) (sol : RealIVP.Solution P.toRealIVP)
+    (hbd : P.toRealIVP.IsBounded sol.trajectory) :
     ∃ C : ℝ, ∀ t, 0 ≤ t → ‖deriv sol.trajectory t‖ ≤ C := by
   obtain ⟨M, _, hb⟩ := hbd
   obtain ⟨C, hC⟩ := exists_norm_deriv_le_of_norm_le P.field M
   exact ⟨C, hC sol.trajectory sol.is_solution hb⟩
 
 /-- The arc length is continuous on `[0, b]`. -/
-theorem arcLength_continuousOn (P : PolyPIVP d) (sol : PIVP.Solution P.toPIVP) {b : ℝ}
+theorem arcLength_continuousOn (P : RationalPIVP d) (sol : RealIVP.Solution P.toRealIVP) {b : ℝ}
     (hb : 0 ≤ b) : ContinuousOn (P.arcLength sol.trajectory) (Set.Icc 0 b) := by
   have h : IntegrableOn (fun u => ‖P.evalField (sol.trajectory u)‖) (Set.Icc 0 b) :=
     (P.speed_continuousOn sol 0 b le_rfl).integrableOn_Icc
   rw [← Set.uIcc_of_le hb] at h ⊢
   exact intervalIntegral.continuousOn_primitive_interval h
 
-@[simp] theorem arcLength_zero (P : PolyPIVP d) (y : ℝ → Fin d → ℝ) :
+@[simp] theorem arcLength_zero (P : RationalPIVP d) (y : ℝ → Fin d → ℝ) :
     P.arcLength y 0 = 0 :=
   intervalIntegral.integral_same
 
 /-- [BAC] Lemma 4.3: every coordinate moves at most the arc length,
 `|yᵢ(t) − yᵢ(0)| ≤ L(t)`. -/
-theorem abs_sub_init_le_arcLength (P : PolyPIVP d) (sol : PIVP.Solution P.toPIVP)
+theorem abs_sub_init_le_arcLength (P : RationalPIVP d) (sol : RealIVP.Solution P.toRealIVP)
     (i : Fin d) {t : ℝ} (ht : 0 ≤ t) :
     |sol.trajectory t i - (P.init i : ℝ)| ≤ P.arcLength sol.trajectory t := by
   have hderiv : ∀ u ∈ Set.uIcc 0 t,
@@ -140,8 +140,8 @@ theorem abs_sub_init_le_arcLength (P : PolyPIVP d) (sol : PIVP.Solution P.toPIVP
 
 /-- [BAC] Lemma 4.1 (one-sided bound): on a trajectory bounded on `[0, ∞)`, the arc length
 grows at most linearly, `L(t) ≤ v_max t`. -/
-theorem arcLength_le_of_bounded (P : PolyPIVP d) (sol : PIVP.Solution P.toPIVP)
-    (hbd : P.toPIVP.IsBounded sol.trajectory) :
+theorem arcLength_le_of_bounded (P : RationalPIVP d) (sol : RealIVP.Solution P.toRealIVP)
+    (hbd : P.toRealIVP.IsBounded sol.trajectory) :
     ∃ v : ℝ, 0 ≤ v ∧ ∀ t, 0 ≤ t → P.arcLength sol.trajectory t ≤ v * t := by
   obtain ⟨M, _, hb⟩ := hbd
   obtain ⟨v, hv⟩ := (isCompact_closedBall (0 : Fin d → ℝ) M).exists_bound_of_continuousOn
@@ -156,6 +156,6 @@ theorem arcLength_le_of_bounded (P : PolyPIVP d) (sol : PIVP.Solution P.toPIVP)
     exact (hv _ hmem).trans (le_max_left _ _)
   simpa [mul_comm] using hle
 
-end PolyPIVP
+end RationalPIVP
 
 end Ripple

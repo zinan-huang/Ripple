@@ -759,7 +759,7 @@ theorem gammaCompiled_exists_instantQVRate_bound_uniform :
   simpa [DensityDepCTMC.instantQVRate, M, DensityDepCTMC.mk] using hmain
 
 /-- The compiled gamma PIVP. -/
-noncomputable def gammaCompiledPIVP : PIVP 21 where
+noncomputable def gammaCompiledPIVP : RealIVP 21 where
   field := gammaCompiledField
   init := gammaCompiledInit
   output := 13
@@ -1147,7 +1147,7 @@ private theorem gammaCompiled_invariant_bound :
   linarith
 
 theorem gammaCompiledPIVP_exists_solution :
-    ∃ sol : PIVP.Solution gammaCompiledPIVP,
+    ∃ sol : RealIVP.Solution gammaCompiledPIVP,
       gammaCompiledPIVP.IsBounded sol.trajectory := by
   have h_lip := gammaCompiledField_locally_lipschitz
   have h := locally_lipschitz_bounded_global_ode_proved

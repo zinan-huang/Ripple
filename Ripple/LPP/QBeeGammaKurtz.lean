@@ -962,7 +962,7 @@ theorem qbeeGamma_frontend_to_stage2_initial
 
 /-- The 34-coordinate endpoint of the front end, packaged as the PIVP fed to
 the existing Stage-2 construction. -/
-noncomputable def qbeeGamma_homoPIVP : PIVP 34 where
+noncomputable def qbeeGamma_homoPIVP : RealIVP 34 where
   field := homoField
   init := qbeeGamma_homoInit34
   output := 18
@@ -1049,7 +1049,7 @@ theorem qbeeGamma_balancedSol_hasDerivAt (t : ℝ) (ht : 0 ≤ t) :
 /-- The chosen non-frozen trajectory is literally a solution of the generic
 Stage-2 PIVP instantiated by the front-end field and initial point. -/
 noncomputable def qbeeGamma_balancedPIVPSolution :
-    PIVP.Solution (stage2_pivp 1 (1 / 242) qbeeGamma_homoPIVP) where
+    RealIVP.Solution (stage2_pivp 1 (1 / 242) qbeeGamma_homoPIVP) where
   trajectory := qbeeGamma_balancedSol
   init_cond := by
     simpa [qbeeGamma_homoPIVP, qbeeGamma_balancedInit35, stage2_pivp] using

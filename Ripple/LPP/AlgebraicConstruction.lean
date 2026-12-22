@@ -56,7 +56,7 @@ noncomputable def minPolyPIVP_exists_solution {α : ℝ} {P : Polynomial ℤ}
     (hα_root : (Polynomial.aeval α P : ℝ) = 0)
     (_hα_smallest : ∀ β : ℝ, 0 < β → β < α → (Polynomial.aeval β P : ℝ) ≠ 0)
     (hc0_pos : 0 < P.coeff 0) :
-    PIVP.Solution (minPolyPIVP P).toPIVP :=
+    RealIVP.Solution (minPolyPIVP P).toRealIVP :=
   minPolyPIVP_global_solution hα_pos hα_root (le_of_lt hc0_pos)
 
 /-- Continuity of the min-poly solution trajectory. Surfaces the
@@ -806,14 +806,14 @@ lemma exists_simple_integer_witness {α : ℝ}
 
 /-- Trivial 1-species polynomial PIVP with zero field, zero init, zero
 output. Used to build `trivialZeroCBTC` below. -/
-noncomputable def trivialZeroPolyPIVP : PolyPIVP 1 where
+noncomputable def trivialZeroPolyPIVP : RationalPIVP 1 where
   field := fun _ => 0
   init := fun _ => 0
   output := 0
 
 /-- Constant-zero trajectory is a solution of `trivialZeroPolyPIVP`. -/
 noncomputable def trivialZeroSolution :
-    PIVP.Solution trivialZeroPolyPIVP.toPIVP where
+    RealIVP.Solution trivialZeroPolyPIVP.toRealIVP where
   trajectory := fun _ _ => 0
   init_cond := by
     funext i
@@ -822,10 +822,10 @@ noncomputable def trivialZeroSolution :
   is_solution := by
     intro t _
     have hfield :
-        trivialZeroPolyPIVP.toPIVP.field (fun _ : Fin 1 => (0 : ℝ)) = 0 := by
+        trivialZeroPolyPIVP.toRealIVP.field (fun _ : Fin 1 => (0 : ℝ)) = 0 := by
       funext i
-      show PolyPIVP.evalField trivialZeroPolyPIVP (fun _ => 0) i = 0
-      simp [PolyPIVP.evalField, trivialZeroPolyPIVP]
+      show RationalPIVP.evalField trivialZeroPolyPIVP (fun _ => 0) i = 0
+      simp [RationalPIVP.evalField, trivialZeroPolyPIVP]
     rw [hfield]
     exact hasDerivAt_const t _
 

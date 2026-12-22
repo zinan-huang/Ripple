@@ -33,7 +33,7 @@ namespace Algebraic
 
 open MvPolynomial
 
-/-! ## minPolyPIVP as a PolyPIVP with a PolyCRNDecomposition -/
+/-! ## minPolyPIVP as a RationalPIVP with a PolyCRNDecomposition -/
 
 /-- The PolyCRNDecomposition for `minPolyPIVP P` under `0 ≤ P.coeff 0`. -/
 noncomputable def minPolyPIVP_pcd (P : Polynomial ℤ)
@@ -56,7 +56,7 @@ noncomputable def minPolyPIVP_pcd (P : Polynomial ℤ)
 /-- The field of `minPolyPIVP P`, evaluated at a real state `x : Fin 1 → ℝ`,
 equals `Polynomial.aeval (x 0) P` over ℝ. -/
 lemma minPolyPIVP_field_eq_aeval (P : Polynomial ℤ) (x : Fin 1 → ℝ) (i : Fin 1) :
-    (minPolyPIVP P).toPIVP.field x i = (Polynomial.aeval (x 0) P : ℝ) := by
+    (minPolyPIVP P).toRealIVP.field x i = (Polynomial.aeval (x 0) P : ℝ) := by
   have hi : i = 0 := Subsingleton.elim _ _
   subst hi
   show (minPolyField P).eval₂ (Rat.castHom ℝ) x = _
@@ -68,7 +68,7 @@ lemma minPolyPIVP_field_eq_aeval (P : Polynomial ℤ) (x : Fin 1 → ℝ) (i : F
 /-- The constant state `(fun _ => α)` with `aeval α P = 0` is a zero of the field. -/
 lemma minPolyPIVP_field_at_alpha {α : ℝ} {P : Polynomial ℤ}
     (hα_root : (Polynomial.aeval α P : ℝ) = 0) (i : Fin 1) :
-    (minPolyPIVP P).toPIVP.field (fun _ => α) i = 0 := by
+    (minPolyPIVP P).toRealIVP.field (fun _ => α) i = 0 := by
   rw [minPolyPIVP_field_eq_aeval P (fun _ => α) i, hα_root]
 
 /-! ## Sup-norm on Fin 1 → ℝ -/
@@ -91,8 +91,8 @@ as `HasDerivWithinAt` for any set, whenever `α` is a real root of `P`. -/
 lemma const_alpha_hasDerivWithinAt {α : ℝ} {P : Polynomial ℤ}
     (hα_root : (Polynomial.aeval α P : ℝ) = 0) (s : Set ℝ) (t : ℝ) :
     HasDerivWithinAt (fun _ : ℝ => (fun _ : Fin 1 => α))
-      ((minPolyPIVP P).toPIVP.field (fun _ => α)) s t := by
-  have h0 : (minPolyPIVP P).toPIVP.field (fun _ : Fin 1 => α) = (fun _ => (0 : ℝ)) := by
+      ((minPolyPIVP P).toRealIVP.field (fun _ => α)) s t := by
+  have h0 : (minPolyPIVP P).toRealIVP.field (fun _ : Fin 1 => α) = (fun _ => (0 : ℝ)) := by
     funext i
     exact minPolyPIVP_field_at_alpha hα_root i
   rw [h0]
@@ -102,8 +102,8 @@ lemma const_alpha_hasDerivWithinAt {α : ℝ} {P : Polynomial ℤ}
 lemma const_alpha_hasDerivAt {α : ℝ} {P : Polynomial ℤ}
     (hα_root : (Polynomial.aeval α P : ℝ) = 0) (t : ℝ) :
     HasDerivAt (fun _ : ℝ => (fun _ : Fin 1 => α))
-      ((minPolyPIVP P).toPIVP.field (fun _ => α)) t := by
-  have h0 : (minPolyPIVP P).toPIVP.field (fun _ : Fin 1 => α) = (fun _ => (0 : ℝ)) := by
+      ((minPolyPIVP P).toRealIVP.field (fun _ => α)) t := by
+  have h0 : (minPolyPIVP P).toRealIVP.field (fun _ : Fin 1 => α) = (fun _ => (0 : ℝ)) := by
     funext i
     exact minPolyPIVP_field_at_alpha hα_root i
   rw [h0]
@@ -118,11 +118,11 @@ lemma minPolyPIVP_local_nonneg
     (T : ℝ) (hT : 0 < T) (y : ℝ → Fin 1 → ℝ)
     (hy0 : y 0 = fun _ => (0 : ℝ))
     (h_ode : ∀ t ∈ Ico (0 : ℝ) T,
-      HasDerivAt y ((minPolyPIVP P).toPIVP.field (y t)) t) :
+      HasDerivAt y ((minPolyPIVP P).toRealIVP.field (y t)) t) :
     ∀ t ∈ Ico (0 : ℝ) T, ∀ i, 0 ≤ y t i := by
-  have h_crn : IsCRNImplementable 1 (minPolyPIVP P).toPIVP.field :=
+  have h_crn : IsCRNImplementable 1 (minPolyPIVP P).toRealIVP.field :=
     (minPolyPIVP_pcd P hc0_nonneg).toIsCRNImplementable
-  have h_lip := polyPIVP_field_locally_lipschitz (minPolyPIVP P)
+  have h_lip := RationalPIVP.field_locally_lipschitz (minPolyPIVP P)
   have h_init_nn : ∀ i, 0 ≤ y 0 i := by
     intro i
     rw [hy0]
@@ -139,7 +139,7 @@ lemma minPolyPIVP_local_upper_bound
     (T : ℝ) (_hT : 0 < T) (y : ℝ → Fin 1 → ℝ)
     (hy0 : y 0 = fun _ => (0 : ℝ))
     (h_ode : ∀ t ∈ Ico (0 : ℝ) T,
-      HasDerivAt y ((minPolyPIVP P).toPIVP.field (y t)) t)
+      HasDerivAt y ((minPolyPIVP P).toRealIVP.field (y t)) t)
     (h_nn : ∀ t ∈ Ico (0 : ℝ) T, 0 ≤ y t 0) :
     ∀ t ∈ Ico (0 : ℝ) T, y t 0 ≤ α := by
   classical
@@ -268,11 +268,11 @@ lemma minPolyPIVP_local_upper_bound
     exact lt_of_le_of_lt (le_trans hu.2 hs_ε_lt_t₀.le) ht₀.2
   -- Derivatives on Icc s₁ s_ε
   have hy_deriv : ∀ u ∈ Icc s₁ s_ε,
-      HasDerivWithinAt y ((minPolyPIVP P).toPIVP.field (y u)) (Icc s₁ s_ε) u :=
+      HasDerivWithinAt y ((minPolyPIVP P).toRealIVP.field (y u)) (Icc s₁ s_ε) u :=
     fun u hu => (h_ode u (hIcc_sub hu)).hasDerivWithinAt
   have hconst_deriv : ∀ u ∈ Icc s₁ s_ε,
       HasDerivWithinAt (fun _ : ℝ => (fun _ : Fin 1 => α))
-        ((minPolyPIVP P).toPIVP.field (fun _ : Fin 1 => α)) (Icc s₁ s_ε) u :=
+        ((minPolyPIVP P).toRealIVP.field (fun _ : Fin 1 => α)) (Icc s₁ s_ε) u :=
     fun u _ => const_alpha_hasDerivWithinAt hα_root (Icc s₁ s_ε) u
   -- y s₁ = fun _ => α
   have hy_s₁ : y s₁ = (fun _ : Fin 1 => α) := by
@@ -293,7 +293,7 @@ lemma minPolyPIVP_local_upper_bound
     intro u _
     rw [norm_fin_one, abs_of_pos hα_pos]
     linarith
-  have h_lip := polyPIVP_field_locally_lipschitz (minPolyPIVP P)
+  have h_lip := RationalPIVP.field_locally_lipschitz (minPolyPIVP P)
   -- Apply shifted uniqueness
   have h_eq_on := solutions_agree_on_Icc_shifted
     (M := α + 1) (s₀ := s₁) (T := s_ε) hs_ε_gt hM_nn h_lip
@@ -318,7 +318,7 @@ lemma minPolyPIVP_local_norm_bound
     (T : ℝ) (hT : 0 < T) (y : ℝ → Fin 1 → ℝ)
     (hy0 : y 0 = fun _ => (0 : ℝ))
     (h_ode : ∀ t ∈ Ico (0 : ℝ) T,
-      HasDerivAt y ((minPolyPIVP P).toPIVP.field (y t)) t) :
+      HasDerivAt y ((minPolyPIVP P).toRealIVP.field (y t)) t) :
     ∀ t ∈ Ico (0 : ℝ) T, ‖y t‖ ≤ α := by
   intro t ht
   have h_nn_all := minPolyPIVP_local_nonneg P hc0_nonneg T hT y hy0 h_ode
@@ -339,7 +339,7 @@ noncomputable def minPolyPIVP_global_solution_continuous
     (hα_pos : 0 < α)
     (hα_root : (Polynomial.aeval α P : ℝ) = 0)
     (hc0_nonneg : 0 ≤ P.coeff 0) :
-    Σ' (sol : PIVP.Solution (minPolyPIVP P).toPIVP), Continuous sol.trajectory := by
+    Σ' (sol : RealIVP.Solution (minPolyPIVP P).toRealIVP), Continuous sol.trajectory := by
   by_cases h_c0 : P.coeff 0 = 0
   · -- c₀ = 0: trajectory y = (fun _ _ => 0) is a solution
     refine ⟨{
@@ -347,10 +347,10 @@ noncomputable def minPolyPIVP_global_solution_continuous
       init_cond := ?_
       is_solution := ?_ }, ?_⟩
     · funext i
-      simp [minPolyPIVP, PolyPIVP.toPIVP]
+      simp [minPolyPIVP, RationalPIVP.toRealIVP]
     · intro t _
       -- Show field(0) = 0: aeval 0 P = P.coeff 0 = 0
-      have h_field : (minPolyPIVP P).toPIVP.field (fun _ : Fin 1 => (0 : ℝ))
+      have h_field : (minPolyPIVP P).toRealIVP.field (fun _ : Fin 1 => (0 : ℝ))
           = fun _ => 0 := by
         funext i
         rw [minPolyPIVP_field_eq_aeval P (fun _ => 0) i]
@@ -364,20 +364,20 @@ noncomputable def minPolyPIVP_global_solution_continuous
   · -- c₀ > 0 (we have c₀ ≥ 0 and c₀ ≠ 0)
     have hc0_pos : 0 < P.coeff 0 := lt_of_le_of_ne hc0_nonneg (Ne.symm h_c0)
     -- Apply global existence (continuous variant).
-    have h_lip := polyPIVP_field_locally_lipschitz (minPolyPIVP P)
-    have h_init_eq : (minPolyPIVP P).toPIVP.init = (fun _ : Fin 1 => (0 : ℝ)) := by
-      funext i; simp [minPolyPIVP, PolyPIVP.toPIVP]
+    have h_lip := RationalPIVP.field_locally_lipschitz (minPolyPIVP P)
+    have h_init_eq : (minPolyPIVP P).toRealIVP.init = (fun _ : Fin 1 => (0 : ℝ)) := by
+      funext i; simp [minPolyPIVP, RationalPIVP.toRealIVP]
     have h_invariant : ∀ (T : ℝ), 0 < T → ∀ (y : ℝ → Fin 1 → ℝ),
-        y 0 = (minPolyPIVP P).toPIVP.init →
+        y 0 = (minPolyPIVP P).toRealIVP.init →
         (∀ t ∈ Ico (0 : ℝ) T,
-          HasDerivAt y ((minPolyPIVP P).toPIVP.field (y t)) t) →
+          HasDerivAt y ((minPolyPIVP P).toRealIVP.field (y t)) t) →
         ∀ t ∈ Ico (0 : ℝ) T, ‖y t‖ ≤ α := by
       intro T hT y hy0_init h_ode t ht
       have hy0 : y 0 = fun _ : Fin 1 => (0 : ℝ) := by
         rw [hy0_init, h_init_eq]
       exact minPolyPIVP_local_norm_bound hα_pos hα_root hc0_nonneg T hT y hy0 h_ode t ht
     have h_ex := locally_lipschitz_bounded_global_ode_proved_continuous
-      (minPolyPIVP P).toPIVP.field (minPolyPIVP P).toPIVP.init h_lip
+      (minPolyPIVP P).toRealIVP.field (minPolyPIVP P).toRealIVP.init h_lip
       α hα_pos h_invariant
     refine ⟨{
       trajectory := Classical.choose h_ex
@@ -392,7 +392,7 @@ noncomputable def minPolyPIVP_global_solution
     (hα_pos : 0 < α)
     (hα_root : (Polynomial.aeval α P : ℝ) = 0)
     (hc0_nonneg : 0 ≤ P.coeff 0) :
-    PIVP.Solution (minPolyPIVP P).toPIVP :=
+    RealIVP.Solution (minPolyPIVP P).toRealIVP :=
   (minPolyPIVP_global_solution_continuous hα_pos hα_root hc0_nonneg).1
 
 /-- Continuity of the min-poly global solution trajectory. -/

@@ -230,7 +230,7 @@ theorem absPolyAtTwoBeta_nonneg (n : ℕ)
 
 /-! ## Row formulas for `constantAnnihilationDualRail`
 
-The PolyPIVP indexes rows by a single `K : Fin (2 * n)`; even rows hold `u_i`,
+The RationalPIVP indexes rows by a single `K : Fin (2 * n)`; even rows hold `u_i`,
 odd rows hold `v_i`. We package the per-row evaluation as two clean lemmas. -/
 
 /-- The u-row drift evaluated at `w` equals
@@ -243,7 +243,7 @@ theorem evalField_u (n : ℕ) [NeZero n]
       = (dualRailPosPart n p i).eval₂ (Rat.castHom ℝ) w
         - (k : ℝ) * w ⟨2 * i.val, by have := i.isLt; omega⟩
             * w ⟨2 * i.val + 1, by have := i.isLt; omega⟩ := by
-  unfold constantAnnihilationDualRail PolyPIVP.evalField
+  unfold constantAnnihilationDualRail RationalPIVP.evalField
   dsimp only
   have hdiv : (2 * i.val) / 2 = i.val := by omega
   have hmod : (2 * i.val) % 2 = 0 := by omega
@@ -263,7 +263,7 @@ theorem evalField_v (n : ℕ) [NeZero n]
       = (dualRailNegPart n p i).eval₂ (Rat.castHom ℝ) w
         - (k : ℝ) * w ⟨2 * i.val, by have := i.isLt; omega⟩
             * w ⟨2 * i.val + 1, by have := i.isLt; omega⟩ := by
-  unfold constantAnnihilationDualRail PolyPIVP.evalField
+  unfold constantAnnihilationDualRail RationalPIVP.evalField
   dsimp only
   have hdiv : (2 * i.val + 1) / 2 = i.val := by omega
   have hmod_ne : (2 * i.val + 1) % 2 ≠ 0 := by omega
@@ -670,24 +670,24 @@ lemma posK_invariant_nonneg (n : ℕ) [NeZero n]
     ∀ t ∈ Set.Ico (0 : ℝ) T, ∀ K, 0 ≤ y t K := by
   have hk_nn : (0 : ℚ) ≤ k := le_of_lt hk_pos
   have h_crn : IsCRNImplementable (2 * n)
-      (constantAnnihilationDualRail n p k).toPIVP.field :=
+      (constantAnnihilationDualRail n p k).toRealIVP.field :=
     (constantAnnihilationDualRail_pcd n p k hk_nn).toIsCRNImplementable
   have h_lip : ∀ R : ℝ, 0 < R → ∃ L : ℝ, ∀ x z : Fin (2 * n) → ℝ,
       ‖x‖ ≤ R → ‖z‖ ≤ R →
       ‖(constantAnnihilationDualRail n p k).evalField x
           - (constantAnnihilationDualRail n p k).evalField z‖
         ≤ L * ‖x - z‖ :=
-    Ripple.polyPIVP_field_locally_lipschitz _
+    Ripple.RationalPIVP.field_locally_lipschitz _
   have h_init_nn : ∀ K, 0 ≤ y 0 K := by
     intro K0
     have hK := congrFun hy_init K0
     rw [hK]
     split_ifs <;> exact le_max_right _ _
-  have h_field_eq : (constantAnnihilationDualRail n p k).toPIVP.field
+  have h_field_eq : (constantAnnihilationDualRail n p k).toRealIVP.field
       = fun x => (constantAnnihilationDualRail n p k).evalField x := by
     funext x; rfl
   have h_ode' : ∀ s ∈ Set.Ico (0 : ℝ) T,
-      HasDerivAt y ((constantAnnihilationDualRail n p k).toPIVP.field (y s)) s := by
+      HasDerivAt y ((constantAnnihilationDualRail n p k).toRealIVP.field (y s)) s := by
     intro s hs
     rw [h_field_eq]
     exact h_deriv s hs
@@ -719,16 +719,16 @@ lemma posK_invariant_diffBound (n : ℕ) [NeZero n]
   set z : ℝ → Fin n → ℝ := fun s j =>
     y s ⟨2 * j.val, by have := j.isLt; omega⟩
       - y s ⟨2 * j.val + 1, by have := j.isLt; omega⟩ with hz_def
-  -- Build the original GPAC as a PolyPIVP for the Lipschitz lemma.
-  let P : PolyPIVP n :=
+  -- Build the original GPAC as a RationalPIVP for the Lipschitz lemma.
+  let P : RationalPIVP n :=
     { field := p, init := y₀, output := ⟨0, by have := NeZero.ne n; omega⟩ }
-  set F : (Fin n → ℝ) → Fin n → ℝ := P.toPIVP.field with hF_def
+  set F : (Fin n → ℝ) → Fin n → ℝ := P.toRealIVP.field with hF_def
   have hF_unfold : ∀ x : Fin n → ℝ,
       F x = (fun i => (p i).eval₂ (Rat.castHom ℝ) x) := by
     intro x; funext i; rfl
   have h_lip : ∀ R : ℝ, 0 < R → ∃ L : ℝ, ∀ x w : Fin n → ℝ,
       ‖x‖ ≤ R → ‖w‖ ≤ R → ‖F x - F w‖ ≤ L * ‖x - w‖ :=
-    Ripple.polyPIVP_field_locally_lipschitz P
+    Ripple.RationalPIVP.field_locally_lipschitz P
   -- z(0) = y₀ (cast to ℝ). max(y₀,0) - max(-y₀,0) = y₀.
   have h_z0 : z 0 = (fun j => (y₀ j : ℝ)) := by
     funext j
@@ -1194,7 +1194,7 @@ lemma posK_invariant (n : ℕ) [NeZero n]
 /-- Sub-lemma 2 (Picard form): existence of a globally-defined dual-rail
 solution `ûSol` with the dual-rail-split initial condition derived from `y₀`.
 
-Closed via `polyPIVP_field_locally_lipschitz` + `posK_invariant` +
+Closed via `RationalPIVP.field_locally_lipschitz` + `posK_invariant` +
 `locally_lipschitz_bounded_global_ode_proved_continuous`. -/
 lemma posK_picard (n : ℕ) [NeZero n]
     (p : Fin n → MvPolynomial (Fin n) ℚ) (y₀ : Fin n → ℚ)
@@ -1222,10 +1222,10 @@ lemma posK_picard (n : ℕ) [NeZero n]
       else max (-(y₀ ⟨K.val / 2, by have hK := K.isLt; omega⟩ : ℝ)) 0
     with hy₀_dr_def
   -- (A) Local Lipschitz of F on every closed ball, from
-  -- `polyPIVP_field_locally_lipschitz`.
+  -- `RationalPIVP.field_locally_lipschitz`.
   have h_lip : ∀ R : ℝ, 0 < R → ∃ L : ℝ, ∀ x y : Fin (2 * n) → ℝ,
       ‖x‖ ≤ R → ‖y‖ ≤ R → ‖F x - F y‖ ≤ L * ‖x - y‖ :=
-    Ripple.polyPIVP_field_locally_lipschitz (constantAnnihilationDualRail n p k)
+    Ripple.RationalPIVP.field_locally_lipschitz (constantAnnihilationDualRail n p k)
   -- The barrier M = 2β.
   have hM_pos : (0 : ℝ) < 2 * β := by linarith
   -- (B') Initial conditions of `y₀_dr` are inside the box.
@@ -1344,7 +1344,7 @@ lemma posK_diff_solves_original (n : ℕ) [NeZero n]
 
 Closed via `solutions_agree_on_Icc` (Mathlib's
 `ODE_solution_unique_of_mem_Icc_right` wrapped for the `Fin n → ℝ`-valued
-polynomial vector field) plus `polyPIVP_field_locally_lipschitz` for the
+polynomial vector field) plus `RationalPIVP.field_locally_lipschitz` for the
 Lipschitz hypothesis. -/
 lemma posK_identity (n : ℕ) [NeZero n]
     (p : Fin n → MvPolynomial (Fin n) ℚ) (y₀ : Fin n → ℚ)
@@ -1373,19 +1373,19 @@ lemma posK_identity (n : ℕ) [NeZero n]
   suffices h : ∀ t ≥ (0 : ℝ), z t = ySol t by
     intro t ht i
     exact congrFun (h t ht) i
-  -- The original GPAC packaged as a PolyPIVP, to invoke the Lipschitz lemma.
-  let P : PolyPIVP n :=
+  -- The original GPAC packaged as a RationalPIVP, to invoke the Lipschitz lemma.
+  let P : RationalPIVP n :=
     { field := p
       init := y₀
       output := ⟨0, by have := NeZero.ne n; omega⟩ }
-  set F : (Fin n → ℝ) → Fin n → ℝ := P.toPIVP.field with hF_def
+  set F : (Fin n → ℝ) → Fin n → ℝ := P.toRealIVP.field with hF_def
   have hF_unfold : ∀ y : Fin n → ℝ,
       F y = (fun i => (p i).eval₂ (Rat.castHom ℝ) y) := by
     intro y; funext i; rfl
   -- Local Lipschitz of F on every closed ball.
   have h_lip : ∀ R : ℝ, 0 < R → ∃ L : ℝ, ∀ x y : Fin n → ℝ,
       ‖x‖ ≤ R → ‖y‖ ≤ R → ‖F x - F y‖ ≤ L * ‖x - y‖ :=
-    Ripple.polyPIVP_field_locally_lipschitz P
+    Ripple.RationalPIVP.field_locally_lipschitz P
   -- Initial conditions match: z 0 = ySol 0 = y₀ (cast to ℝ).
   have h_z0 : z 0 = (fun i => (y₀ i : ℝ)) := by
     funext i; exact h_init_diff i

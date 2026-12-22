@@ -59,15 +59,15 @@ noncomputable def quinticField : Fin 1 → MvPolynomial (Fin 1) ℚ :=
   fun _ => 1 - (X 0) ^ 5
 
 /-- The scalar PIVP `y' = 1 − y^5`, `y(0) = 0`. -/
-noncomputable def quinticPIVP : PolyPIVP 1 where
+noncomputable def quinticPIVP : RationalPIVP 1 where
   field := quinticField
   init := fun _ => 0
   output := 0
 
 /-! ## The uniform constant-annihilation dual-railed system -/
 
-/-- The dual-railed PolyPIVP at a fixed annihilation rate `k`. -/
-noncomputable def dualRailedQuintic (k : ℚ) : PolyPIVP 2 :=
+/-- The dual-railed RationalPIVP at a fixed annihilation rate `k`. -/
+noncomputable def dualRailedQuintic (k : ℚ) : RationalPIVP 2 :=
   constantAnnihilationDualRail 1 quinticField k
 
 /-! ## Positive / negative decomposition for p(y) = 1 − y^5 -/
@@ -321,14 +321,14 @@ theorem dualRailedQuintic_drift_diff (k : ℚ) (w : Fin 2 → ℝ) :
       (dualRailedQuintic k).evalField w 0
         = (dualRailPosPart 1 quinticField 0).eval₂ (Rat.castHom ℝ) w
           - (k : ℝ) * w 0 * w 1 := by
-    unfold dualRailedQuintic PolyPIVP.evalField constantAnnihilationDualRail
+    unfold dualRailedQuintic RationalPIVP.evalField constantAnnihilationDualRail
     simp [MvPolynomial.eval₂_sub, MvPolynomial.eval₂_mul,
       MvPolynomial.eval₂_C, MvPolynomial.eval₂_X]
   have hrow1 :
       (dualRailedQuintic k).evalField w 1
         = (dualRailNegPart 1 quinticField 0).eval₂ (Rat.castHom ℝ) w
           - (k : ℝ) * w 0 * w 1 := by
-    unfold dualRailedQuintic PolyPIVP.evalField constantAnnihilationDualRail
+    unfold dualRailedQuintic RationalPIVP.evalField constantAnnihilationDualRail
     simp [MvPolynomial.eval₂_sub, MvPolynomial.eval₂_mul,
       MvPolynomial.eval₂_C, MvPolynomial.eval₂_X]
   rw [hrow0, hrow1]
@@ -358,14 +358,14 @@ theorem dualRailedQuintic_drift_sum (k : ℚ) (w : Fin 2 → ℝ) :
       (dualRailedQuintic k).evalField w 0
         = (dualRailPosPart 1 quinticField 0).eval₂ (Rat.castHom ℝ) w
           - (k : ℝ) * w 0 * w 1 := by
-    unfold dualRailedQuintic PolyPIVP.evalField constantAnnihilationDualRail
+    unfold dualRailedQuintic RationalPIVP.evalField constantAnnihilationDualRail
     simp [MvPolynomial.eval₂_sub, MvPolynomial.eval₂_mul,
       MvPolynomial.eval₂_C, MvPolynomial.eval₂_X]
   have hrow1 :
       (dualRailedQuintic k).evalField w 1
         = (dualRailNegPart 1 quinticField 0).eval₂ (Rat.castHom ℝ) w
           - (k : ℝ) * w 0 * w 1 := by
-    unfold dualRailedQuintic PolyPIVP.evalField constantAnnihilationDualRail
+    unfold dualRailedQuintic RationalPIVP.evalField constantAnnihilationDualRail
     simp [MvPolynomial.eval₂_sub, MvPolynomial.eval₂_mul,
       MvPolynomial.eval₂_C, MvPolynomial.eval₂_X]
   rw [hrow0, hrow1, dualRailPosPart_quintic_eval, dualRailNegPart_quintic_eval]
@@ -550,7 +550,7 @@ private theorem dualRailedQuintic_drift0 (k : ℚ) (w : Fin 2 → ℝ) :
       (dualRailedQuintic k).evalField w 0
         = (dualRailPosPart 1 quinticField 0).eval₂ (Rat.castHom ℝ) w
           - (k : ℝ) * w 0 * w 1 := by
-    unfold dualRailedQuintic PolyPIVP.evalField constantAnnihilationDualRail
+    unfold dualRailedQuintic RationalPIVP.evalField constantAnnihilationDualRail
     simp [MvPolynomial.eval₂_sub, MvPolynomial.eval₂_mul,
       MvPolynomial.eval₂_C, MvPolynomial.eval₂_X]
   rw [hrow0, dualRailPosPart_quintic_eval]
@@ -564,7 +564,7 @@ private theorem dualRailedQuintic_drift1 (k : ℚ) (w : Fin 2 → ℝ) :
       (dualRailedQuintic k).evalField w 1
         = (dualRailNegPart 1 quinticField 0).eval₂ (Rat.castHom ℝ) w
           - (k : ℝ) * w 0 * w 1 := by
-    unfold dualRailedQuintic PolyPIVP.evalField constantAnnihilationDualRail
+    unfold dualRailedQuintic RationalPIVP.evalField constantAnnihilationDualRail
     simp [MvPolynomial.eval₂_sub, MvPolynomial.eval₂_mul,
       MvPolynomial.eval₂_C, MvPolynomial.eval₂_X]
   rw [hrow1, dualRailNegPart_quintic_eval]

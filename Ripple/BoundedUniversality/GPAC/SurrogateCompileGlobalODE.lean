@@ -75,7 +75,7 @@ This bridges Ripple.BoundedUniversality's types to Ripple's proven ODE existence
 The premise `h_inv` assumes the a-priori bound of every local solution, which is what a
 compilation theorem has to prove; the theorem has no consumer. For the joint compiled system of
 [BAC] Construction 3.1 the solution and its bound are proved directly
-(`Ripple.PolyPIVP.jointSurrogateCompile_solution`, `Ripple.jointSurrogateCompile_isBounded`). -/
+(`Ripple.RationalPIVP.jointSurrogateCompile_solution`, `Ripple.jointSurrogateCompile_isBounded`). -/
 theorem compiled_pivp_has_strong_semantics
     {K : Type*} [Field K] [Algebra K ℝ]
     (P' : PIVP K) (w : ℕ)

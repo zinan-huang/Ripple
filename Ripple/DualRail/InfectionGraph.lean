@@ -258,7 +258,7 @@ By `coeff_mul_X'`, every monomial `σ` in `degr_i * X_i` satisfies
 `coeff(σ, P.field i) = coeff(σ, prod_i) ≥ 0`,
 which is the contrapositive of `IsWellFormed`. -/
 
-theorem wellFormed_of_polyCRNDecomposition {d : ℕ} {P : PolyPIVP d}
+theorem wellFormed_of_polyCRNDecomposition {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) (i : Fin d) :
     IsWellFormed P.field i := by
   intro σ hcoeff

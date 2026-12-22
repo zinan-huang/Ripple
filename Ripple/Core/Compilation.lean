@@ -15,7 +15,7 @@
   - `bounded_compilation_polyTime` ([BAC] Thm 4.6, from Thm 4.5): polynomial trajectory length
     and polynomial physical time give polynomial time in the bounded sense, with exponent
     `k (N + 1)`.
-  - `PolyPIVP.arcLength_le_of_bounded` ([BAC] Lemma 4.1, in `Ripple.Core.ArcLength`).
+  - `RationalPIVP.arcLength_le_of_bounded` ([BAC] Lemma 4.1, in `Ripple.Core.ArcLength`).
   The construction (one joint time change `dt/dτ = 1/(1 + Σ yᵢ^N)` with the surrogates
   `y^a/(1 + Σ yᵢ^N)`, `|a| ≤ N`) is in `Ripple.Core.SurrogateCompilation`; the paper proofs, the
   repairs of the printed proofs and the route comparison are in `docs/refactor/BC.md`.
@@ -187,17 +187,17 @@ theorem bounded_compilation_cbtc {d : ℕ} {α : ℝ}
   Saturating.saturating_surrogate_cbtc cbtc pcd hα_nn hα_lt
 
 /-- [BAC] §2.3 (Bournez–Graça–Pouly convergence semantics): `α` is computed by a possibly
-unbounded GPAC, i.e. by a ℚ-polynomial initial value problem (`PolyPIVP`) with a solution on
+unbounded GPAC, i.e. by a ℚ-polynomial initial value problem (`RationalPIVP`) with a solution on
 `[0, ∞)` whose output tends to `α`. No boundedness and no modulus. -/
 def IsGPACComputable (α : ℝ) : Prop :=
-  ∃ d : ℕ, ∃ P : PolyPIVP d, ∃ sol : PIVP.Solution P.toPIVP, P.toPIVP.Computes sol α
+  ∃ d : ℕ, ∃ P : RationalPIVP d, ∃ sol : RealIVP.Solution P.toRealIVP, P.toRealIVP.Computes sol α
 
 /-- [BAC] Thm 3.3 (bounded GPACs compute the same real numbers): a ℚ-PIVP with a solution on
 `[0, ∞)` whose output converges to `α` yields a bounded ℚ-PIVP computing `α` with a time
 modulus ([BAC] Def 2.1 + 2.3). The compiled system is `P.jointSurrogateCompile N` with
 `N = 2 · max deg` (`bounded_compilation_certified`; Construction 3.1 and Prop 3.2 with one
 joint time change, BC.md §1.4). -/
-theorem bounded_compilation {d : ℕ} {α : ℝ} (P : PolyPIVP d) (sol : PIVP.Solution P.toPIVP)
+theorem bounded_compilation {d : ℕ} {α : ℝ} (P : RationalPIVP d) (sol : RealIVP.Solution P.toRealIVP)
     (hlim : Filter.Tendsto (fun t => sol.trajectory t P.output) Filter.atTop (nhds α)) :
     IsCRNComputable α := by
   have hdeg : ∀ i, (P.field i).totalDegree ≤ 2 * Finset.univ.sup fun j => (P.field j).totalDegree :=
@@ -221,8 +221,8 @@ theorem isGPACComputable_iff_isCRNComputable (α : ℝ) :
 `μ r`, with `μ r` and the trajectory length `L(μ r)` at most `C (r+1)^k`, then `α` is computed
 by a bounded ℚ-PIVP with time modulus `O((r+1)^{k(N+1)})`, for any even `N` at least the degree
 of the field. -/
-theorem bounded_compilation_polyTime {d : ℕ} {α : ℝ} (P : PolyPIVP d)
-    (sol : PIVP.Solution P.toPIVP) (μ : TimeModulus) (k : ℕ) (C : ℝ)
+theorem bounded_compilation_polyTime {d : ℕ} {α : ℝ} (P : RationalPIVP d)
+    (sol : RealIVP.Solution P.toRealIVP) (μ : TimeModulus) (k : ℕ) (C : ℝ)
     (hconv : ∀ r : ℕ, ∀ t : ℝ, t > μ r →
       |sol.trajectory t P.output - α| < Real.exp (-(r : ℝ)))
     (hμ : ∀ r : ℕ, 0 ≤ μ r ∧ μ r ≤ C * ((r : ℝ) + 1) ^ k)

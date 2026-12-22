@@ -35,10 +35,10 @@ open Ripple
 open MvPolynomial
 open Real
 
-/-! ## The syntactic PolyPIVP for π/4 -/
+/-! ## The syntactic RationalPIVP for π/4 -/
 
-/-- The syntactic `PolyPIVP 4` whose semantic image is `piPIVP`. -/
-noncomputable def piPolyPIVP : PolyPIVP 4 where
+/-- The syntactic `RationalPIVP 4` whose semantic image is `piPIVP`. -/
+noncomputable def piPolyPIVP : RationalPIVP 4 where
   field := fun i =>
     match i with
     | 0 => - X 0
@@ -57,9 +57,9 @@ noncomputable def piPolyPIVP : PolyPIVP 4 where
 
 /-- The evaluated polynomial field matches the semantic `piPIVP` field. -/
 theorem piPolyPIVP_evalField_eq (x : Fin 4 → ℝ) (i : Fin 4) :
-    piPolyPIVP.toPIVP.field x i = piPIVP.field x i := by
+    piPolyPIVP.toRealIVP.field x i = piPIVP.field x i := by
   show piPolyPIVP.evalField x i = piPIVP.field x i
-  unfold PolyPIVP.evalField
+  unfold RationalPIVP.evalField
   fin_cases i
   · show ((- X 0 : MvPolynomial (Fin 4) ℚ)).eval₂ (Rat.castHom ℝ) x = piPIVP.field x 0
     simp only [MvPolynomial.eval₂_neg, MvPolynomial.eval₂_X]
@@ -81,7 +81,7 @@ theorem piPolyPIVP_evalField_eq (x : Fin 4 → ℝ) (i : Fin 4) :
 
 /-- Initial condition matches. -/
 theorem piPolyPIVP_init_eq (i : Fin 4) :
-    (piPolyPIVP.toPIVP.init i : ℝ) = piPIVP.init i := by
+    (piPolyPIVP.toRealIVP.init i : ℝ) = piPIVP.init i := by
   show ((piPolyPIVP.init i : ℚ) : ℝ) = piPIVP.init i
   fin_cases i <;> simp [piPolyPIVP, piPIVP]
 
@@ -116,19 +116,19 @@ theorem piSolution_continuous : Continuous piSolution := by
     exact Real.continuous_arctan.comp
       (continuous_const.sub (Real.continuous_exp.comp continuous_neg))
 
-/-- `piSolution` is a semantic solution of `piPolyPIVP.toPIVP`. We reuse the
+/-- `piSolution` is a semantic solution of `piPolyPIVP.toRealIVP`. We reuse the
 derivative chain of `Ripple.Number.Pi`, rewriting the
 syntactic field to the semantic field via `piPolyPIVP_evalField_eq`. -/
-noncomputable def piPolySolution : PIVP.Solution piPolyPIVP.toPIVP where
+noncomputable def piPolySolution : RealIVP.Solution piPolyPIVP.toRealIVP where
   trajectory := piSolution
   init_cond := by
     funext i
     rw [pi_sol_init]
-    -- Both sides equal piPIVP.init i; we must show piPolyPIVP.toPIVP.init = piPIVP.init.
+    -- Both sides equal piPIVP.init i; we must show piPolyPIVP.toRealIVP.init = piPIVP.init.
     rw [piPolyPIVP_init_eq]
   is_solution := fun t _ => by
     -- Reduce syntactic field evaluation to semantic field evaluation.
-    have hfield_eq : piPolyPIVP.toPIVP.field (piSolution t) = piPIVP.field (piSolution t) := by
+    have hfield_eq : piPolyPIVP.toRealIVP.field (piSolution t) = piPIVP.field (piSolution t) := by
       funext i; exact piPolyPIVP_evalField_eq _ i
     rw [hfield_eq]
     -- Now reprove the derivative statement against piPIVP.field, which is the
@@ -171,8 +171,8 @@ noncomputable def piPolySolution : PIVP.Solution piPolyPIVP.toPIVP where
 
 /-- Boundedness of `piSolution` transported through the syntactic/semantic
 equivalence of fields. -/
-theorem piPolyPIVP_bounded : piPolyPIVP.toPIVP.IsBounded piSolution := by
-  -- `piPIVP.IsBounded piSolution` and `piPolyPIVP.toPIVP.IsBounded piSolution`
+theorem piPolyPIVP_bounded : piPolyPIVP.toRealIVP.IsBounded piSolution := by
+  -- `piPIVP.IsBounded piSolution` and `piPolyPIVP.toRealIVP.IsBounded piSolution`
   -- are the same proposition (both unfold to: ∃ M > 0, ∀ t ≥ 0, ‖piSolution t‖ ≤ M).
   exact pi_bounded
 

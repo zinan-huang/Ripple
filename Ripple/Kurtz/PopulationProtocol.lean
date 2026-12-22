@@ -12,7 +12,7 @@
   The key connection:
   - Every population protocol induces a RateSpec with quadratic rates
   - The drift F is a quadratic polynomial vector field
-  - The resulting mean-field ODE is a PolyPIVP with degree-2 polynomials
+  - The resulting mean-field ODE is a RationalPIVP with degree-2 polynomials
   - Kurtz's theorem guarantees the stochastic PP converges to this ODE
 
   References:
@@ -440,16 +440,16 @@ noncomputable def toCanonicalDensityProcessOfGeneratorInstantQVDoob_of_inputsDis
 
 /-! ## Connection to Ripple's PIVP framework
 
-The mean-field ODE of a population protocol is a PolyPIVP: the vector
+The mean-field ODE of a population protocol is a RationalPIVP: the vector
 field is a polynomial of degree ≤ 2 with rational coefficients (in fact,
 integer coefficients from the stoichiometry). -/
 
-/-- Build a PolyPIVP from a population protocol and an initial condition.
+/-- Build a RationalPIVP from a population protocol and an initial condition.
 
 The vector field is the quadratic mean-field ODE; initial conditions are
 rational (representing initial fractions x_i(0) = n_i/N). -/
-noncomputable def toPolyPIVP (x₀ : Fin d → ℚ) (output : Fin d) :
-    PolyPIVP d where
+noncomputable def toRationalPIVP (x₀ : Fin d → ℚ) (output : Fin d) :
+    RationalPIVP d where
   field := fun r =>
     ∑ rxn ∈ pp.reactions,
       (rxn.netChange r : ℚ) •
@@ -457,12 +457,12 @@ noncomputable def toPolyPIVP (x₀ : Fin d → ℚ) (output : Fin d) :
   init := x₀
   output := output
 
-/-- The PolyPIVP's semantic field matches the mean-field drift. -/
-theorem toPolyPIVP_field_eq (x₀ : Fin d → ℚ) (output : Fin d)
+/-- The field of `toRationalPIVP` matches the mean-field drift. -/
+theorem toRationalPIVP_field_eq (x₀ : Fin d → ℚ) (output : Fin d)
     (x : Fin d → ℝ) :
-    (pp.toPolyPIVP x₀ output).evalField x = pp.meanFieldDrift x := by
+    (pp.toRationalPIVP x₀ output).evalField x = pp.meanFieldDrift x := by
   ext r
-  simp only [PolyPIVP.evalField, toPolyPIVP, meanFieldDrift, PPReaction.massActionRate]
+  simp only [RationalPIVP.evalField, toRationalPIVP, meanFieldDrift, PPReaction.massActionRate]
   rw [MvPolynomial.eval₂_sum]
   congr 1; ext rxn
   rw [MvPolynomial.smul_eq_C_mul]
@@ -477,7 +477,7 @@ first place. The production terms p_i and degradation rates q_i
 can be read off directly from the reaction stoichiometry. -/
 theorem meanField_isCRNImplementable [NeZero d] :
     ∃ (x₀ : Fin d → ℚ) (output : Fin d),
-      ∃ _pcd : PolyCRNDecomposition d (pp.toPolyPIVP x₀ output), True := by
+      ∃ _pcd : PolyCRNDecomposition d (pp.toRationalPIVP x₀ output), True := by
   refine ⟨0, ⟨0, Fin.pos'⟩, ?_, trivial⟩
   refine {
     prod := fun r =>
@@ -492,7 +492,7 @@ theorem meanField_isCRNImplementable [NeZero d] :
     init_nonneg := ?init_nn
     field_eq := ?field_eq
   }
-  case init_nn => intro i; simp [toPolyPIVP]
+  case init_nn => intro i; simp [toRationalPIVP]
   case prod_nn =>
     intro i σ
     rw [MvPolynomial.coeff_sum]
@@ -520,7 +520,7 @@ theorem meanField_isCRNImplementable [NeZero d] :
         split_ifs <;> norm_num
   case field_eq =>
     intro i
-    simp only [toPolyPIVP]
+    simp only [toRationalPIVP]
     simp_rw [smul_mul_assoc]
     conv_lhs => rw [← Finset.sum_filter_add_sum_filter_not pp.reactions
       (fun rxn => (0 : ℤ) < rxn.netChange i)]
@@ -595,12 +595,12 @@ theorem computes_implies_pivpComputable (output : Fin d) (ν : ℝ)
     (sol : ℝ → Fin d → ℝ)
     (hsol_init : sol 0 = fun i => (h.choose i : ℝ))
     (hsol_ode : ∀ t ≥ 0, HasDerivAt sol (pp.meanFieldDrift (sol t)) t) :
-    ∃ (d' : ℕ) (pivp : PolyPIVP d') (sol : ℝ → Fin d' → ℝ),
+    ∃ (d' : ℕ) (pivp : RationalPIVP d') (sol : ℝ → Fin d' → ℝ),
       (sol 0 = fun i => (pivp.init i : ℝ)) ∧
       Filter.Tendsto (fun t => sol t pivp.output) Filter.atTop (nhds ν) := by
-  refine ⟨d, pp.toPolyPIVP h.choose output, sol, ?_, ?_⟩
+  refine ⟨d, pp.toRationalPIVP h.choose output, sol, ?_, ?_⟩
   · exact hsol_init
-  · simp only [toPolyPIVP]
+  · simp only [toRationalPIVP]
     exact h.choose_spec sol hsol_init hsol_ode
 
 end PopProtocol

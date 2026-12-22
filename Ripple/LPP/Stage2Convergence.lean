@@ -53,7 +53,7 @@ On the Stage 2 simplex, `z₀(s) = 1 - w_o(s) - c·∑_{j≠o} w_j(s)` where
 Pure algebraic identity — no ODE content. -/
 theorem stage2_z0_eq_unscaledTail_sum {d : ℕ} [NeZero d] {α ε c : ℝ} (hc : c ≠ 0)
     {btc : SemanticBTC d α}
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (s : ℝ) (_hs : 0 ≤ s)
     (h_sum : ∑ i, sol.trajectory s i = 1) :
     sol.trajectory s 0
@@ -121,7 +121,7 @@ Conclusion: `z₀(s) ≥ c_room` on `[0, T]`. -/
 theorem stage2_z0_lb_from_btc_room_local
     {d : ℕ} [NeZero d] {α : ℝ} {ε c c_room : ℝ} (hc : c ≠ 0)
     {btc : SemanticBTC d α}
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (h_room : ∀ σ, 0 ≤ σ →
       btc.sol.trajectory σ btc.pivp.output
         + c * ∑ j ∈ Finset.univ.erase btc.pivp.output,
@@ -180,7 +180,7 @@ theorem stage2_unscaledTail_eq_btcTraj_comp_tau_global
     (A : Fin d → Fin d → Fin d → ℝ) (B : Fin d → Fin d → ℝ)
     (h_field : ∀ i x, btc.pivp.field x i =
       (∑ a, ∑ b, A i a b * x a * x b) - (∑ a, B i a * x a) * x i)
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (h_sol_nn : ∀ s, 0 ≤ s → ∀ i, 0 ≤ sol.trajectory s i)
     (h_sol_sum : ∀ s, 0 ≤ s → ∑ i, sol.trajectory s i = 1)
     (h_zero_init : btc.pivp.init btc.pivp.output = 0) :
@@ -279,7 +279,7 @@ theorem stage2_convergence_from_room
     (A : Fin d → Fin d → Fin d → ℝ) (B : Fin d → Fin d → ℝ)
     (h_field : ∀ i x, btc.pivp.field x i =
       (∑ a, ∑ b, A i a b * x a * x b) - (∑ a, B i a * x a) * x i)
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (h_sol_nn : ∀ s, 0 ≤ s → ∀ i, 0 ≤ sol.trajectory s i)
     (h_sol_sum : ∀ s, 0 ≤ s → ∑ i, sol.trajectory s i = 1)
     (h_zero_init : btc.pivp.init btc.pivp.output = 0)
@@ -423,7 +423,7 @@ theorem stage2_ode_from_room {d : ℕ} [NeZero d] {α : ℝ}
       btc.sol.trajectory σ btc.pivp.output
         + c * ∑ j ∈ Finset.univ.erase btc.pivp.output,
               btc.sol.trajectory σ j ≤ 1 - c_room) :
-    ∃ sol : PIVP.Solution (stage2_pivp ε c btc.pivp),
+    ∃ sol : RealIVP.Solution (stage2_pivp ε c btc.pivp),
       ∀ r : ℕ, ∀ t : ℝ, 0 ≤ t → t > btc.modulus r →
         |sol.trajectory t (stage2_pivp ε c btc.pivp).output - α| <
           Real.exp (-(r : ℝ)) := by

@@ -30,7 +30,7 @@ open MvPolynomial
 /-- Evaluate `minPolyPIVP P`'s field at a state `(fun _ => x)` collapses
 to the real polynomial evaluation `Polynomial.aeval x P`. -/
 lemma minPolyPIVP_field_scalar (P : Polynomial ℤ) (x : ℝ) :
-    (minPolyPIVP P).toPIVP.field (fun _ : Fin 1 => x) 0
+    (minPolyPIVP P).toRealIVP.field (fun _ : Fin 1 => x) 0
       = (Polynomial.aeval x P : ℝ) :=
   minPolyPIVP_field_eq_aeval P (fun _ => x) 0
 
@@ -83,7 +83,7 @@ lemma minPolyPIVP_sol_in_interval
     (hα_pos : 0 < α)
     (hα_root : (Polynomial.aeval α P : ℝ) = 0)
     (hc0_pos : 0 < P.coeff 0)
-    (sol : PIVP.Solution (minPolyPIVP P).toPIVP)
+    (sol : RealIVP.Solution (minPolyPIVP P).toRealIVP)
     (t : ℝ) (ht : 0 ≤ t) :
     0 ≤ sol.trajectory t 0 ∧ sol.trajectory t 0 ≤ α := by
   set T : ℝ := t + 1 with hT_def
@@ -92,9 +92,9 @@ lemma minPolyPIVP_sol_in_interval
     have := sol.init_cond
     rw [this]
     funext i
-    simp [minPolyPIVP, PolyPIVP.toPIVP]
+    simp [minPolyPIVP, RationalPIVP.toRealIVP]
   have hsol_ode : ∀ s ∈ Set.Ico (0 : ℝ) T,
-      HasDerivAt sol.trajectory ((minPolyPIVP P).toPIVP.field (sol.trajectory s)) s :=
+      HasDerivAt sol.trajectory ((minPolyPIVP P).toRealIVP.field (sol.trajectory s)) s :=
     fun s hs => sol.is_solution s hs.1
   have hs_Ico : t ∈ Set.Ico (0 : ℝ) T := ⟨ht, by linarith⟩
   have h_nn := minPolyPIVP_local_nonneg P (le_of_lt hc0_pos) T hT_pos sol.trajectory
@@ -111,24 +111,24 @@ lemma minPolyPIVP_sol_in_interval
 /-- The scalar ODE: `d/dt (sol t 0) = P(sol t 0)` at every `t ≥ 0`. -/
 lemma minPolyPIVP_scalar_deriv
     {P : Polynomial ℤ}
-    (sol : PIVP.Solution (minPolyPIVP P).toPIVP)
+    (sol : RealIVP.Solution (minPolyPIVP P).toRealIVP)
     (t : ℝ) (ht : 0 ≤ t) :
     HasDerivAt (fun s => sol.trajectory s 0)
       (Polynomial.aeval (sol.trajectory t 0) P : ℝ) t := by
   have h_ode : HasDerivAt sol.trajectory
-      ((minPolyPIVP P).toPIVP.field (sol.trajectory t)) t :=
+      ((minPolyPIVP P).toRealIVP.field (sol.trajectory t)) t :=
     sol.is_solution t ht
   have h_comp : HasDerivAt (fun s => sol.trajectory s 0)
-      ((minPolyPIVP P).toPIVP.field (sol.trajectory t) 0) t :=
+      ((minPolyPIVP P).toRealIVP.field (sol.trajectory t) 0) t :=
     hasDerivAt_pi.mp h_ode 0
-  have h_field_eq : (minPolyPIVP P).toPIVP.field (sol.trajectory t) 0
+  have h_field_eq : (minPolyPIVP P).toRealIVP.field (sol.trajectory t) 0
       = (Polynomial.aeval (sol.trajectory t 0) P : ℝ) := by
     have h : (fun i : Fin 1 => sol.trajectory t i) = fun _ => sol.trajectory t 0 := by
       funext i
       have hi : i = 0 := Subsingleton.elim _ _
       rw [hi]
-    have h2 : (minPolyPIVP P).toPIVP.field (sol.trajectory t) 0
-        = (minPolyPIVP P).toPIVP.field (fun _ : Fin 1 => sol.trajectory t 0) 0 := by
+    have h2 : (minPolyPIVP P).toRealIVP.field (sol.trajectory t) 0
+        = (minPolyPIVP P).toRealIVP.field (fun _ : Fin 1 => sol.trajectory t 0) 0 := by
       congr 1
     rw [h2]
     exact minPolyPIVP_field_scalar P (sol.trajectory t 0)
@@ -145,7 +145,7 @@ lemma minPolyPIVP_sol_monotone
     (hα_smallest : ∀ β : ℝ, 0 < β → β < α →
       (Polynomial.aeval β P : ℝ) ≠ 0)
     (hc0_pos : 0 < P.coeff 0)
-    (sol : PIVP.Solution (minPolyPIVP P).toPIVP) :
+    (sol : RealIVP.Solution (minPolyPIVP P).toRealIVP) :
     ∀ a b : ℝ, 0 ≤ a → a ≤ b →
       sol.trajectory a 0 ≤ sol.trajectory b 0 := by
   intro a b ha hab
@@ -187,7 +187,7 @@ lemma minPolyPIVP_tendsto_alpha
     (hα_smallest : ∀ β : ℝ, 0 < β → β < α →
       (Polynomial.aeval β P : ℝ) ≠ 0)
     (hc0_pos : 0 < P.coeff 0)
-    (sol : PIVP.Solution (minPolyPIVP P).toPIVP) :
+    (sol : RealIVP.Solution (minPolyPIVP P).toRealIVP) :
     Filter.Tendsto (fun t => sol.trajectory t 0) Filter.atTop (nhds α) := by
   classical
   set g : ℝ → ℝ := fun t => sol.trajectory (max t 0) 0 with hg_def

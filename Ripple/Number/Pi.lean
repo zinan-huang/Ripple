@@ -29,7 +29,7 @@ open Real
 /-! ## The PIVP for π -/
 
 /-- The PIVP computing π/4: dimension 4, output = component 3. -/
-noncomputable def piPIVP : Ripple.PIVP 4 where
+noncomputable def piPIVP : Ripple.RealIVP 4 where
   field := fun v => ![
     - v 0,                              -- w' = -w
     - 2 * v 0 * v 1 * v 2,             -- x' = -2wxy

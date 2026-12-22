@@ -121,7 +121,7 @@ def predExp {N : ℕ} (m : Fin (N + 1)) : Fin (N + 1) :=
 def topExp (N : ℕ) : Fin (N + 1) := ⟨N - 1, by omega⟩
 
 /-- The compiled surrogate line: `U_{i,m}' = (m U_{i,m−1} − N U_{i,N−1} U_{i,m}) Fᵢ^U`. -/
-noncomputable def productField (P : PolyPIVP d) (N : ℕ) (i : Fin d) (m : Fin (N + 1)) :
+noncomputable def productField (P : RationalPIVP d) (N : ℕ) (i : Fin d) (m : Fin (N + 1)) :
     MvPolynomial (ProductIndex d N) ℚ :=
   (C (((m : ℕ) : ℚ)) * X (some (i, predExp m)) -
       C ((N : ℚ)) * X (some (i, topExp N)) * X (some (i, m))) *
@@ -129,7 +129,7 @@ noncomputable def productField (P : PolyPIVP d) (N : ℕ) (i : Fin d) (m : Fin (
 
 /-- The derivative identity: along a curve with `z' = F(z)/Q(z)`, every surrogate `U_{i,m}(z)`
 satisfies the compiled surrogate line. -/
-theorem hasDerivAt_coordSurrogate (P : PolyPIVP d) {N : ℕ} (hN : Even N)
+theorem hasDerivAt_coordSurrogate (P : RationalPIVP d) {N : ℕ} (hN : Even N)
     (hdeg : ∀ i, (P.field i).totalDegree ≤ N) (i : Fin d) (m : Fin (N + 1))
     (z : ℝ → Fin d → ℝ) (τ : ℝ)
     (hz : HasDerivAt (fun σ => z σ i) (P.evalField (z τ) i / productClock N (z τ)) τ)
@@ -151,22 +151,22 @@ theorem hasDerivAt_coordSurrogate (P : PolyPIVP d) {N : ℕ} (hN : Even N)
 /-! ## The compiled system -/
 
 /-- Compiled field over the index type: the kept output `x̄' = F_o^U` and the surrogate lines. -/
-noncomputable def productFieldAll (P : PolyPIVP d) (N : ℕ) :
+noncomputable def productFieldAll (P : RationalPIVP d) (N : ℕ) :
     ProductIndex d N → MvPolynomial (ProductIndex d N) ℚ
   | none => productLift N (P.field P.output)
   | some (i, m) => productField P N i m
 
 /-- Compiled initial value: `x̄(0) = y₀_o`, `U_{i,m}(0) = y₀ᵢ^m / (1 + y₀ᵢ^N)`. -/
-noncomputable def productInit (P : PolyPIVP d) (N : ℕ) : ProductIndex d N → ℚ
+noncomputable def productInit (P : RationalPIVP d) (N : ℕ) : ProductIndex d N → ℚ
   | none => P.init P.output
   | some (i, m) => P.init i ^ (m : ℕ) / (1 + P.init i ^ N)
 
 /-- The product-clock compiled ℚ-PIVP, in dimension `productDim d N = 1 + d (N + 1)`. -/
-noncomputable def PolyPIVP.productClockCompile (P : PolyPIVP d) (N : ℕ) :
-    PolyPIVP (productDim d N) :=
-  PolyPIVP.ofIndexed (productFieldAll P N) (productInit P N) none
+noncomputable def RationalPIVP.productClockCompile (P : RationalPIVP d) (N : ℕ) :
+    RationalPIVP (productDim d N) :=
+  RationalPIVP.ofIndexed (productFieldAll P N) (productInit P N) none
 
-theorem productClockCompile_output (P : PolyPIVP d) (N : ℕ) :
+theorem productClockCompile_output (P : RationalPIVP d) (N : ℕ) :
     (P.productClockCompile N).output = Fintype.equivFin (ProductIndex d N) none := rfl
 
 /-- The coordinate of the surrogate `U_{i,m}` in the compiled system. -/
@@ -188,12 +188,12 @@ noncomputable def productCurve (N : ℕ) (o : Fin d) (z : ℝ → Fin d → ℝ)
 
 /-- A curve `z` with `z(0) = y₀` and `z' = F(z)/Q(z)` on `[0, ∞)` gives the solution
 `τ ↦ (z_o(τ), (U_{i,m}(z(τ)))_{i,m})` of the product-clock compiled system. -/
-theorem PolyPIVP.productClockCompile_solution_of_curve (P : PolyPIVP d) {N : ℕ}
+theorem RationalPIVP.productClockCompile_solution_of_curve (P : RationalPIVP d) {N : ℕ}
     (hN : Even N) (hdeg : ∀ i, (P.field i).totalDegree ≤ N) (z : ℝ → Fin d → ℝ)
     (hz0 : z 0 = fun i => (P.init i : ℝ))
     (hz : ∀ τ, 0 ≤ τ → ∀ i, HasDerivAt (fun σ => z σ i)
       (P.evalField (z τ) i / productClock N (z τ)) τ) :
-    ∃ sol' : PIVP.Solution (P.productClockCompile N).toPIVP,
+    ∃ sol' : RealIVP.Solution (P.productClockCompile N).toRealIVP,
       (∀ τ, sol'.trajectory τ (P.productClockCompile N).output = z τ P.output) ∧
       (∀ τ i (m : Fin (N + 1)),
         sol'.trajectory τ (productCoord i m) = coordSurrogate N i m (z τ)) ∧
@@ -214,7 +214,7 @@ theorem PolyPIVP.productClockCompile_solution_of_curve (P : PolyPIVP d) {N : ℕ
       exact hz τ hτ P.output
     · exact hasDerivAt_coordSurrogate P hN hdeg i m z τ (hz τ hτ i) _ (fun _ _ => rfl)
   obtain ⟨sol', hsol'⟩ :=
-    PolyPIVP.ofIndexed_solution (productFieldAll P N) (productInit P N) none _ hZ0 hZd
+    RationalPIVP.ofIndexed_solution (productFieldAll P N) (productInit P N) none _ hZ0 hZd
   refine ⟨sol', fun τ => ?_, fun τ i m => ?_, fun hzc => ?_⟩
   · rw [hsol']
     simp only [productClockCompile_output, Equiv.symm_apply_apply]
@@ -231,9 +231,9 @@ theorem PolyPIVP.productClockCompile_solution_of_curve (P : PolyPIVP d) {N : ℕ
 /-- [BAC] Construction 3.1 + Prop 3.2 (`T* = ∞`), product clock: the compiled system has the
 solution `τ ↦ (y_o(s τ), (U_{i,m}(y(s τ)))_{i,m})` on `[0, ∞)`, where `s` inverts
 `θ(t) = ∫₀ᵗ Q(y)`. -/
-theorem PolyPIVP.productClockCompile_solution (P : PolyPIVP d) {N : ℕ} (hN : Even N)
-    (hdeg : ∀ i, (P.field i).totalDegree ≤ N) (sol : PIVP.Solution P.toPIVP) :
-    ∃ (sol' : PIVP.Solution (P.productClockCompile N).toPIVP) (s : ℝ → ℝ),
+theorem RationalPIVP.productClockCompile_solution (P : RationalPIVP d) {N : ℕ} (hN : Even N)
+    (hdeg : ∀ i, (P.field i).totalDegree ≤ N) (sol : RealIVP.Solution P.toRealIVP) :
+    ∃ (sol' : RealIVP.Solution (P.productClockCompile N).toRealIVP) (s : ℝ → ℝ),
       Continuous sol'.trajectory ∧ s 0 = 0 ∧ StrictMono s ∧
       Tendsto s atTop atTop ∧
       (∀ t, 0 ≤ t → s (∫ u in (0 : ℝ)..t, productClock N (sol.trajectory u)) = t) ∧
@@ -280,13 +280,13 @@ theorem PolyPIVP.productClockCompile_solution (P : PolyPIVP d) {N : ℕ} (hN : E
     rw [heq (s τ) (hs_nn τ hτ)]
 
 /-- The compiled trajectory is bounded when the kept output is. -/
-theorem productClockCompile_isBounded (P : PolyPIVP d) {N : ℕ} (hN : Even N)
-    (sol' : PIVP.Solution (P.productClockCompile N).toPIVP) (z : ℝ → Fin d → ℝ)
+theorem productClockCompile_isBounded (P : RationalPIVP d) {N : ℕ} (hN : Even N)
+    (sol' : RealIVP.Solution (P.productClockCompile N).toRealIVP) (z : ℝ → Fin d → ℝ)
     (hout : ∀ τ, 0 ≤ τ → sol'.trajectory τ (P.productClockCompile N).output = z τ P.output)
     (hsur : ∀ τ, 0 ≤ τ → ∀ i (m : Fin (N + 1)),
       sol'.trajectory τ (productCoord i m) = coordSurrogate N i m (z τ))
     {M : ℝ} (hM : ∀ τ, 0 ≤ τ → |z τ P.output| ≤ M) :
-    (P.productClockCompile N).toPIVP.IsBounded sol'.trajectory := by
+    (P.productClockCompile N).toRealIVP.IsBounded sol'.trajectory := by
   refine ⟨max M 1, lt_max_of_lt_right one_pos, fun τ hτ => ?_⟩
   refine (pi_norm_le_iff_of_nonneg (le_trans zero_le_one (le_max_right _ _))).2 fun j => ?_
   rw [Real.norm_eq_abs]
@@ -298,8 +298,8 @@ theorem productClockCompile_isBounded (P : PolyPIVP d) {N : ℕ} (hN : Even N)
 
 /-- [BAC] Thm 3.3 with the product clock, certified form: the bounded ℚ-PIVP
 `P.productClockCompile N`, of dimension `1 + d (N + 1)`, computes `α`. -/
-theorem bounded_compilation_productClock_certified {α : ℝ} (P : PolyPIVP d) {N : ℕ}
-    (hN : Even N) (hdeg : ∀ i, (P.field i).totalDegree ≤ N) (sol : PIVP.Solution P.toPIVP)
+theorem bounded_compilation_productClock_certified {α : ℝ} (P : RationalPIVP d) {N : ℕ}
+    (hN : Even N) (hdeg : ∀ i, (P.field i).totalDegree ≤ N) (sol : RealIVP.Solution P.toRealIVP)
     (hlim : Tendsto (fun t => sol.trajectory t P.output) atTop (nhds α)) :
     ∃ btc : CertifiedBoundedTimeComputable (productDim d N) α,
       btc.pivp = P.productClockCompile N := by
@@ -325,8 +325,8 @@ theorem bounded_compilation_productClock_certified {α : ℝ} (P : PolyPIVP d) {
 `P.productClockCompile N`, of dimension `1 + d (N + 1)` (`productDim_eq`), computes `α` with a
 time modulus at most `C' (r+1)^{k(1 + d N)}`, and its own trajectory length grows at most
 linearly. -/
-theorem bounded_compilation_productClock_polyTime_certified {α : ℝ} (P : PolyPIVP d)
-    (sol : PIVP.Solution P.toPIVP) (μ : TimeModulus) (k : ℕ) (C : ℝ)
+theorem bounded_compilation_productClock_polyTime_certified {α : ℝ} (P : RationalPIVP d)
+    (sol : RealIVP.Solution P.toRealIVP) (μ : TimeModulus) (k : ℕ) (C : ℝ)
     (hconv : ∀ r : ℕ, ∀ t : ℝ, t > μ r →
       |sol.trajectory t P.output - α| < Real.exp (-(r : ℝ)))
     (hμ : ∀ r : ℕ, 0 ≤ μ r ∧ μ r ≤ C * ((r : ℝ) + 1) ^ k)

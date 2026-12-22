@@ -28,17 +28,17 @@ variable {d : ℕ}
 
 /-- [BAC] §2.3 (journal draft `subsec:bgp`) = [BGP, Def 2.3] for a real number (`n = 0`,
 `m = 1`): `α` is *poly-length-computable* if there are a PIVP `y' = p(y)`, `y(0) = q ∈ ℚ^d`
-with `p ∈ ℚ[y]^d` (a `PolyPIVP`) whose solution exists on `[0, ∞)`, and a polynomial `Ω`
+with `p ∈ ℚ[y]^d` (a `RationalPIVP`) whose solution exists on `[0, ∞)`, and a polynomial `Ω`
 (real coefficients; with `n = 0` it depends on the precision `μ` only), such that for all
 `t, μ ≥ 0`
 - `L(t) ≥ Ω(μ) ⇒ |y_o(t) − α| ≤ e^{−μ}`, and
 - `L(t) ≥ t` (the normalization: the length grows at least linearly with time),
 where `L(t) = ∫₀ᵗ ‖p(y(u))‖ du` is the trajectory length in the sup norm
-(`PolyPIVP.arcLength`). The output coordinate is the designated `P.output` (BGP's `y₁` after a
+(`RationalPIVP.arcLength`). The output coordinate is the designated `P.output` (BGP's `y₁` after a
 renaming of the coordinates). A polynomial ODE has at most one solution, so the existential
 over `sol` is the solution of [BGP]. -/
 def IsBGPPolyLengthComputable (α : ℝ) : Prop :=
-  ∃ d : ℕ, ∃ P : PolyPIVP d, ∃ sol : PIVP.Solution P.toPIVP, ∃ Ω : Polynomial ℝ,
+  ∃ d : ℕ, ∃ P : RationalPIVP d, ∃ sol : RealIVP.Solution P.toRealIVP, ∃ Ω : Polynomial ℝ,
     (∀ t μ : ℝ, 0 ≤ t → 0 ≤ μ → Ω.eval μ ≤ P.arcLength sol.trajectory t →
       |sol.trajectory t P.output - α| ≤ Real.exp (-μ)) ∧
     (∀ t : ℝ, 0 ≤ t → t ≤ P.arcLength sol.trajectory t)
@@ -70,7 +70,7 @@ modulus `μ` for `α` (`|y_o(t) − α| < e^{−r}` for `t > μ(r)`) with `0 ≤
 `L(μ(r)) = ω(r)`, and hence `μ(r) ≤ L(μ(r)) = ω(r)` by the normalization. The paper takes
 `μ(r) = inf {t ≥ 0 : L(t) ≥ ω(r)}`; any `t₀ ∈ [0, ω(r)]` with `L(t₀) = ω(r)` (intermediate
 value theorem) serves. -/
-theorem bgpPolyLength_modulus {α : ℝ} (P : PolyPIVP d) (sol : PIVP.Solution P.toPIVP)
+theorem bgpPolyLength_modulus {α : ℝ} (P : RationalPIVP d) (sol : RealIVP.Solution P.toRealIVP)
     (Ω : Polynomial ℝ)
     (hconv : ∀ t μ : ℝ, 0 ≤ t → 0 ≤ μ → Ω.eval μ ≤ P.arcLength sol.trajectory t →
       |sol.trajectory t P.output - α| ≤ Real.exp (-μ))
@@ -87,7 +87,7 @@ theorem bgpPolyLength_modulus {α : ℝ} (P : PolyPIVP d) (sol : PIVP.Solution P
     have hmem : absCoeffEval Ω ((r : ℝ) + 1) ∈
         Set.Icc (P.arcLength sol.trajectory 0)
           (P.arcLength sol.trajectory (absCoeffEval Ω ((r : ℝ) + 1))) :=
-      ⟨by rw [PolyPIVP.arcLength_zero]; exact hω, hnorm _ hω⟩
+      ⟨by rw [RationalPIVP.arcLength_zero]; exact hω, hnorm _ hω⟩
     exact hivt hmem
   choose μ hμI hμL using hex
   refine ⟨μ, fun r t ht => ?_, fun r => ⟨(hμI r).1, (hμI r).2⟩, hμL⟩
@@ -108,8 +108,8 @@ itself: if `α` is computed by a ℚ-PIVP in the sense of [BGP, Def 2.3] with po
 degree of the field, `α` is computed by a bounded ℚ-PIVP (the joint surrogate compilation) in
 polynomial time, with time modulus `O((r+1)^{deg Ω · (N+1)})`. Polynomial physical time is not
 a hypothesis: it follows from the normalization (`bgpPolyLength_modulus`). -/
-theorem bounded_polyTime_of_bgpPolyLength {α : ℝ} (P : PolyPIVP d)
-    (sol : PIVP.Solution P.toPIVP) (Ω : Polynomial ℝ)
+theorem bounded_polyTime_of_bgpPolyLength {α : ℝ} (P : RationalPIVP d)
+    (sol : RealIVP.Solution P.toRealIVP) (Ω : Polynomial ℝ)
     (hconv : ∀ t μ : ℝ, 0 ≤ t → 0 ≤ μ → Ω.eval μ ≤ P.arcLength sol.trajectory t →
       |sol.trajectory t P.output - α| ≤ Real.exp (-μ))
     (hnorm : ∀ t : ℝ, 0 ≤ t → t ≤ P.arcLength sol.trajectory t)
@@ -139,32 +139,32 @@ theorem isPolyTimeComputable_of_isBGPPolyLengthComputable {α : ℝ}
 
 /-- `x' = −x`, `x(0) = 1` with a clock `s' = 1`, `s(0) = 0`; output `x → 0`. The clock makes the
 sup-norm speed `max(|x|, 1) = 1`, so `L(t) = t` and the normalization holds with equality. -/
-noncomputable def expDecaySys : PolyPIVP 2 where
+noncomputable def expDecaySys : RationalPIVP 2 where
   field := ![-MvPolynomial.X 0, 1]
   init := ![1, 0]
   output := 0
 
 /-- The explicit solution `(e^{−t}, t)`. -/
-noncomputable def expDecaySol : PIVP.Solution expDecaySys.toPIVP where
+noncomputable def expDecaySol : RealIVP.Solution expDecaySys.toRealIVP where
   trajectory t := ![Real.exp (-t), t]
   init_cond := by
     funext i
-    fin_cases i <;> simp [expDecaySys, PolyPIVP.toPIVP]
+    fin_cases i <;> simp [expDecaySys, RationalPIVP.toRealIVP]
   is_solution t _ := by
     refine hasDerivAt_pi.mpr fun i => ?_
     fin_cases i
     · have h := (Real.hasDerivAt_exp (-t)).comp t (hasDerivAt_neg t)
       convert (config := { preTransparency := .instances }) h using 1
       · rfl
-      simp [expDecaySys, PolyPIVP.toPIVP, PolyPIVP.evalField]
+      simp [expDecaySys, RationalPIVP.toRealIVP, RationalPIVP.evalField]
     · convert (config := { preTransparency := .instances }) hasDerivAt_id t using 1
       · rfl
-      · simp [expDecaySys, PolyPIVP.toPIVP, PolyPIVP.evalField]
+      · simp [expDecaySys, RationalPIVP.toRealIVP, RationalPIVP.evalField]
 
 theorem expDecaySys_evalField (u : ℝ) :
     expDecaySys.evalField (expDecaySol.trajectory u) = ![-Real.exp (-u), 1] := by
   funext i
-  fin_cases i <;> simp [expDecaySys, expDecaySol, PolyPIVP.evalField]
+  fin_cases i <;> simp [expDecaySys, expDecaySol, RationalPIVP.evalField]
 
 /-- `L(t) = t` for `t ≥ 0`. -/
 theorem expDecaySys_arcLength {t : ℝ} (ht : 0 ≤ t) :
@@ -181,7 +181,7 @@ theorem expDecaySys_arcLength {t : ℝ} (ht : 0 ≤ t) :
       · simp
     · have := norm_le_pi_norm (![-Real.exp (-u), 1] : Fin 2 → ℝ) 1
       simpa using this
-  unfold PolyPIVP.arcLength
+  unfold RationalPIVP.arcLength
   rw [intervalIntegral.integral_congr h]
   simp
 

@@ -122,7 +122,7 @@ def degradation
 def compile
     (G : Fin d → MvPolynomial (Fin d) ℚ)
     (h : MvPolynomial (Fin d) ℚ)
-    (a₀ : Fin d → ℚ) (z₀ : ℚ) : PolyPIVP (2 * d + 1) where
+    (a₀ : Fin d → ℚ) (z₀ : ℚ) : RationalPIVP (2 * d + 1) where
   field := fun k => production G h k - degradation G h k * X k
   init := Fin.snoc (railInitial a₀) z₀
   output := out
@@ -422,7 +422,7 @@ theorem rail_bounds_of_sum_bound {u v M : ℝ}
 def source
     (G : Fin d → MvPolynomial (Fin d) ℚ)
     (h : MvPolynomial (Fin d) ℚ)
-    (a₀ : Fin d → ℚ) (z₀ : ℚ) : PolyPIVP (d + 1) where
+    (a₀ : Fin d → ℚ) (z₀ : ℚ) : RationalPIVP (d + 1) where
   field := Fin.snoc
     (fun j => MvPolynomial.rename Fin.castSucc (G j))
     (MvPolynomial.X (Fin.last d) * MvPolynomial.rename Fin.castSucc h)
@@ -439,9 +439,9 @@ theorem source_field_snoc
         (z * h.eval₂ (Rat.castHom ℝ) a) := by
   funext k
   refine Fin.lastCases ?_ (fun j => ?_) k
-  · simp [source, PolyPIVP.evalField, MvPolynomial.eval₂_rename,
+  · simp [source, RationalPIVP.evalField, MvPolynomial.eval₂_rename,
       Function.comp_def]
-  · simp [source, PolyPIVP.evalField, MvPolynomial.eval₂_rename,
+  · simp [source, RationalPIVP.evalField, MvPolynomial.eval₂_rename,
       Function.comp_def]
 
 theorem source_initial_cast
@@ -476,7 +476,7 @@ def sourceSolution
       HasDerivAt a (fun j => (G j).eval₂ (Rat.castHom ℝ) (a t)) t)
     (hz : ∀ t, 0 ≤ t →
       HasDerivAt z (z t * h.eval₂ (Rat.castHom ℝ) (a t)) t) :
-    PIVP.Solution (source G h a₀ z₀).toPIVP where
+    RealIVP.Solution (source G h a₀ z₀).toRealIVP where
   trajectory := fun t => Fin.snoc (a t) (z t)
   init_cond := by
     change Fin.snoc (a 0) (z 0) =
@@ -541,7 +541,7 @@ private theorem local_spec
     (G : Fin d → MvPolynomial (Fin d) ℚ)
     (h : MvPolynomial (Fin d) ℚ)
     (a₀ : Fin d → ℚ) (z₀ : ℚ) (hz₀ : 0 ≤ z₀)
-    (s : PIVP.Solution (source G h a₀ z₀).toPIVP)
+    (s : RealIVP.Solution (source G h a₀ z₀).toRealIVP)
     (M : ℝ)
     (hbound : ∀ t, 0 ≤ t → ∀ j,
       |s.trajectory t (Fin.castSucc j)| ≤ M)
@@ -558,7 +558,7 @@ private theorem local_spec
   let pcd := decomposition G h a₀ z₀ hz₀
   have hnn : ∀ t ∈ Set.Ico (0 : ℝ) T, ∀ k, 0 ≤ y t k := by
     apply crn_local_nonneg pcd.toIsCRNImplementable
-      (polyPIVP_field_locally_lipschitz (compile G h a₀ z₀)) T hT y
+      (RationalPIVP.field_locally_lipschitz (compile G h a₀ z₀)) T hT y
     · intro k
       rw [hyinit]
       show (0 : ℝ) ≤ ((compile G h a₀ z₀).init k : ℝ)
@@ -598,7 +598,7 @@ private theorem local_spec
     rw [initial_pair_sum]
     have hzero : s.trajectory 0 (Fin.castSucc j) = (a₀ j : ℝ) := by
       rw [s.init_cond]
-      simp [source, PolyPIVP.toPIVP]
+      simp [source, RationalPIVP.toRealIVP]
     rw [← hzero]
     exact hbound 0 le_rfl j
   · intro r hr
@@ -619,11 +619,11 @@ theorem exists_lift
     (G : Fin d → MvPolynomial (Fin d) ℚ)
     (h : MvPolynomial (Fin d) ℚ)
     (a₀ : Fin d → ℚ) (z₀ : ℚ) (hz₀ : 0 ≤ z₀)
-    (s : PIVP.Solution (source G h a₀ z₀).toPIVP)
+    (s : RealIVP.Solution (source G h a₀ z₀).toRealIVP)
     (M : ℝ)
     (hbound : ∀ t, 0 ≤ t → ∀ j,
       |s.trajectory t (Fin.castSucc j)| ≤ M) :
-    ∃ sol : PIVP.Solution (compile G h a₀ z₀).toPIVP,
+    ∃ sol : RealIVP.Solution (compile G h a₀ z₀).toRealIVP,
       Continuous sol.trajectory ∧
       (∀ t, 0 ≤ t → ∀ k, 0 ≤ sol.trajectory t k) ∧
       (∀ t, 0 ≤ t → decode (sol.trajectory t) =
@@ -683,7 +683,7 @@ theorem exists_solution
       HasDerivAt z (z t * h.eval₂ (Rat.castHom ℝ) (a t)) t)
     (M : ℝ) (_hM : 0 ≤ M)
     (hbound : ∀ t, 0 ≤ t → ∀ j, |a t j| ≤ M) :
-    ∃ sol : PIVP.Solution (compile G h a₀ z₀).toPIVP,
+    ∃ sol : RealIVP.Solution (compile G h a₀ z₀).toRealIVP,
       Continuous sol.trajectory ∧
       (∀ t, 0 ≤ t → ∀ k, 0 ≤ sol.trajectory t k) ∧
       (∀ t, 0 ≤ t → decode (sol.trajectory t) = a t) ∧
@@ -747,7 +747,7 @@ theorem exists_solution_of_auxiliary
       HasDerivAt a (fun j => (G j).eval₂ (Rat.castHom ℝ) (a t)) t)
     (M : ℝ) (hM : 0 ≤ M)
     (hbound : ∀ t, 0 ≤ t → ∀ j, |a t j| ≤ M) :
-    ∃ sol : PIVP.Solution (compile G h a₀ z₀).toPIVP,
+    ∃ sol : RealIVP.Solution (compile G h a₀ z₀).toRealIVP,
       Continuous sol.trajectory ∧
       (∀ t, 0 ≤ t → ∀ k, 0 ≤ sol.trajectory t k) ∧
       (∀ t, 0 ≤ t → decode (sol.trajectory t) = a t) ∧
@@ -779,7 +779,7 @@ theorem solution_unique
     (G : Fin d → MvPolynomial (Fin d) ℚ)
     (h : MvPolynomial (Fin d) ℚ)
     (a₀ : Fin d → ℚ) (z₀ : ℚ)
-    (u v : PIVP.Solution (compile G h a₀ z₀).toPIVP) :
+    (u v : RealIVP.Solution (compile G h a₀ z₀).toRealIVP) :
     Set.EqOn u.trajectory v.trajectory (Set.Ici (0 : ℝ)) :=
   MaximalPIVP.global_solution_unique (compile G h a₀ z₀) u v
 
@@ -789,14 +789,14 @@ theorem bounded_of_output_bound
     (G : Fin d → MvPolynomial (Fin d) ℚ)
     (h : MvPolynomial (Fin d) ℚ)
     (a₀ : Fin d → ℚ) (z₀ : ℚ)
-    (sol : PIVP.Solution (compile G h a₀ z₀).toPIVP)
+    (sol : RealIVP.Solution (compile G h a₀ z₀).toRealIVP)
     (M B : ℝ) (hB : 0 ≤ B)
     (hnn : ∀ t, 0 ≤ t → ∀ k, 0 ≤ sol.trajectory t k)
     (hsum : ∀ t, 0 ≤ t → ∀ j,
       sol.trajectory t (pos j) + sol.trajectory t (neg j) ≤
         Real.sqrt (2 + M ^ 2))
     (hout : ∀ t, 0 ≤ t → |sol.trajectory t out| ≤ B) :
-    (compile G h a₀ z₀).toPIVP.IsBounded sol.trajectory := by
+    (compile G h a₀ z₀).toRealIVP.IsBounded sol.trajectory := by
   have hR : 0 < Real.sqrt (2 + M ^ 2) :=
     Real.sqrt_pos.mpr (by positivity)
   exact ⟨max (Real.sqrt (2 + M ^ 2)) B,
@@ -885,12 +885,12 @@ def powerAuxEmbed {d₁ d₂ : ℕ} :
   | Sum.inr (Sum.inr PowerAuxSlot.inverseValue) => Sum.inr (Sum.inr PowSlot.v)
 
 def powerAuxFilter {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) : MvPolynomial (PowerAuxIndex d₁ d₂) ℚ :=
+    (Px : RationalPIVP d₁) : MvPolynomial (PowerAuxIndex d₁ d₂) ℚ :=
   X (Sum.inl Px.output) ^ 2 - 1 -
     X (Sum.inr (Sum.inr PowerAuxSlot.filterValue))
 
 def powerAuxField {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     PowerAuxIndex d₁ d₂ → MvPolynomial (PowerAuxIndex d₁ d₂) ℚ
   | Sum.inl i => rename Sum.inl (Px.field i)
   | Sum.inr (Sum.inl j) =>
@@ -904,7 +904,7 @@ def powerAuxField {d₁ d₂ : ℕ}
         powerAuxFilter Px
 
 def powerAuxMultiplier {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     MvPolynomial (PowerAuxIndex d₁ d₂) ℚ :=
   C (1 / 2 : ℚ) *
     (rename (fun k => Sum.inr (Sum.inl k)) (Py.field Py.output) *
@@ -914,7 +914,7 @@ def powerAuxMultiplier {d₁ d₂ : ℕ}
           powerAuxFilter Px)
 
 def powerG {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     Fin (powerAuxDim d₁ d₂) →
       MvPolynomial (Fin (powerAuxDim d₁ d₂)) ℚ :=
   fun j => rename (Fintype.equivFin (PowerAuxIndex d₁ d₂))
@@ -922,12 +922,12 @@ def powerG {d₁ d₂ : ℕ}
       ((Fintype.equivFin (PowerAuxIndex d₁ d₂)).symm j))
 
 def powerH {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     MvPolynomial (Fin (powerAuxDim d₁ d₂)) ℚ :=
   rename (Fintype.equivFin (PowerAuxIndex d₁ d₂)) (powerAuxMultiplier Px Py)
 
 def powerInitial {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     Fin (powerAuxDim d₁ d₂) → ℚ :=
   fun j => powInit Px Py
     (powerAuxEmbed ((Fintype.equivFin (PowerAuxIndex d₁ d₂)).symm j))
@@ -939,8 +939,8 @@ def powerAuxCoordinate {d₁ d₂ : ℕ}
     (powerAuxEmbed ((Fintype.equivFin (PowerAuxIndex d₁ d₂)).symm j))
 
 def powerAuxCurve {d₁ d₂ : ℕ}
-    {Px : PolyPIVP d₁} {Py : PolyPIVP d₂}
-    (s : PIVP.Solution (Px.powerSqCompile Py).toPIVP) :
+    {Px : RationalPIVP d₁} {Py : RationalPIVP d₂}
+    (s : RealIVP.Solution (Px.powerSqCompile Py).toRealIVP) :
     ℝ → Fin (powerAuxDim d₁ d₂) → ℝ :=
   fun t j => s.trajectory t (powerAuxCoordinate j)
 
@@ -955,7 +955,7 @@ theorem power_dimension (d₁ d₂ : ℕ) :
   omega
 
 theorem powerAux_eval {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
     (b : PowIndex d₁ d₂ → ℝ) (k : PowerAuxIndex d₁ d₂) :
     (powerAuxField Px Py k).eval₂ (Rat.castHom ℝ)
       (fun j => b (powerAuxEmbed j)) =
@@ -970,7 +970,7 @@ theorem powerAux_eval {d₁ d₂ : ℕ}
         powX1RHS, eval₂_mul, eval₂_sub, eval₂_pow, eval₂_X, eval₂_one]
 
 theorem powerOutput_eval {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
     (b : PowIndex d₁ d₂ → ℝ) :
     (powField Px Py (Sum.inr (Sum.inr PowSlot.z))).eval₂
         (Rat.castHom ℝ) b =
@@ -983,36 +983,36 @@ theorem powerOutput_eval {d₁ d₂ : ℕ}
   ring
 
 theorem powerCompiled_eval {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
     (b : Fin (Fintype.card (PowIndex d₁ d₂)) → ℝ)
     (k : PowIndex d₁ d₂) :
     (Px.powerSqCompile Py).evalField b
         (Fintype.equivFin (PowIndex d₁ d₂) k) =
       (powField Px Py k).eval₂ (Rat.castHom ℝ)
         (fun j => b (Fintype.equivFin (PowIndex d₁ d₂) j)) := by
-  simp [PolyPIVP.powerSqCompile, PolyPIVP.ofIndexed,
-    PolyPIVP.evalField, eval₂_rename, Function.comp_def]
+  simp [RationalPIVP.powerSqCompile, RationalPIVP.ofIndexed,
+    RationalPIVP.evalField, eval₂_rename, Function.comp_def]
 
 theorem powerAuxCurve_initial {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
-    (s : PIVP.Solution (Px.powerSqCompile Py).toPIVP) :
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
+    (s : RealIVP.Solution (Px.powerSqCompile Py).toRealIVP) :
     powerAuxCurve s 0 = fun j => (powerInitial Px Py j : ℝ) := by
   funext j
   have hj := congrFun s.init_cond (powerAuxCoordinate j)
   simpa [powerAuxCurve, powerAuxCoordinate, powerInitial,
-    PolyPIVP.powerSqCompile, PolyPIVP.ofIndexed, PolyPIVP.toPIVP] using hj
+    RationalPIVP.powerSqCompile, RationalPIVP.ofIndexed, RationalPIVP.toRealIVP] using hj
 
 theorem powerOutput_initial {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
-    (s : PIVP.Solution (Px.powerSqCompile Py).toPIVP) :
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
+    (s : RealIVP.Solution (Px.powerSqCompile Py).toRealIVP) :
     s.trajectory 0 (Px.powerSqCompile Py).output = 1 := by
   have hz := congrFun s.init_cond (Px.powerSqCompile Py).output
-  simpa [PolyPIVP.powerSqCompile, PolyPIVP.ofIndexed,
-    PolyPIVP.toPIVP, powInit] using hz
+  simpa [RationalPIVP.powerSqCompile, RationalPIVP.ofIndexed,
+    RationalPIVP.toRealIVP, powInit] using hz
 
 theorem powerAuxCurve_derivative {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
-    (s : PIVP.Solution (Px.powerSqCompile Py).toPIVP)
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
+    (s : RealIVP.Solution (Px.powerSqCompile Py).toRealIVP)
     {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (powerAuxCurve s)
       (fun j => (powerG Px Py j).eval₂ (Rat.castHom ℝ)
@@ -1046,8 +1046,8 @@ theorem powerAuxCurve_derivative {d₁ d₂ : ℕ}
     ((Fintype.equivFin (PowerAuxIndex d₁ d₂)).symm j)).symm
 
 theorem powerOutput_derivative {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
-    (s : PIVP.Solution (Px.powerSqCompile Py).toPIVP)
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
+    (s : RealIVP.Solution (Px.powerSqCompile Py).toRealIVP)
     {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (fun u => s.trajectory u (Px.powerSqCompile Py).output)
       (s.trajectory t (Px.powerSqCompile Py).output *
@@ -1069,23 +1069,23 @@ theorem powerOutput_derivative {d₁ d₂ : ℕ}
   rw [powerCompiled_eval, powerOutput_eval, powerH, eval₂_rename, hvars]
 
 def powerCompile {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
-    PolyPIVP (2 * powerAuxDim d₁ d₂ + 1) :=
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
+    RationalPIVP (2 * powerAuxDim d₁ d₂ + 1) :=
   compile (powerG Px Py) (powerH Px Py) (powerInitial Px Py) 1
 
 def powerCompile_decomposition {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     PolyCRNDecomposition (2 * powerAuxDim d₁ d₂ + 1) (powerCompile Px Py) :=
   decomposition (powerG Px Py) (powerH Px Py)
     (powerInitial Px Py) 1 (by norm_num)
 
 /-- A1's selective implementation of the actual power system. -/
 theorem power_solution {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
-    (s : PIVP.Solution (Px.powerSqCompile Py).toPIVP)
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
+    (s : RealIVP.Solution (Px.powerSqCompile Py).toRealIVP)
     (M : ℝ) (hM : 0 ≤ M)
     (hb : ∀ t, 0 ≤ t → ‖s.trajectory t‖ ≤ M) :
-    ∃ sol : PIVP.Solution (powerCompile Px Py).toPIVP,
+    ∃ sol : RealIVP.Solution (powerCompile Px Py).toRealIVP,
       Continuous sol.trajectory ∧
       (∀ t, 0 ≤ t → ∀ k, 0 ≤ sol.trajectory t k) ∧
       (∀ t, 0 ≤ t → decode (sol.trajectory t) = powerAuxCurve s t) ∧
@@ -1111,11 +1111,11 @@ theorem rpow_selective {d₁ d₂ : ℕ} {α β : ℝ} (hα : 0 < α)
     (bα : CertifiedBoundedTimeComputable d₁ α)
     (bβ : CertifiedBoundedTimeComputable d₂ β) :
     ∃ (C : ℕ)
-      (sol : PIVP.Solution (powerCompile bα.pivp bβ.pivp).toPIVP),
+      (sol : RealIVP.Solution (powerCompile bα.pivp bβ.pivp).toRealIVP),
       Nonempty (PolyCRNDecomposition (2 * powerAuxDim d₁ d₂ + 1)
         (powerCompile bα.pivp bβ.pivp)) ∧
       Continuous sol.trajectory ∧
-      (powerCompile bα.pivp bβ.pivp).toPIVP.IsBounded sol.trajectory ∧
+      (powerCompile bα.pivp bβ.pivp).toRealIVP.IsBounded sol.trajectory ∧
       (∀ t, 0 ≤ t → ∀ k, 0 ≤ sol.trajectory t k) ∧
       (∀ r : ℕ, ∀ t : ℝ,
         t > max (max (bα.modulus (r + C)) 0 + r + C)
@@ -1129,7 +1129,7 @@ theorem rpow_selective {d₁ d₂ : ℕ} {α β : ℝ} (hα : 0 < α)
   obtain ⟨sol, hcont, hnonneg, _, hout, hsum⟩ :=
     power_solution bα.pivp bβ.pivp s M hM.le hMb
   have hbounded :
-      (powerCompile bα.pivp bβ.pivp).toPIVP.IsBounded sol.trajectory := by
+      (powerCompile bα.pivp bβ.pivp).toRealIVP.IsBounded sol.trajectory := by
     refine ⟨max (Real.sqrt (2 + M ^ 2)) M,
       lt_of_lt_of_le hM (le_max_right _ _), ?_⟩
     intro t ht
@@ -1163,11 +1163,11 @@ theorem rpow_selective_nonnegative_moduli {d₁ d₂ : ℕ} {α β : ℝ}
     (bβ : CertifiedBoundedTimeComputable d₂ β)
     (hμa : ∀ r, 0 ≤ bα.modulus r) :
     ∃ (C : ℕ)
-      (sol : PIVP.Solution (powerCompile bα.pivp bβ.pivp).toPIVP),
+      (sol : RealIVP.Solution (powerCompile bα.pivp bβ.pivp).toRealIVP),
       Nonempty (PolyCRNDecomposition (2 * powerAuxDim d₁ d₂ + 1)
         (powerCompile bα.pivp bβ.pivp)) ∧
       Continuous sol.trajectory ∧
-      (powerCompile bα.pivp bβ.pivp).toPIVP.IsBounded sol.trajectory ∧
+      (powerCompile bα.pivp bβ.pivp).toRealIVP.IsBounded sol.trajectory ∧
       (∀ t, 0 ≤ t → ∀ k, 0 ≤ sol.trajectory t k) ∧
       (∀ r : ℕ, ∀ t : ℝ,
         t > max (bα.modulus (r + C) + r + C) (bβ.modulus (r + C)) →
@@ -1180,7 +1180,7 @@ theorem rpow_selective_nonnegative_moduli {d₁ d₂ : ℕ} {α β : ℝ}
   simpa only [max_eq_left (hμa (r + C))] using ht
 
 theorem powerCompile_not_all_zero {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     ¬ (∀ k, (powerCompile Px Py).init k = 0) := by
   intro hz
   have hh := hz out

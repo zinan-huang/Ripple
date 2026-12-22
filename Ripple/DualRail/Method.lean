@@ -58,7 +58,7 @@ This is Strategy S1 (all-at-once): every variable is dual-railed.
 Dimension: n → 2n. -/
 noncomputable def AnnihilationMethod.applyAllAtOnce (method : AnnihilationMethod)
     (n : ℕ) [NeZero n] (p : Fin n → MvPolynomial (Fin n) ℚ) :
-    PolyPIVP (2 * n) :=
+    RationalPIVP (2 * n) :=
   match method with
   | .polynomialScale => polynomialScaleDualRail n p
   | .constantRate k _ => constantAnnihilationDualRail n p k
@@ -114,7 +114,7 @@ target; the composition theorem shows their contributions combine. -/
 structure SoundMethod where
   /-- Construct the all-at-once dual-rail system (n → 2n). -/
   construct : (n : ℕ) → [NeZero n] →
-    (Fin n → MvPolynomial (Fin n) ℚ) → PolyPIVP (2 * n)
+    (Fin n → MvPolynomial (Fin n) ℚ) → RationalPIVP (2 * n)
   /-- Every variable in the constructed system is well-formed. -/
   wellFormed : ∀ (n : ℕ) [NeZero n]
     (p : Fin n → MvPolynomial (Fin n) ℚ) (i : Fin (2 * n)),

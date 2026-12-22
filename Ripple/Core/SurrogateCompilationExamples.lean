@@ -33,7 +33,7 @@ open MvPolynomial Filter
 /-! ## The arctan clock -/
 
 /-- `t' = 1, u' = -2 t u², x' = u`, `(t, u, x)(0) = (0, 1, 0)`, output `x`. -/
-noncomputable def arctanSys : PolyPIVP 3 where
+noncomputable def arctanSys : RationalPIVP 3 where
   field := ![1, C (-2) * X 0 * X 1 ^ 2, X 1]
   init := ![0, 1, 0]
   output := 2
@@ -69,7 +69,7 @@ theorem arctanTraj_hasDerivAt (t : ℝ) :
     rw [this]
     convert (config := { preTransparency := .instances }) hasDerivAt_id t using 1
     · rfl
-    simp [arctanSys, PolyPIVP.evalField]
+    simp [arctanSys, RationalPIVP.evalField]
   · have : (fun s => arctanTraj s 1) = fun s => 1 / (1 + s ^ 2) := by
       funext s; simp [arctanTraj]
     show HasDerivAt (fun s => arctanTraj s 1) _ t
@@ -77,29 +77,29 @@ theorem arctanTraj_hasDerivAt (t : ℝ) :
     have hd := (((hasDerivAt_id t).pow 2).const_add 1).inv (ne_of_gt h1pos)
     convert (config := { preTransparency := .instances }) (hd.const_mul 1) using 1
     · rfl
-    simp [arctanSys, PolyPIVP.evalField, arctanTraj]
+    simp [arctanSys, RationalPIVP.evalField, arctanTraj]
     field_simp
   · have : (fun s => arctanTraj s 2) = Real.arctan := by funext s; simp [arctanTraj]
     show HasDerivAt (fun s => arctanTraj s 2) _ t
     rw [this]
     convert (config := { preTransparency := .instances }) Real.hasDerivAt_arctan t using 1
-    simp [arctanSys, PolyPIVP.evalField, arctanTraj]
+    simp [arctanSys, RationalPIVP.evalField, arctanTraj]
 
 /-- The solution of `arctanSys` on `[0, ∞)`. -/
-noncomputable def arctanSol : PIVP.Solution arctanSys.toPIVP where
+noncomputable def arctanSol : RealIVP.Solution arctanSys.toRealIVP where
   trajectory := arctanTraj
   init_cond := by
     funext i
-    fin_cases i <;> simp [arctanTraj, arctanSys, PolyPIVP.toPIVP]
+    fin_cases i <;> simp [arctanTraj, arctanSys, RationalPIVP.toRealIVP]
   is_solution := fun t _ => arctanTraj_hasDerivAt t
 
 /-- The hypotheses of `bounded_compilation` hold for `arctanSys` on a solution that is not
 bounded (its clock `t` diverges): the output tends to `π/2`, and the degree bound `4` holds. -/
 theorem arctanSys_instance :
     (∀ i, (arctanSys.field i).totalDegree ≤ 4) ∧
-    ∃ sol : PIVP.Solution arctanSys.toPIVP,
-      arctanSys.toPIVP.Computes sol (Real.pi / 2) ∧
-      ¬ arctanSys.toPIVP.IsBounded sol.trajectory := by
+    ∃ sol : RealIVP.Solution arctanSys.toRealIVP,
+      arctanSys.toRealIVP.Computes sol (Real.pi / 2) ∧
+      ¬ arctanSys.toRealIVP.IsBounded sol.trajectory := by
   refine ⟨arctanSys_totalDegree, arctanSol, ?_, ?_⟩
   · show Tendsto (fun t => arctanTraj t 2) atTop (nhds (Real.pi / 2))
     have : (fun t => arctanTraj t 2) = Real.arctan := by funext s; simp [arctanTraj]
@@ -126,7 +126,7 @@ theorem arctanSys_compiled :
 /-! ## The gaussian clock: a polynomial-length unbounded input -/
 
 /-- `t' = 1, x' = 2 t (1 - x)`, `(t, x)(0) = (0, 0)`, output `x`. -/
-noncomputable def gaussianSys : PolyPIVP 2 where
+noncomputable def gaussianSys : RationalPIVP 2 where
   field := ![1, C 2 * X 0 * (1 - X 1)]
   init := ![0, 0]
   output := 1
@@ -154,7 +154,7 @@ theorem gaussianSys_totalDegree : ∀ i, (gaussianSys.field i).totalDegree ≤ 2
 theorem gaussianSys_evalField (y : Fin 2 → ℝ) :
     gaussianSys.evalField y = ![1, 2 * y 0 * (1 - y 1)] := by
   funext i
-  fin_cases i <;> simp [gaussianSys, PolyPIVP.evalField]
+  fin_cases i <;> simp [gaussianSys, RationalPIVP.evalField]
 
 theorem gaussianTraj_hasDerivAt (t : ℝ) :
     HasDerivAt gaussianTraj (gaussianSys.evalField (gaussianTraj t)) t := by
@@ -176,11 +176,11 @@ theorem gaussianTraj_hasDerivAt (t : ℝ) :
     ring
 
 /-- The solution of `gaussianSys` on `[0, ∞)`. -/
-noncomputable def gaussianSol : PIVP.Solution gaussianSys.toPIVP where
+noncomputable def gaussianSol : RealIVP.Solution gaussianSys.toRealIVP where
   trajectory := gaussianTraj
   init_cond := by
     funext i
-    fin_cases i <;> simp [gaussianTraj, gaussianSys, PolyPIVP.toPIVP]
+    fin_cases i <;> simp [gaussianTraj, gaussianSys, RationalPIVP.toRealIVP]
   is_solution := fun t _ => gaussianTraj_hasDerivAt t
 
 /-- The speed of the gaussian system is at most `1`: `2 |t| e^{-t²} ≤ 1`. -/
@@ -210,12 +210,12 @@ theorem gaussianSys_speed_le_one (t : ℝ) :
 `N = 2`) on a solution that is not bounded: modulus `√r`, arc length `L(t) ≤ t`. -/
 theorem gaussianSys_instance :
     (∀ i, (gaussianSys.field i).totalDegree ≤ 2) ∧
-    ∃ (sol : PIVP.Solution gaussianSys.toPIVP) (μ : TimeModulus),
+    ∃ (sol : RealIVP.Solution gaussianSys.toRealIVP) (μ : TimeModulus),
       (∀ r : ℕ, ∀ t : ℝ, t > μ r →
         |sol.trajectory t gaussianSys.output - 1| < Real.exp (-(r : ℝ))) ∧
       (∀ r : ℕ, 0 ≤ μ r ∧ μ r ≤ 1 * ((r : ℝ) + 1) ^ 1) ∧
       (∀ r : ℕ, gaussianSys.arcLength sol.trajectory (μ r) ≤ 1 * ((r : ℝ) + 1) ^ 1) ∧
-      ¬ gaussianSys.toPIVP.IsBounded sol.trajectory := by
+      ¬ gaussianSys.toRealIVP.IsBounded sol.trajectory := by
   have hsqrt : ∀ r : ℕ, Real.sqrt r ≤ (r : ℝ) + 1 := by
     intro r
     rw [Real.sqrt_le_iff]
@@ -267,7 +267,7 @@ theorem gaussianSys_compiled :
 /-! ## The tangent pole: a finite blow-up -/
 
 /-- `u' = 1 + u², t' = 1`, `(u, t)(0) = (0, 0)`, output `t`. -/
-noncomputable def tanSys : PolyPIVP 2 where
+noncomputable def tanSys : RationalPIVP 2 where
   field := ![1 + X 0 ^ 2, 1]
   init := ![0, 0]
   output := 1
@@ -296,13 +296,13 @@ theorem tanTraj_hasDerivAt (t : ℝ) (ht : t ∈ Set.Ico 0 (Real.pi / 2)) :
     rw [this]
     convert (config := { preTransparency := .instances }) Real.hasDerivAt_tan hc.ne' using 1
     rw [key]
-    simp [tanSys, PolyPIVP.evalField, tanTraj]
+    simp [tanSys, RationalPIVP.evalField, tanTraj]
   · have : (fun s => tanTraj s 1) = fun s => s := by funext s; simp [tanTraj]
     show HasDerivAt (fun s => tanTraj s 1) _ t
     rw [this]
     convert (config := { preTransparency := .instances }) hasDerivAt_id t using 1
     · rfl
-    simp [tanSys, PolyPIVP.evalField]
+    simp [tanSys, RationalPIVP.evalField]
 
 /-- The hypotheses of `bounded_compilation_of_blowup_certified` and
 `isCRNComputable_blowupTime_certified` hold for `tanSys` with `T = π/2`: the solution is

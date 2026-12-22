@@ -705,7 +705,7 @@ dilation to produce an (n+1)-dimensional PIVP. The output is shifted by 1
 (since position 0 is the new conservation variable x₀). The selective trick
 uses P.output as the unscaled variable, preserving convergence to α. -/
 noncomputable def stage2_pivp {n : ℕ} (ε c : ℝ)
-    (P : PIVP n) : PIVP (n + 1) where
+    (P : RealIVP n) : RealIVP (n + 1) where
   field := stage2_field P.output ε c P.field
   init := stage2_init c P.init
   output := P.output.succ
@@ -737,7 +737,7 @@ theorem stage2_init_zero_sum_le {n : ℕ} (c : ℝ) :
 
 /-- Stage 2 PIVP: the field is TPP-implementable. -/
 noncomputable def stage2_pivp_tpp {n : ℕ} {ε c : ℝ} (hε : 0 ≤ ε) (hc : 0 < c)
-    {P : PIVP n} (crn : IsCRNImplementable n P.field) :
+    {P : RealIVP n} (crn : IsCRNImplementable n P.field) :
     IsTPPImplementable (n + 1) (stage2_pivp ε c P).field :=
   stage2_field_tpp (o := P.output) hε hc crn
 
@@ -776,14 +776,14 @@ theorem stage2_field_zero {n : ℕ} {o : Fin n} (ε c : ℝ)
   simp only [stage2_field, balancingDilation, Fin.cons_zero]
 
 /-- Stage 2 PIVP: initial conditions sum to 1. -/
-theorem stage2_pivp_init_simplex {n : ℕ} (ε c : ℝ) (P : PIVP n) :
+theorem stage2_pivp_init_simplex {n : ℕ} (ε c : ℝ) (P : RealIVP n) :
     ∑ i, (stage2_pivp ε c P).init i = 1 :=
   stage2_init_simplex c P.init
 
 /-- Stage 2 PIVP: initial conditions are rational when c ∈ ℚ and P.init ∈ ℚⁿ. -/
 theorem stage2_pivp_init_rational {n : ℕ} {ε c : ℝ}
     (hc : ∃ qc : ℚ, c = (qc : ℝ))
-    {P : PIVP n} (hP : ∀ i, ∃ q : ℚ, P.init i = (q : ℝ)) :
+    {P : RealIVP n} (hP : ∀ i, ∃ q : ℚ, P.init i = (q : ℝ)) :
     ∀ i : Fin (n + 1), ∃ q : ℚ, (stage2_pivp ε c P).init i = (q : ℝ) :=
   stage2_init_rational hc hP
 
@@ -794,8 +794,8 @@ If `sol` solves the stage2 PIVP, then the output sol(t)_{o+1} satisfies:
 This is the starting point for the time-dilation convergence argument:
 in effective time τ(t) = ∫₀ᵗ sol(s)_0 ds, the output evolves by the
 ε-scaled original dynamics. -/
-theorem stage2_output_hasDerivAt {n : ℕ} {ε c : ℝ} {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P))
+theorem stage2_output_hasDerivAt {n : ℕ} {ε c : ℝ} {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P))
     (t : ℝ) (ht : 0 ≤ t) :
     HasDerivAt (fun s => sol.trajectory s (stage2_pivp ε c P).output)
       (ε * P.field (selectiveUnscale P.output c (Fin.tail (sol.trajectory t))) P.output *
@@ -819,8 +819,8 @@ Uniformly: `dw/dt = (ε · z₀(t)) • field(w(t))`.
 
 This is the key chain-rule identity underpinning the time-dilation argument:
 in effective time τ(t) = ε · ∫₀ᵗ z₀(s) ds, w satisfies dw/dτ = field(w). -/
-theorem stage2_unscaledTail_hasDerivAt {n : ℕ} {ε c : ℝ} (hc : c ≠ 0) {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P))
+theorem stage2_unscaledTail_hasDerivAt {n : ℕ} {ε c : ℝ} (hc : c ≠ 0) {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P))
     (t : ℝ) (ht : 0 ≤ t) :
     HasDerivAt
       (fun s => selectiveUnscale P.output c (Fin.tail (sol.trajectory s)))
@@ -902,8 +902,8 @@ theorem stage2_unscaledTail_hasDerivAt {n : ℕ} {ε c : ℝ} (hc : c ≠ 0) {P 
   `d/dt z₀(t) = -(∑_j [slt o c (cd ε field)](tail sol t) j) · z₀(t)`.
 
 This is the balancing-dilation derivative at coordinate 0. -/
-theorem stage2_zero_hasDerivAt {n : ℕ} {ε c : ℝ} {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P))
+theorem stage2_zero_hasDerivAt {n : ℕ} {ε c : ℝ} {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P))
     (t : ℝ) (ht : 0 ≤ t) :
     HasDerivAt (fun s => sol.trajectory s 0)
       (-(∑ j : Fin n, selectiveLambdaTrick P.output c (constantDilation ε P.field)
@@ -921,8 +921,8 @@ theorem stage2_zero_hasDerivAt {n : ℕ} {ε c : ℝ} {P : PIVP n}
 
 /-- The zero-index trajectory `z₀(·) := sol.trajectory · 0` is continuous on
 `Set.Ici 0`: at each t ≥ 0 it has a derivative, which implies continuity. -/
-theorem stage2_zero_continuousOn {n : ℕ} {ε c : ℝ} {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P)) :
+theorem stage2_zero_continuousOn {n : ℕ} {ε c : ℝ} {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P)) :
     ContinuousOn (fun s => sol.trajectory s 0) (Set.Ici (0 : ℝ)) := by
   intro t ht
   exact ((stage2_zero_hasDerivAt sol t ht).continuousAt).continuousWithinAt
@@ -932,8 +932,8 @@ theorem stage2_zero_continuousOn {n : ℕ} {ε c : ℝ} {P : PIVP n}
 
 By the fundamental theorem of calculus, `dτ/dt = ε · z₀(t)` for all t ≥ 0.
 This is the change-of-variable that eliminates the balancing-dilation factor. -/
-noncomputable def stage2_effectiveTime {n : ℕ} {ε c : ℝ} {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P)) : ℝ → ℝ :=
+noncomputable def stage2_effectiveTime {n : ℕ} {ε c : ℝ} {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P)) : ℝ → ℝ :=
   fun t => ε * ∫ s in (0:ℝ)..t, sol.trajectory s 0
 
 /-- Effective time has derivative `ε · z₀(t)` at every t > 0.
@@ -942,8 +942,8 @@ The interior case uses the full `HasDerivAt` variant of the fundamental theorem 
 calculus, which needs strong-measurability and continuity of the integrand in a
 full two-sided neighborhood of t — available when t > 0 because `sol.trajectory`
 is continuous on `Set.Ici 0`, and `(0, ∞)` is open. -/
-theorem stage2_effectiveTime_hasDerivAt {n : ℕ} {ε c : ℝ} {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P))
+theorem stage2_effectiveTime_hasDerivAt {n : ℕ} {ε c : ℝ} {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P))
     (t : ℝ) (ht : 0 < t) :
     HasDerivAt (stage2_effectiveTime sol) (ε * sol.trajectory t 0) t := by
   -- Continuous on [0, t+1].
@@ -971,8 +971,8 @@ theorem stage2_effectiveTime_hasDerivAt {n : ℕ} {ε c : ℝ} {P : PIVP n}
 
 Complements `stage2_effectiveTime_hasDerivAt` which requires `t > 0`. Together
 they cover all `t ≥ 0`. -/
-theorem stage2_effectiveTime_hasDerivWithinAt_zero {n : ℕ} {ε c : ℝ} {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P)) :
+theorem stage2_effectiveTime_hasDerivWithinAt_zero {n : ℕ} {ε c : ℝ} {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P)) :
     HasDerivWithinAt (stage2_effectiveTime sol) (ε * sol.trajectory 0 0)
       (Set.Ici (0 : ℝ)) 0 := by
   have h_cont_Icc : ContinuousOn (fun s => sol.trajectory s 0) (Set.Icc (0 : ℝ) 1) :=
@@ -1008,8 +1008,8 @@ Explicitly:
 This is the key subtlety: the convergence argument requires `w(0) = P.init`, which
 is automatic when `P.init o = 0` (the DNA 25 normalization) but otherwise introduces
 a factor-of-c discrepancy at the output coordinate. -/
-theorem stage2_unscaledTail_init {n : ℕ} {ε c : ℝ} (hc : c ≠ 0) {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P)) :
+theorem stage2_unscaledTail_init {n : ℕ} {ε c : ℝ} (hc : c ≠ 0) {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P)) :
     selectiveUnscale P.output c (Fin.tail (sol.trajectory 0))
       = Function.update P.init P.output (c * P.init P.output) := by
   have h_init : sol.trajectory 0 = (stage2_pivp ε c P).init := sol.init_cond
@@ -1028,8 +1028,8 @@ and `z₀(s) ≥ c` on `[0, t]`, then `τ(t) ≥ ε · c · t`.
 This is the τ-growth lemma that feeds the convergence argument: given
 the LPP z₀ ≥ c invariant (Remark 14), effective time grows at least
 linearly, so `τ(t) → ∞` as `t → ∞` with rate `ε · c`. -/
-theorem stage2_effectiveTime_lb {n : ℕ} {ε c : ℝ} (hε : 0 ≤ ε) {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P))
+theorem stage2_effectiveTime_lb {n : ℕ} {ε c : ℝ} (hε : 0 ≤ ε) {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P))
     {t : ℝ} (ht : 0 ≤ t) {lb : ℝ} (hlb : 0 ≤ lb)
     (h_z0_lb : ∀ s ∈ Set.Icc (0 : ℝ) t, lb ≤ sol.trajectory s 0) :
     ε * lb * t ≤ stage2_effectiveTime sol t := by
@@ -1049,8 +1049,8 @@ theorem stage2_effectiveTime_lb {n : ℕ} {ε c : ℝ} (hε : 0 ≤ ε) {P : PIV
         mul_le_mul_of_nonneg_left h_int_lb hε
 
 /-- Effective time `τ(t)` is non-negative when the 0-th coordinate stays non-negative. -/
-theorem stage2_effectiveTime_nonneg {n : ℕ} {ε c : ℝ} (hε : 0 ≤ ε) {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P))
+theorem stage2_effectiveTime_nonneg {n : ℕ} {ε c : ℝ} (hε : 0 ≤ ε) {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P))
     (h_z0_nn : ∀ s, 0 ≤ s → 0 ≤ sol.trajectory s 0)
     (t : ℝ) (ht : 0 ≤ t) :
     0 ≤ stage2_effectiveTime sol t := by
@@ -1066,7 +1066,7 @@ This is the "other side" of the ODE uniqueness argument: both `w(t)` and
 `btc.sol.trajectory (τ(t))` satisfy `dv/dt = (ε z₀) • f(v)` in real time t. -/
 theorem stage2_btcTraj_comp_tau_hasDerivAt {d : ℕ} {α : ℝ} {ε c : ℝ}
     {btc : SemanticBTC d α}
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (t : ℝ) (ht : 0 < t)
     (hτt_nn : 0 ≤ stage2_effectiveTime sol t) :
     HasDerivAt (fun s => btc.sol.trajectory (stage2_effectiveTime sol s))
@@ -1084,8 +1084,8 @@ theorem stage2_btcTraj_comp_tau_hasDerivAt {d : ℕ} {α : ℝ} {ε c : ℝ}
 
 Combines `stage2_effectiveTime_hasDerivAt` (for t > 0) and
 `stage2_effectiveTime_hasDerivWithinAt_zero` (for t = 0). -/
-theorem stage2_effectiveTime_hasDerivWithinAt {n : ℕ} {ε c : ℝ} {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P))
+theorem stage2_effectiveTime_hasDerivWithinAt {n : ℕ} {ε c : ℝ} {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P))
     (t : ℝ) (ht : 0 ≤ t) :
     HasDerivWithinAt (stage2_effectiveTime sol) (ε * sol.trajectory t 0)
       (Set.Ici (0 : ℝ)) t := by
@@ -1101,7 +1101,7 @@ at every `t ≥ 0` with `τ(t) ≥ 0`, the composition has right-derivative
 This is the form required by `ODE_solution_unique_of_mem_Icc_right`. -/
 theorem stage2_btcTraj_comp_tau_hasDerivWithinAt {d : ℕ} {α : ℝ} {ε c : ℝ}
     {btc : SemanticBTC d α}
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (t : ℝ) (ht : 0 ≤ t)
     (hτt_nn : 0 ≤ stage2_effectiveTime sol t) :
     HasDerivWithinAt (fun s => btc.sol.trajectory (stage2_effectiveTime sol s))
@@ -1122,8 +1122,8 @@ theorem stage2_btcTraj_comp_tau_hasDerivWithinAt {d : ℕ} {α : ℝ} {ε c : �
   `sol(t)_{o.succ} = w(t)_o`
 
 because `selectiveUnscale` is the identity at the output coordinate. -/
-theorem stage2_output_eq_unscaledTail {n : ℕ} {ε c : ℝ} {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P)) (t : ℝ) :
+theorem stage2_output_eq_unscaledTail {n : ℕ} {ε c : ℝ} {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P)) (t : ℝ) :
     sol.trajectory t (stage2_pivp ε c P).output
       = selectiveUnscale P.output c (Fin.tail (sol.trajectory t)) P.output := by
   simp [stage2_pivp, selectiveUnscale, Fin.tail]
@@ -1133,12 +1133,12 @@ solution: if the field is CRN-implementable and initial data is non-negative,
 then every coordinate of the trajectory stays non-negative for all t ≥ 0.
 
 Corollary of `crn_local_nonneg` applied with `T = t + 1`. -/
-theorem pivp_solution_nonneg {d : ℕ} {P : PIVP d}
+theorem pivp_solution_nonneg {d : ℕ} {P : RealIVP d}
     (h_crn : IsCRNImplementable d P.field)
     (h_lip : ∀ R : ℝ, 0 < R → ∃ L : ℝ, ∀ x y : Fin d → ℝ,
       ‖x‖ ≤ R → ‖y‖ ≤ R → ‖P.field x - P.field y‖ ≤ L * ‖x - y‖)
     (h_init_nn : ∀ i, 0 ≤ P.init i)
-    (sol : PIVP.Solution P) (t : ℝ) (ht : 0 ≤ t) (i : Fin d) :
+    (sol : RealIVP.Solution P) (t : ℝ) (ht : 0 ≤ t) (i : Fin d) :
     0 ≤ sol.trajectory t i := by
   have hT : (0 : ℝ) < t + 1 := by linarith
   have h_init_y : ∀ j, 0 ≤ sol.trajectory 0 j := fun j => by
@@ -1153,9 +1153,9 @@ theorem pivp_solution_nonneg {d : ℕ} {P : PIVP d}
 is `IsConservative`, then `∑ i, sol.trajectory t i = ∑ i, P.init i` for all `t ≥ 0`.
 
 Corollary of `conservative_local_sum_const` applied with `T = t + 1`. -/
-theorem pivp_solution_sum_const {d : ℕ} {P : PIVP d}
+theorem pivp_solution_sum_const {d : ℕ} {P : RealIVP d}
     (h_cons : IsConservative P.field)
-    (sol : PIVP.Solution P) (t : ℝ) (ht : 0 ≤ t) :
+    (sol : RealIVP.Solution P) (t : ℝ) (ht : 0 ≤ t) :
     ∑ i, sol.trajectory t i = ∑ i, P.init i := by
   have hT : (0 : ℝ) < t + 1 := by linarith
   have h_ode_T : ∀ s ∈ Set.Ico (0 : ℝ) (t + 1),
@@ -1183,7 +1183,7 @@ theorem stage2_z0_nonneg {d : ℕ} {α : ℝ}
       ‖x‖ ≤ R → ‖y‖ ≤ R →
       ‖(stage2_pivp ε c btc.pivp).field x - (stage2_pivp ε c btc.pivp).field y‖
         ≤ L * ‖x - y‖)
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (t : ℝ) (ht : 0 ≤ t) :
     0 ≤ sol.trajectory t 0 := by
   have h_crn_stage2 : IsCRNImplementable (d + 1) (stage2_pivp ε c btc.pivp).field :=
@@ -1196,8 +1196,8 @@ theorem stage2_z0_nonneg {d : ℕ} {α : ℝ}
 
 Direct specialization of `pivp_solution_sum_const` using
 `balancingDilation_conservative` and `stage2_init_simplex`. -/
-theorem stage2_sum_eq_one {n : ℕ} {ε c : ℝ} {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P))
+theorem stage2_sum_eq_one {n : ℕ} {ε c : ℝ} {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P))
     (t : ℝ) (ht : 0 ≤ t) :
     ∑ i, sol.trajectory t i = 1 := by
   have h_cons : IsConservative (stage2_pivp ε c P).field :=
@@ -1209,8 +1209,8 @@ theorem stage2_sum_eq_one {n : ℕ} {ε c : ℝ} {P : PIVP n}
 /-- Stage-2 z₀ formula: `z_0(t) = 1 - ∑_{i ≥ 1} z_i(t)` for all `t ≥ 0`.
 
 Consequence of `stage2_sum_eq_one`. -/
-theorem stage2_z0_eq_one_minus_tail_sum {n : ℕ} {ε c : ℝ} {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P))
+theorem stage2_z0_eq_one_minus_tail_sum {n : ℕ} {ε c : ℝ} {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P))
     (t : ℝ) (ht : 0 ≤ t) :
     sol.trajectory t 0 = 1 - ∑ j : Fin n, Fin.tail (sol.trajectory t) j := by
   have h_sum := stage2_sum_eq_one sol t ht
@@ -1233,7 +1233,7 @@ theorem stage2_tail_nonneg {d : ℕ} {α : ℝ}
       ‖x‖ ≤ R → ‖y‖ ≤ R →
       ‖(stage2_pivp ε c btc.pivp).field x - (stage2_pivp ε c btc.pivp).field y‖
         ≤ L * ‖x - y‖)
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (t : ℝ) (ht : 0 ≤ t) (j : Fin d) :
     0 ≤ sol.trajectory t j.succ := by
   have h_crn_stage2 : IsCRNImplementable (d + 1) (stage2_pivp ε c btc.pivp).field :=
@@ -1253,7 +1253,7 @@ theorem stage2_z0_le_one {d : ℕ} {α : ℝ}
       ‖x‖ ≤ R → ‖y‖ ≤ R →
       ‖(stage2_pivp ε c btc.pivp).field x - (stage2_pivp ε c btc.pivp).field y‖
         ≤ L * ‖x - y‖)
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (t : ℝ) (ht : 0 ≤ t) :
     sol.trajectory t 0 ≤ 1 := by
   rw [stage2_z0_eq_one_minus_tail_sum sol t ht]
@@ -1269,8 +1269,8 @@ theorem stage2_z0_le_one {d : ℕ} {α : ℝ}
 
 Uses `integral_add_adjacent_intervals` to split `∫₀ᵗ = ∫₀ˢ + ∫ₛᵗ`, then
 non-negativity of the integrand on `[s, t]`. -/
-theorem stage2_effectiveTime_mono {n : ℕ} {ε c : ℝ} (hε : 0 ≤ ε) {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P))
+theorem stage2_effectiveTime_mono {n : ℕ} {ε c : ℝ} (hε : 0 ≤ ε) {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P))
     (h_z0_nn : ∀ s, 0 ≤ s → 0 ≤ sol.trajectory s 0)
     {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :
     stage2_effectiveTime sol s ≤ stage2_effectiveTime sol t := by
@@ -1297,8 +1297,8 @@ theorem stage2_effectiveTime_mono {n : ℕ} {ε c : ℝ} (hε : 0 ≤ ε) {P : P
 /-- Continuity of the unscaled tail `w(t) := selectiveUnscale o c (Fin.tail (sol t))`
 on `Set.Ici 0`. Follows from the derivative established in
 `stage2_unscaledTail_hasDerivAt`. -/
-theorem stage2_unscaledTail_continuousOn {n : ℕ} {ε c : ℝ} (hc : c ≠ 0) {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P)) :
+theorem stage2_unscaledTail_continuousOn {n : ℕ} {ε c : ℝ} (hc : c ≠ 0) {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P)) :
     ContinuousOn (fun s => selectiveUnscale P.output c (Fin.tail (sol.trajectory s)))
       (Set.Ici (0 : ℝ)) := by
   intro t ht
@@ -1308,7 +1308,7 @@ theorem stage2_unscaledTail_continuousOn {n : ℕ} {ε c : ℝ} (hc : c ≠ 0) {
 right-derivative `stage2_btcTraj_comp_tau_hasDerivWithinAt`. -/
 theorem stage2_btcTraj_comp_tau_continuousOn {d : ℕ} {α : ℝ} {ε c : ℝ}
     {btc : SemanticBTC d α}
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (h_τ_nn : ∀ s, 0 ≤ s → 0 ≤ stage2_effectiveTime sol s) :
     ContinuousOn (fun s => btc.sol.trajectory (stage2_effectiveTime sol s))
       (Set.Ici (0 : ℝ)) := by
@@ -1321,7 +1321,7 @@ Both `w(t) := selectiveUnscale o c (Fin.tail (sol t))` and
 `btc.sol.trajectory (τ(t))` satisfy `dv/dt = v(t, v(t))` on `(0, ∞)`. -/
 noncomputable def stage2_vField {d : ℕ} {α : ℝ} {ε c : ℝ}
     (btc : SemanticBTC d α)
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp)) :
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp)) :
     ℝ → (Fin d → ℝ) → Fin d → ℝ :=
   fun t x => (ε * sol.trajectory t 0) • btc.pivp.field x
 
@@ -1333,7 +1333,7 @@ same ball (for fixed `t`).
 Since `0 ≤ z_0(t) ≤ 1`, this yields a uniform-in-t Lipschitz bound `|ε| · L`. -/
 theorem stage2_vField_lipschitzOnWith {d : ℕ} {α : ℝ} {ε c : ℝ}
     {btc : SemanticBTC d α}
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (t : ℝ) (M L : ℝ) (hM : 0 ≤ M)
     (h_z0_nn : 0 ≤ sol.trajectory t 0) (h_z0_le : sol.trajectory t 0 ≤ 1)
     (h_lip : ∀ x y : Fin d → ℝ, ‖x‖ ≤ M → ‖y‖ ≤ M →
@@ -1366,7 +1366,7 @@ Uses `stage2_vField_lipschitzOnWith` and converts the norm bound to the
 `LipschitzOnWith` structure required by Mathlib's ODE uniqueness theorems. -/
 theorem stage2_vField_lipschitzOnWith' {d : ℕ} {α : ℝ} {ε c : ℝ}
     {btc : SemanticBTC d α}
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (t : ℝ) (M L : ℝ) (hL : 0 ≤ L)
     (h_z0_nn : 0 ≤ sol.trajectory t 0) (h_z0_le : sol.trajectory t 0 ≤ 1)
     (h_lip : ∀ x y : Fin d → ℝ, ‖x‖ ≤ M → ‖y‖ ≤ M →
@@ -1400,7 +1400,7 @@ theorem stage2_unscaledTail_eq_btcTraj_comp_tau
     {d : ℕ} {α : ℝ} {ε c : ℝ}
     (hc : c ≠ 0)
     {btc : SemanticBTC d α}
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (h_zero_init : btc.pivp.init btc.pivp.output = 0)
     (h_z0_nn : ∀ s, 0 ≤ s → 0 ≤ sol.trajectory s 0)
     (h_z0_le : ∀ s, 0 ≤ s → sol.trajectory s 0 ≤ 1)
@@ -1511,7 +1511,7 @@ theorem stage2_output_eq_btc_output_at_tau
     {d : ℕ} {α : ℝ} {ε c : ℝ}
     (hc : c ≠ 0)
     {btc : SemanticBTC d α}
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (h_zero_init : btc.pivp.init btc.pivp.output = 0)
     (h_z0_nn : ∀ s, 0 ≤ s → 0 ≤ sol.trajectory s 0)
     (h_z0_le : ∀ s, 0 ≤ s → sol.trajectory s 0 ≤ 1)
@@ -1562,7 +1562,7 @@ theorem stage2_convergence_from_invariants
     {d : ℕ} {α : ℝ} {ε c : ℝ}
     (hε : 0 < ε) (hc : 0 < c) (hεc : 1 ≤ ε * c)
     {btc : SemanticBTC d α}
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (h_zero_init : btc.pivp.init btc.pivp.output = 0)
     (h_z0_nn : ∀ s, 0 ≤ s → 0 ≤ sol.trajectory s 0)
     (h_z0_le : ∀ s, 0 ≤ s → sol.trajectory s 0 ≤ 1)
@@ -2313,7 +2313,7 @@ the sum of trajectory components is constant for t ≥ 0.
 
 Proof uses the Mean Value Theorem: the sum has derivative 0
 (by summing the ODE components), so it equals its initial value. -/
-theorem conservative_trajectory_sum {d : ℕ} {P : PIVP d}
+theorem conservative_trajectory_sum {d : ℕ} {P : RealIVP d}
     (sol : P.Solution)
     (h_cons : ∀ x, ∑ i, P.field x i = 0)
     {t : ℝ} (ht : 0 ≤ t) :
@@ -2341,7 +2341,7 @@ theorem conservative_trajectory_sum {d : ℕ} {P : PIVP d}
 
 /-- Corollary: if the field is conservative and ∑ init = 1,
 then the trajectory lives on the simplex for all t ≥ 0. -/
-theorem conservative_trajectory_simplex {d : ℕ} {P : PIVP d}
+theorem conservative_trajectory_simplex {d : ℕ} {P : RealIVP d}
     (sol : P.Solution)
     (h_cons : ∀ x, ∑ i, P.field x i = 0)
     (h_init : ∑ i, P.init i = 1)
@@ -2535,7 +2535,7 @@ theorem stage2_convergence_from_z0_invariant
     (A : Fin d → Fin d → Fin d → ℝ) (B : Fin d → Fin d → ℝ)
     (h_field : ∀ i x, btc.pivp.field x i =
       (∑ a, ∑ b, A i a b * x a * x b) - (∑ a, B i a * x a) * x i)
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (h_sol_nn : ∀ s, 0 ≤ s → ∀ i, 0 ≤ sol.trajectory s i)
     (h_sol_sum : ∀ s, 0 ≤ s → ∑ i, sol.trajectory s i = 1)
     (h_zero_init : btc.pivp.init btc.pivp.output = 0)
@@ -2755,7 +2755,7 @@ theorem stage2_z0_ge_of_weighted_nonpos
     {d : ℕ} [NeZero d] {α : ℝ} {ε c : ℝ}
     (hε : 0 ≤ ε) (_hc : 0 < c) (_hc1 : c ≤ 1)
     {btc : SemanticBTC d α}
-    (sol : PIVP.Solution (stage2_pivp ε c btc.pivp))
+    (sol : RealIVP.Solution (stage2_pivp ε c btc.pivp))
     (h_sol_nn : ∀ s, 0 ≤ s → ∀ i, 0 ≤ sol.trajectory s i)
     -- Sign condition replacing inner-field conservation + output-sign:
     -- the `c`-weighted inner-field combination that drives z₀ is non-positive
@@ -2865,7 +2865,7 @@ theorem stage2_z0_ge_of_weighted_nonpos
 
 /-- **Stage 2 z₀ initial value**. Reading off `stage2_init`, the 0-th
 component of a Stage 2 PIVP's initial condition is `1 - c · ∑ P.init`. -/
-theorem stage2_z0_init_eq {n : ℕ} (ε c : ℝ) (P : PIVP n) :
+theorem stage2_z0_init_eq {n : ℕ} (ε c : ℝ) (P : RealIVP n) :
     (stage2_pivp ε c P).init 0 = 1 - c * ∑ j, P.init j := by
   simp [stage2_pivp, stage2_init]
 
@@ -2874,8 +2874,8 @@ theorem stage2_z0_init_eq {n : ℕ} (ε c : ℝ) (P : PIVP n) :
 Combined with `sol.init_cond`, this gives `c ≤ sol.trajectory 0 0` whenever
 `c * (1 + ∑ P.init) ≤ 1`. In the standard simplex case `∑ P.init = 1`, this
 reduces to the clean `c ≤ 1/2`. -/
-theorem stage2_z0_init_ge_of_sum_bound {n : ℕ} {ε c : ℝ} {P : PIVP n}
-    (sol : PIVP.Solution (stage2_pivp ε c P))
+theorem stage2_z0_init_ge_of_sum_bound {n : ℕ} {ε c : ℝ} {P : RealIVP n}
+    (sol : RealIVP.Solution (stage2_pivp ε c P))
     (h_c_sum : c + c * ∑ j, P.init j ≤ 1) :
     c ≤ sol.trajectory 0 0 := by
   have h_init : sol.trajectory 0 = (stage2_pivp ε c P).init := sol.init_cond
@@ -2950,7 +2950,7 @@ trajectory starting non-negative stays non-negative.
 Proof method: squared negative mass F(t) = ∑_i min(x_i(t), 0)² satisfies
 F(0) = 0 and F'(t) ≤ K·F(t) via Lipschitz decomposition at the positive
 projection x⁺. Grönwall's inequality gives F ≡ 0. -/
-theorem crn_nonneg_invariance {d : ℕ} {P : PIVP d}
+theorem crn_nonneg_invariance {d : ℕ} {P : RealIVP d}
     (sol : P.Solution)
     (crn : IsCRNImplementable d P.field)
     (h_init_nn : ∀ i, 0 ≤ P.init i)
@@ -3130,14 +3130,14 @@ Proved in `Ripple.Core.ODEGlobal` by combining:
 - `simplex_norm_le_one` (non-negativity + sum = 1 ⇒ sup-norm ≤ 1, proved)
 
 Formerly an axiom; now a theorem delegating to `crn_simplex_global_ode_solution'`. -/
-noncomputable def crn_simplex_global_ode_solution {d : ℕ} (P : PIVP d)
+noncomputable def crn_simplex_global_ode_solution {d : ℕ} (P : RealIVP d)
     (h_crn : IsCRNImplementable d P.field)
     (h_cons : IsConservative P.field)
     (h_lip : ∀ R : ℝ, 0 < R → ∃ L : ℝ, ∀ x y : Fin d → ℝ,
       ‖x‖ ≤ R → ‖y‖ ≤ R → ‖P.field x - P.field y‖ ≤ L * ‖x - y‖)
     (h_init_nn : ∀ i, 0 ≤ P.init i)
     (h_init_simplex : ∑ i, P.init i = 1)
-    : PIVP.Solution P :=
+    : RealIVP.Solution P :=
   crn_simplex_global_ode_solution' P h_crn h_cons h_lip h_init_nn h_init_simplex
 
 /-! ## Stage Core Lemmas

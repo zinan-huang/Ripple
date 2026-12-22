@@ -66,7 +66,7 @@ theorem gamma_eq_one_sub_deriv_Gamma_two :
 
 /-- The PIVP computing the two integrals α and β for Euler's γ.
   Dimension 8, outputs at components 0 (f → β) and 1 (g → α). -/
-noncomputable def gammaPIVP : Ripple.PIVP 8 where
+noncomputable def gammaPIVP : Ripple.RealIVP 8 where
   field := fun y => ![
     y 2,                          -- f' = w
     - y 6 * y 7 * y 4,           -- g' = -pqv
@@ -676,8 +676,8 @@ private theorem thirty_two_le_exp_five : (32 : ℝ) ≤ exp 5 := by
 /-! ### The ℚ-polynomial presentation and the certified computations -/
 
 open MvPolynomial in
-/-- The syntactic `PolyPIVP 8` whose semantic image is `gammaPIVP`, with output `o`. -/
-noncomputable def gammaPolyPIVP (o : Fin 8) : Ripple.PolyPIVP 8 where
+/-- The syntactic `RationalPIVP 8` whose semantic image is `gammaPIVP`, with output `o`. -/
+noncomputable def gammaPolyPIVP (o : Fin 8) : Ripple.RationalPIVP 8 where
   field := ![X 2, -X 6 * X 7 * X 4, -X 2 + X 3 + X 4, -X 3 + X 5 * X 4, -X 4, -X 5 ^ 2,
     X 6 * X 4, X 4 - X 7]
   init := ![0, 0, 0, 0, 1, 1, 1, 0]
@@ -687,7 +687,7 @@ theorem gammaPolyPIVP_evalField (o : Fin 8) (x : Fin 8 → ℝ) :
     (gammaPolyPIVP o).evalField x = gammaPIVP.field x := by
   funext i
   fin_cases i <;>
-    simp [Ripple.PolyPIVP.evalField, gammaPolyPIVP, gammaPIVP, MvPolynomial.eval₂_add,
+    simp [Ripple.RationalPIVP.evalField, gammaPolyPIVP, gammaPIVP, MvPolynomial.eval₂_add,
       MvPolynomial.eval₂_mul, MvPolynomial.eval₂_neg, MvPolynomial.eval₂_sub,
       MvPolynomial.eval₂_pow, MvPolynomial.eval₂_X]
 
@@ -709,19 +709,19 @@ theorem gammaSolutionExt_of_nonneg {t : ℝ} (ht : 0 ≤ t) :
 
 /-- `gammaSolutionExt` solves `gammaPolyPIVP o` on `[0, ∞)`. -/
 noncomputable def gammaPolySolution (o : Fin 8) :
-    Ripple.PIVP.Solution (gammaPolyPIVP o).toPIVP where
+    Ripple.RealIVP.Solution (gammaPolyPIVP o).toRealIVP where
   trajectory := gammaSolutionExt
   init_cond := by
     rw [gammaSolutionExt_of_nonneg le_rfl, gammaSolution_init]
     funext i
-    fin_cases i <;> simp [gammaPolyPIVP, gammaPIVP, Ripple.PolyPIVP.toPIVP]
+    fin_cases i <;> simp [gammaPolyPIVP, gammaPIVP, Ripple.RationalPIVP.toRealIVP]
   is_solution := fun t ht => by
-    rw [Ripple.PolyPIVP.toPIVP_field_eq, gammaPolyPIVP_evalField,
+    rw [Ripple.RationalPIVP.toRealIVP_field_eq, gammaPolyPIVP_evalField,
       gammaSolutionExt_of_nonneg ht]
     exact gammaSolutionExt_spec.2.2 t ht
 
 theorem gammaPolySolution_bounded (o : Fin 8) :
-    (gammaPolyPIVP o).toPIVP.IsBounded (gammaPolySolution o).trajectory := by
+    (gammaPolyPIVP o).toRealIVP.IsBounded (gammaPolySolution o).trajectory := by
   obtain ⟨M, hM, hb⟩ := gammaSolution_bounded
   refine ⟨M, hM, fun t ht => ?_⟩
   change ‖gammaSolutionExt t‖ ≤ M

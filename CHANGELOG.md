@@ -13,6 +13,46 @@ procedure.
 ### Verification
 ### Documentation
 
+## [r2026.12] — 2026-12-21
+
+The two core initial value problem types have new names, the real-time computable numbers are
+shown to form a subfield of ℝ, and an index links the papers to their Lean declarations.
+
+### Added
+
+- `Ripple.realtime_subfield` (`Ripple/Core/BoundedTime.lean`): the real-time computable
+  numbers form a subfield of ℝ, Theorem 4.9 of Huang, Klinge, Lathrop, Li and Lutz (2019).
+  It combines the rational constants and the closure theorems of the same file.
+
+### Changed
+
+- Rename the general initial value problem to `RealIVP` and the polynomial
+  problem over ℚ to `RationalPIVP`. The latter has rational coefficients
+  and a rational initial state. Its interpretation is `P.toRealIVP`.
+  Keep the import `Ripple.Core.PIVP`. See the [migration guide](docs/INITIAL_VALUE_PROBLEMS.md)
+  and the [qualified names](docs/refactor/RENAMES.tsv).
+
+### Verification
+
+- Build of the release sources from scratch on one NERSC Perlmutter CPU node (job
+  63642692): `Ripple`, `RippleDefault` and `Tri` on Lean v4.33.0 with Mathlib from the
+  cache, 11122 jobs, completed in 67 minutes, no error, no `sorry`; all 1962 Ripple and
+  452 `Tri` modules built. No `sorry`, no named `axiom` and no `native_decide` in the
+  source. The renamed modules carry four more style warnings than in r2026.11.9.
+- `#print axioms` of 246 declarations prints only `propext`, `Classical.choice` and
+  `Quot.sound`: `realtime_subfield`, the 17 renamed declarations and types, every
+  declaration linked in `PAPERS.md` and the 41 headline declarations of r2026.11.9.
+
+### Documentation
+
+- Index the papers and their Lean entry points across both libraries. Record the
+  scope of the time bounds for exact majority, the strong approximation results,
+  and the corrected protocol statements.
+- Clarify the semantic initial value data, the rational polynomial certificates
+  and the strict exponential precision convention. Give the exact iterated
+  threshold for the tower construction.
+- Correct the publication details of Huang and Huls (DNA 28) and the attribution of the finite-dimensional limit theorem.
+
 ## [r2026.11.11] — 2026-11-27
 
 Counts of scheduler words, the uniform product measure and the configuration chain of the

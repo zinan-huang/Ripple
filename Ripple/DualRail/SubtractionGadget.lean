@@ -32,7 +32,7 @@
                field = prod − degr · z = 1 − z_r·z  ✓
 
   This file provides:
-    * `subtractionPIVP`        — the syntactic `PolyPIVP (d₁ + d₂ + 2)`
+    * `subtractionPIVP`        — the syntactic `RationalPIVP (d₁ + d₂ + 2)`
     * `subtractionPCD`         — its `PolyCRNDecomposition` (non-neg prod/degr)
     * `subtraction_cbtc_pcd`   — the main CBTC+PCD assembly theorem.
 
@@ -247,23 +247,23 @@ lemma zDegr_coeff_nonneg (d₁ d₂ : ℕ) :
 
 end StageB
 
-/-! ## The combined `PolyPIVP`
+/-! ## The combined `RationalPIVP`
 
-We package the two input PIVPs + Stages A and B into a single `PolyPIVP` of
+We package the two input PIVPs + Stages A and B into a single `RationalPIVP` of
 dimension `(d₁ + d₂) + 1 + 1`, with the designated output the final slot
 (`idxZ`, i.e. `z`), which converges to `α − β`.
 -/
 
 /-- The fields on the first `d₁ + d₂` slots (input PIVPs), packed as
 `Fin.append (liftX P_x.field) (liftY P_y.field)`. -/
-noncomputable def inputFields {d₁ d₂ : ℕ} (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+noncomputable def inputFields {d₁ d₂ : ℕ} (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     Fin (d₁ + d₂) → MvPolynomial (Fin ((d₁ + d₂) + 1 + 1)) ℚ :=
   Fin.append (fun i => liftX d₁ d₂ (Px.field i))
              (fun j => liftY d₁ d₂ (Py.field j))
 
 /-- The combined field, built by two `Fin.snoc` layers on top of `inputFields`. -/
 noncomputable def subtractionField {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     Fin ((d₁ + d₂) + 1 + 1) → MvPolynomial (Fin ((d₁ + d₂) + 1 + 1)) ℚ :=
   Fin.snoc
     (Fin.snoc (inputFields Px Py) (zrField d₁ d₂ Px.output Py.output))
@@ -272,30 +272,30 @@ noncomputable def subtractionField {d₁ d₂ : ℕ}
 /-- The combined initial condition: inputs at their natural initial values, and
 `z_r(0) = z(0) = 0` (both are freshly-introduced species). -/
 noncomputable def subtractionInit {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     Fin ((d₁ + d₂) + 1 + 1) → ℚ :=
   Fin.snoc (Fin.snoc (Fin.append Px.init Py.init) (0 : ℚ)) (0 : ℚ)
 
-/-- The two-stage subtraction/reciprocal gadget as a syntactic `PolyPIVP`. -/
+/-- The two-stage subtraction/reciprocal gadget as a syntactic `RationalPIVP`. -/
 noncomputable def subtractionPIVP {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) : PolyPIVP ((d₁ + d₂) + 1 + 1) where
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) : RationalPIVP ((d₁ + d₂) + 1 + 1) where
   field := subtractionField Px Py
   init := subtractionInit Px Py
   output := idxZ d₁ d₂
 
 @[simp] lemma subtractionPIVP_output {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     (subtractionPIVP Px Py).output = idxZ d₁ d₂ := rfl
 
 @[simp] lemma subtractionPIVP_field_last {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     (subtractionPIVP Px Py).field (idxZ d₁ d₂) = zField d₁ d₂ := by
   show subtractionField Px Py (idxZ d₁ d₂) = _
   unfold subtractionField idxZ
   rw [Fin.snoc_last]
 
 @[simp] lemma subtractionPIVP_field_zr {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     (subtractionPIVP Px Py).field (idxZR d₁ d₂) =
       zrField d₁ d₂ Px.output Py.output := by
   show subtractionField Px Py (idxZR d₁ d₂) = _
@@ -306,7 +306,7 @@ noncomputable def subtractionPIVP {d₁ d₂ : ℕ}
   rw [Fin.snoc_castSucc, Fin.snoc_last]
 
 @[simp] lemma subtractionPIVP_init_zr {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     (subtractionPIVP Px Py).init (idxZR d₁ d₂) = 0 := by
   show subtractionInit Px Py (idxZR d₁ d₂) = 0
   unfold subtractionInit idxZR
@@ -315,7 +315,7 @@ noncomputable def subtractionPIVP {d₁ d₂ : ℕ}
   rw [Fin.snoc_castSucc, Fin.snoc_last]
 
 @[simp] lemma subtractionPIVP_init_z {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     (subtractionPIVP Px Py).init (idxZ d₁ d₂) = 0 := by
   show subtractionInit Px Py (idxZ d₁ d₂) = 0
   unfold subtractionInit idxZ
@@ -335,7 +335,7 @@ The key coefficient non-negativity lemmas (`coeff_liftX_nonneg`,
 
 /-- `prod` for the input-PIVP block, lifted along `injX` / `injY`. -/
 noncomputable def inputProdRow {d₁ d₂ : ℕ}
-    {Px : PolyPIVP d₁} {Py : PolyPIVP d₂}
+    {Px : RationalPIVP d₁} {Py : RationalPIVP d₂}
     (pcdX : PolyCRNDecomposition d₁ Px)
     (pcdY : PolyCRNDecomposition d₂ Py) :
     Fin (d₁ + d₂) → MvPolynomial (Fin ((d₁ + d₂) + 1 + 1)) ℚ :=
@@ -344,7 +344,7 @@ noncomputable def inputProdRow {d₁ d₂ : ℕ}
 
 /-- `degr` for the input-PIVP block, lifted along `injX` / `injY`. -/
 noncomputable def inputDegrRow {d₁ d₂ : ℕ}
-    {Px : PolyPIVP d₁} {Py : PolyPIVP d₂}
+    {Px : RationalPIVP d₁} {Py : RationalPIVP d₂}
     (pcdX : PolyCRNDecomposition d₁ Px)
     (pcdY : PolyCRNDecomposition d₂ Py) :
     Fin (d₁ + d₂) → MvPolynomial (Fin ((d₁ + d₂) + 1 + 1)) ℚ :=
@@ -353,7 +353,7 @@ noncomputable def inputDegrRow {d₁ d₂ : ℕ}
 
 /-- Combined `prod`: input block, then `zrProd`, then `zProd`. -/
 noncomputable def subtractionProd {d₁ d₂ : ℕ}
-    {Px : PolyPIVP d₁} {Py : PolyPIVP d₂}
+    {Px : RationalPIVP d₁} {Py : RationalPIVP d₂}
     (pcdX : PolyCRNDecomposition d₁ Px)
     (pcdY : PolyCRNDecomposition d₂ Py) :
     Fin ((d₁ + d₂) + 1 + 1) → MvPolynomial (Fin ((d₁ + d₂) + 1 + 1)) ℚ :=
@@ -362,7 +362,7 @@ noncomputable def subtractionProd {d₁ d₂ : ℕ}
 
 /-- Combined `degr`: input block, then `zrDegr`, then `zDegr`. -/
 noncomputable def subtractionDegr {d₁ d₂ : ℕ}
-    {Px : PolyPIVP d₁} {Py : PolyPIVP d₂}
+    {Px : RationalPIVP d₁} {Py : RationalPIVP d₂}
     (pcdX : PolyCRNDecomposition d₁ Px)
     (pcdY : PolyCRNDecomposition d₂ Py) :
     Fin ((d₁ + d₂) + 1 + 1) → MvPolynomial (Fin ((d₁ + d₂) + 1 + 1)) ℚ :=
@@ -377,7 +377,7 @@ in the combined PCD.  We use that `rename` is a ring hom (so it commutes with
 -/
 
 lemma liftX_field_eq {d₁ d₂ : ℕ}
-    {Px : PolyPIVP d₁} (pcdX : PolyCRNDecomposition d₁ Px) (i : Fin d₁) :
+    {Px : RationalPIVP d₁} (pcdX : PolyCRNDecomposition d₁ Px) (i : Fin d₁) :
     liftX d₁ d₂ (Px.field i) =
       liftX d₁ d₂ (pcdX.prod i) -
         liftX d₁ d₂ (pcdX.degr i) * X (injX d₁ d₂ i) := by
@@ -386,7 +386,7 @@ lemma liftX_field_eq {d₁ d₂ : ℕ}
   rw [map_sub, map_mul, rename_X]
 
 lemma liftY_field_eq {d₁ d₂ : ℕ}
-    {Py : PolyPIVP d₂} (pcdY : PolyCRNDecomposition d₂ Py) (j : Fin d₂) :
+    {Py : RationalPIVP d₂} (pcdY : PolyCRNDecomposition d₂ Py) (j : Fin d₂) :
     liftY d₁ d₂ (Py.field j) =
       liftY d₁ d₂ (pcdY.prod j) -
         liftY d₁ d₂ (pcdY.degr j) * X (injY d₁ d₂ j) := by
@@ -396,7 +396,7 @@ lemma liftY_field_eq {d₁ d₂ : ℕ}
 
 /-- The `PolyCRNDecomposition` of the combined subtraction PIVP. -/
 noncomputable def subtractionPCD {d₁ d₂ : ℕ}
-    {Px : PolyPIVP d₁} {Py : PolyPIVP d₂}
+    {Px : RationalPIVP d₁} {Py : RationalPIVP d₂}
     (pcdX : PolyCRNDecomposition d₁ Px)
     (pcdY : PolyCRNDecomposition d₂ Py) :
     PolyCRNDecomposition ((d₁ + d₂) + 1 + 1) (subtractionPIVP Px Py) where
@@ -494,7 +494,7 @@ content — existence of a bounded solution, trajectory continuity, and
 exponential convergence of `z(t)` to `α − β` — is now also fully proved
 by glueing the two scalar-level stages from `Lemma8StageA` (reciprocal
 tracker `z_r → 1/γ`) and `Lemma8StageB` (subtraction layer `z → γ`),
-where `γ := α − β`, into a full `PIVP.Solution` on the combined system.
+where `γ := α − β`, into a full `RealIVP.Solution` on the combined system.
 -/
 
 /-- **DNA25 Lemma 8 analytic content (loosened hypothesis, axiom-clean).**
@@ -526,7 +526,7 @@ Proof structure (fully formalised):
 
   Combined PIVP solution:  using `Fin.snoc`, we glue the two new scalar
     trajectories on top of the appended `solX`/`solY` input trajectories
-    (on the `d₁ + d₂` sub-block), producing a full `PIVP.Solution` on the
+    (on the `d₁ + d₂` sub-block), producing a full `RealIVP.Solution` on the
     combined `(d₁+d₂)+1+1`-dimensional system.  Each coordinate's ODE is
     verified componentwise via `hasDerivAt_pi` + `MvPolynomial.eval₂_rename`
     for the lifted input block.
@@ -537,10 +537,10 @@ triangle inequality.
 
 [RTCRN2] Huang–Klinge–Lathrop, DNA 25 (2019), Lemma 8. -/
 theorem subtraction_lemma8_analytic {α β : ℝ} {d₁ d₂ : ℕ}
-    (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
-    (solX : PIVP.Solution Px.toPIVP) (solY : PIVP.Solution Py.toPIVP)
-    (_hXbd : Px.toPIVP.IsBounded solX.trajectory)
-    (_hYbd : Py.toPIVP.IsBounded solY.trajectory)
+    (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
+    (solX : RealIVP.Solution Px.toRealIVP) (solY : RealIVP.Solution Py.toRealIVP)
+    (_hXbd : Px.toRealIVP.IsBounded solX.trajectory)
+    (_hYbd : Py.toRealIVP.IsBounded solY.trajectory)
     (_hXcont : Continuous solX.trajectory)
     (_hYcont : Continuous solY.trajectory)
     (_diffMod : TimeModulus)
@@ -550,9 +550,9 @@ theorem subtraction_lemma8_analytic {α β : ℝ} {d₁ d₂ : ℕ}
     (_hα_lo : 0 < α) (_hα_hi : α < 1)
     (_hβ_lo : 0 ≤ β) (_hβ_hi : β < 1)
     (_hαβ : β < α) :
-    ∃ (sol' : PIVP.Solution (subtractionPIVP Px Py).toPIVP)
+    ∃ (sol' : RealIVP.Solution (subtractionPIVP Px Py).toRealIVP)
       (modulus' : TimeModulus),
-      (subtractionPIVP Px Py).toPIVP.IsBounded sol'.trajectory ∧
+      (subtractionPIVP Px Py).toRealIVP.IsBounded sol'.trajectory ∧
       (∀ r : ℕ, ∀ t : ℝ, t > modulus' r →
         |sol'.trajectory t (idxZ d₁ d₂) - (α - β)| < Real.exp (-(r : ℝ))) ∧
       Continuous sol'.trajectory := by
@@ -686,7 +686,7 @@ theorem subtraction_lemma8_analytic {α β : ℝ} {d₁ d₂ : ℕ}
     rw [Fin.snoc_castSucc, Fin.snoc_castSucc]
     rw [Fin.append_right]
   -- Initial condition: T 0 = subtractionInit Px Py (as real-valued).
-  have T_init : T 0 = (subtractionPIVP Px Py).toPIVP.init := by
+  have T_init : T 0 = (subtractionPIVP Px Py).toRealIVP.init := by
     funext k
     show T 0 k = ((subtractionInit Px Py k : ℚ) : ℝ)
     -- Case split on k.
@@ -729,9 +729,9 @@ theorem subtraction_lemma8_analytic {α β : ℝ} {d₁ d₂ : ℕ}
           have hxy : solY.trajectory 0 iR = ((Py.init iR : ℚ) : ℝ) := by
             rw [hsy]; rfl
           exact hxy
-  -- is_solution: for each t ≥ 0, HasDerivAt T ((subtractionPIVP Px Py).toPIVP.field (T t)) t.
+  -- is_solution: for each t ≥ 0, HasDerivAt T ((subtractionPIVP Px Py).toRealIVP.field (T t)) t.
   have T_is_solution : ∀ t : ℝ, 0 ≤ t →
-      HasDerivAt T ((subtractionPIVP Px Py).toPIVP.field (T t)) t := by
+      HasDerivAt T ((subtractionPIVP Px Py).toRealIVP.field (T t)) t := by
     intro t ht
     refine hasDerivAt_pi.mpr ?_
     intro k
@@ -739,12 +739,12 @@ theorem subtraction_lemma8_analytic {α β : ℝ} {d₁ d₂ : ℕ}
     refine Fin.lastCases ?_ (fun i' => ?_) k
     · -- k = Fin.last ((d₁+d₂)+1) = idxZ: derivative from z_ode.
       -- Goal: HasDerivAt (fun s => T s (Fin.last ((d₁+d₂)+1)))
-      --   ((subtractionPIVP Px Py).toPIVP.field (T t) (Fin.last ((d₁+d₂)+1))) t
+      --   ((subtractionPIVP Px Py).toRealIVP.field (T t) (Fin.last ((d₁+d₂)+1))) t
       have hFz : (fun s => T s (Fin.last ((d₁+d₂)+1)))
           = fun s => z s := by
         funext s; exact T_idxZ s
       rw [hFz]
-      have hFval : (subtractionPIVP Px Py).toPIVP.field (T t)
+      have hFval : (subtractionPIVP Px Py).toRealIVP.field (T t)
             (Fin.last ((d₁+d₂)+1)) = 1 - zr t * z t := by
         show ((subtractionPIVP Px Py).field (Fin.last ((d₁+d₂)+1))).eval₂
               (Rat.castHom ℝ) (T t) = _
@@ -766,7 +766,7 @@ theorem subtraction_lemma8_analytic {α β : ℝ} {d₁ d₂ : ℕ}
           have := T_idxZR s
           exact this
         rw [hFzr]
-        have hFval : (subtractionPIVP Px Py).toPIVP.field (T t)
+        have hFval : (subtractionPIVP Px Py).toRealIVP.field (T t)
               (Fin.castSucc (Fin.last (d₁+d₂))) = 1 - driver t * zr t := by
           show ((subtractionPIVP Px Py).field (Fin.castSucc (Fin.last (d₁+d₂)))).eval₂
                 (Rat.castHom ℝ) (T t) = _
@@ -806,7 +806,7 @@ theorem subtraction_lemma8_analytic {α β : ℝ} {d₁ d₂ : ℕ}
           have hDer_orig := hasDerivAt_pi.mp (solX.is_solution t ht) iL
           -- Match the field on the combined system.
           have hFval :
-              (subtractionPIVP Px Py).toPIVP.field (T t)
+              (subtractionPIVP Px Py).toRealIVP.field (T t)
                   ((Fin.castAdd d₂ iL).castSucc.castSucc)
                 = (Px.field iL).eval₂ (Rat.castHom ℝ) (solX.trajectory t) := by
             show ((subtractionPIVP Px Py).field ((Fin.castAdd d₂ iL).castSucc.castSucc)).eval₂
@@ -831,11 +831,11 @@ theorem subtraction_lemma8_analytic {α β : ℝ} {d₁ d₂ : ℕ}
             show T t ((injX d₁ d₂) j) = solX.trajectory t j
             exact T_injX t j
           rw [hFval]
-          -- Cast Px.toPIVP.field (solX.trajectory t) iL to eval₂ form.
+          -- Cast Px.toRealIVP.field (solX.trajectory t) iL to eval₂ form.
           show HasDerivAt (fun s => solX.trajectory s iL)
               ((Px.field iL).eval₂ (Rat.castHom ℝ) (solX.trajectory t)) t
-          -- hDer_orig gives this directly, since Px.toPIVP.field = evalField.
-          have : Px.toPIVP.field (solX.trajectory t) iL
+          -- hDer_orig gives this directly, since Px.toRealIVP.field = evalField.
+          have : Px.toRealIVP.field (solX.trajectory t) iL
               = (Px.field iL).eval₂ (Rat.castHom ℝ) (solX.trajectory t) := rfl
           rw [← this]
           exact hDer_orig
@@ -850,7 +850,7 @@ theorem subtraction_lemma8_analytic {α β : ℝ} {d₁ d₂ : ℕ}
           rw [hF]
           have hDer_orig := hasDerivAt_pi.mp (solY.is_solution t ht) iR
           have hFval :
-              (subtractionPIVP Px Py).toPIVP.field (T t)
+              (subtractionPIVP Px Py).toRealIVP.field (T t)
                   ((Fin.natAdd d₁ iR).castSucc.castSucc)
                 = (Py.field iR).eval₂ (Rat.castHom ℝ) (solY.trajectory t) := by
             show ((subtractionPIVP Px Py).field ((Fin.natAdd d₁ iR).castSucc.castSucc)).eval₂
@@ -876,12 +876,12 @@ theorem subtraction_lemma8_analytic {α β : ℝ} {d₁ d₂ : ℕ}
           rw [hFval]
           show HasDerivAt (fun s => solY.trajectory s iR)
               ((Py.field iR).eval₂ (Rat.castHom ℝ) (solY.trajectory t)) t
-          have : Py.toPIVP.field (solY.trajectory t) iR
+          have : Py.toRealIVP.field (solY.trajectory t) iR
               = (Py.field iR).eval₂ (Rat.castHom ℝ) (solY.trajectory t) := rfl
           rw [← this]
           exact hDer_orig
-  -- Build the PIVP.Solution.
-  let sol' : PIVP.Solution (subtractionPIVP Px Py).toPIVP :=
+  -- Build the RealIVP.Solution.
+  let sol' : RealIVP.Solution (subtractionPIVP Px Py).toRealIVP :=
     { trajectory := T
       init_cond := T_init
       is_solution := T_is_solution }

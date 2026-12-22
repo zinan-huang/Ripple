@@ -28,7 +28,7 @@ namespace Ripple
 /-- A CRN (Chemical Reaction Network) is a bounded PIVP where all
   variables represent non-negative species concentrations and the
   dynamics follow mass-action kinetics. -/
-structure CRN (d : ℕ) extends PIVP d where
+structure CRN (d : ℕ) extends RealIVP d where
   /-- All species concentrations are non-negative. -/
   nonneg : ∀ i : Fin d, 0 ≤ init i
 

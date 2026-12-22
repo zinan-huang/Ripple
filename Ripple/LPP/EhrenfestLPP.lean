@@ -85,7 +85,7 @@ noncomputable def degrPoly : MvPolynomial (Fin 2) ℚ :=
   MvPolynomial.C (rule.k : ℚ) * (MvPolynomial.X 0 + MvPolynomial.X 1) ^ (rule.k - 1)
 
 /-- The two-species Ehrenfest system as a ℚ-polynomial IVP started at `(q₀, 1 − q₀)`. -/
-noncomputable def polyPIVP (q₀ : ℚ) : PolyPIVP 2 where
+noncomputable def rationalPIVP (q₀ : ℚ) : RationalPIVP 2 where
   field := ![MvPolynomial.C (rule.k : ℚ) * rule.bernsteinPoly rule.blackSet -
       rule.degrPoly * MvPolynomial.X 0,
     MvPolynomial.C (rule.k : ℚ) * rule.bernsteinPoly rule.whiteSet -
@@ -101,7 +101,7 @@ theorem bernsteinPoly_nonneg (S : Finset (Fin (rule.k + 1))) :
 
 /-- The CRN decomposition of the two-species Ehrenfest system. -/
 noncomputable def polyPCD (q₀ : ℚ) (h0 : 0 ≤ q₀) (h1 : q₀ ≤ 1) :
-    PolyCRNDecomposition 2 (rule.polyPIVP q₀) where
+    PolyCRNDecomposition 2 (rule.rationalPIVP q₀) where
   prod := ![MvPolynomial.C (rule.k : ℚ) * rule.bernsteinPoly rule.blackSet,
     MvPolynomial.C (rule.k : ℚ) * rule.bernsteinPoly rule.whiteSet]
   degr := fun _ => rule.degrPoly
@@ -117,7 +117,7 @@ noncomputable def polyPCD (q₀ : ℚ) (h0 : 0 ≤ q₀) (h1 : q₀ ≤ 1) :
     · change (0 : ℚ) ≤ 1 - q₀
       linarith
   field_eq i := by
-    fin_cases i <;> first | rfl | simp [polyPIVP]
+    fin_cases i <;> first | rfl | simp [rationalPIVP]
 
 /-- On the simplex, the evaluated Bernstein polynomial is the Bernstein sum. -/
 theorem eval_bernsteinPoly (S : Finset (Fin (rule.k + 1))) (a : ℝ) :
@@ -130,15 +130,15 @@ theorem eval_degrPoly (a : ℝ) :
   simp [degrPoly]
 
 theorem evalField_zero (q₀ : ℚ) (a : ℝ) :
-    (rule.polyPIVP q₀).evalField ![a, 1 - a] 0 = rule.driftFn a := by
-  simp [PolyPIVP.evalField, polyPIVP, eval_bernsteinPoly, eval_degrPoly, driftFn]
+    (rule.rationalPIVP q₀).evalField ![a, 1 - a] 0 = rule.driftFn a := by
+  simp [RationalPIVP.evalField, rationalPIVP, eval_bernsteinPoly, eval_degrPoly, driftFn]
 
 theorem evalField_one (q₀ : ℚ) (a : ℝ) :
-    (rule.polyPIVP q₀).evalField ![a, 1 - a] 1 = -rule.driftFn a := by
+    (rule.rationalPIVP q₀).evalField ![a, 1 - a] 1 = -rule.driftFn a := by
   have hsplit := Finset.sum_filter_add_sum_filter_not Finset.univ (fun j => rule.f j = true)
     (fun j => rule.bernsteinTerm j a)
   rw [rule.bernstein_sum_eq_one a] at hsplit
-  simp only [PolyPIVP.evalField, polyPIVP, Matrix.cons_val_one, Matrix.head_cons,
+  simp only [RationalPIVP.evalField, rationalPIVP, Matrix.cons_val_one, Matrix.head_cons,
     Matrix.cons_val_zero, eval₂_sub, eval₂_mul, eval₂_C, eval₂_X, eval_bernsteinPoly,
     eval_degrPoly, driftFn, blackSet, whiteSet, Rat.coe_castHom, Rat.cast_natCast]
   linear_combination (rule.k : ℝ) * hsplit
@@ -154,15 +154,15 @@ theorem exists_cbtc_pcd {ν : ℝ} (h : IsEhrenfestComputable ν) :
   obtain ⟨rule, q₀, φ, hφ0, hode, hinv, htend, -, -⟩ := h.exists_trajectory
   have hq0 : (0 : ℝ) ≤ q₀ := hφ0 ▸ (hinv 0 le_rfl).1
   have hq1 : (q₀ : ℝ) ≤ 1 := hφ0 ▸ (hinv 0 le_rfl).2
-  let sol : PIVP.Solution (rule.polyPIVP q₀).toPIVP :=
+  let sol : RealIVP.Solution (rule.rationalPIVP q₀).toRealIVP :=
     { trajectory := fun t => ![φ t, 1 - φ t]
       init_cond := by
         funext i
         fin_cases i
-        · simp [EhrenfestRule.polyPIVP, hφ0]
-        · simp [EhrenfestRule.polyPIVP, hφ0]
+        · simp [EhrenfestRule.rationalPIVP, hφ0]
+        · simp [EhrenfestRule.rationalPIVP, hφ0]
       is_solution := fun t ht => by
-        rw [PolyPIVP.toPIVP_field_eq]
+        rw [RationalPIVP.toRealIVP_field_eq]
         refine hasDerivAt_pi.mpr fun i => ?_
         fin_cases i
         · simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero]
@@ -173,7 +173,7 @@ theorem exists_cbtc_pcd {ν : ℝ} (h : IsEhrenfestComputable ν) :
           rw [rule.evalField_one q₀ (φ t)]
           have hd := (hasDerivAt_const t (1 : ℝ)).sub (hode t ht)
           rwa [zero_sub] at hd }
-  have hbd : (rule.polyPIVP q₀).toPIVP.IsBounded sol.trajectory := by
+  have hbd : (rule.rationalPIVP q₀).toRealIVP.IsBounded sol.trajectory := by
     refine ⟨1, one_pos, fun t ht => (pi_norm_le_iff_of_nonneg zero_le_one).mpr fun i => ?_⟩
     have h1 := hinv t ht
     fin_cases i
@@ -189,7 +189,7 @@ theorem exists_cbtc_pcd {ν : ℝ} (h : IsEhrenfestComputable ν) :
     exact ⟨T, fun t ht => by simpa [Real.dist_eq] using hT t ht⟩
   choose T hT using hmod
   obtain ⟨cbtc, hP, -, -⟩ := CertifiedBoundedTimeComputable.exists_of_solution
-    (rule.polyPIVP q₀) sol hbd T
+    (rule.rationalPIVP q₀) sol hbd T
     (fun r t ht => hT r t ht)
   have pcd : PolyCRNDecomposition 2 cbtc.pivp := by
     rw [hP]

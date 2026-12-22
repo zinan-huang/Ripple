@@ -226,7 +226,7 @@ B(α, a) = Σ_k α_k · (degr_k).coeff(a)
 
 section VConstruction
 
-variable {d : ℕ} {P : PolyPIVP d} (pcd : PolyCRNDecomposition d P) (D : ℕ)
+variable {d : ℕ} {P : RationalPIVP d} (pcd : PolyCRNDecomposition d P) (D : ℕ)
 
 /-- Production coefficient A(α, a, b): the coefficient of v_a · v_b in the
 production term of the v-ODE for v_α. -/
@@ -264,17 +264,17 @@ end VConstruction
 /-! ## v-Variable initial conditions -/
 
 /-- Initial condition for the v-variable system: v_α(0) = init^α. -/
-noncomputable def vInit {d : ℕ} (P : PolyPIVP d) (α : MIndex d (D : ℕ)) : ℝ :=
+noncomputable def vInit {d : ℕ} (P : RationalPIVP d) (α : MIndex d (D : ℕ)) : ℝ :=
   α.eval (fun k => ↑(P.init k))
 
 /-- v-init is non-negative when original inits are non-negative. -/
-theorem vInit_nonneg {d D : ℕ} (P : PolyPIVP d)
+theorem vInit_nonneg {d D : ℕ} (P : RationalPIVP d)
     (hinit : ∀ i, 0 ≤ P.init i) (α : MIndex d D) :
     0 ≤ vInit P α :=
   MIndex.eval_nonneg α _ (fun i => Rat.cast_nonneg.mpr (hinit i))
 
 /-- v-init is rational. -/
-theorem vInit_rational {d D : ℕ} (P : PolyPIVP d) (α : MIndex d D) :
+theorem vInit_rational {d D : ℕ} (P : RationalPIVP d) (α : MIndex d D) :
     ∃ q : ℚ, vInit P α = ↑q :=
   MIndex.eval_rational α _ (fun i => ⟨P.init i, rfl⟩)
 
@@ -299,7 +299,7 @@ theorem hasDerivAt_monomial {d D : ℕ} (α : MIndex d D)
 
 /-- Helper: for fixed k with hk : 0 < α k, the production sum over a collapses
 to just the a = sub_basis k hk term. -/
-private lemma vCoeffA_sum_a_eq {d D : ℕ} {P : PolyPIVP d}
+private lemma vCoeffA_sum_a_eq {d D : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) (α : MIndex d D) (k : Fin d)
     (hk : 0 < (α k : ℕ)) (b : MIndex d D) (x : Fin d → ℝ) :
     ∑ a : MIndex d D,
@@ -316,7 +316,7 @@ private lemma vCoeffA_sum_a_eq {d D : ℕ} {P : PolyPIVP d}
 /-- The CRN quadratic form equals the chain rule derivative on the monomial manifold.
 The v-ODE right-hand side (production minus degradation) equals the chain rule
 derivative of x^α along the CRN field. -/
-theorem vfield_chain_rule_eq {d : ℕ} {P : PolyPIVP d}
+theorem vfield_chain_rule_eq {d : ℕ} {P : RationalPIVP d}
     (pcd : PolyCRNDecomposition d P) (D : ℕ)
     (hDprod : ∀ k, (pcd.prod k).totalDegree ≤ D)
     (hDdegr : ∀ k, (pcd.degr k).totalDegree ≤ D)
@@ -331,7 +331,7 @@ theorem vfield_chain_rule_eq {d : ℕ} {P : PolyPIVP d}
       P.evalField x k =
       (pcd.prod k).eval₂ (Rat.castHom ℝ) x -
       (pcd.degr k).eval₂ (Rat.castHom ℝ) x * x k := fun k => by
-    simp only [PolyPIVP.evalField, pcd.field_eq k]
+    simp only [RationalPIVP.evalField, pcd.field_eq k]
     show MvPolynomial.eval₂Hom (Rat.castHom ℝ) x
         (pcd.prod k - pcd.degr k * MvPolynomial.X k) = _
     rw [(MvPolynomial.eval₂Hom (Rat.castHom ℝ) x).map_sub,
@@ -500,7 +500,7 @@ theorem stage1_vvariable {d : ℕ} {α : ℝ}
   -- Output: e_{output} in v-space
   let voutput : Fin d' := enc (MIndex.basis hD btc.pivp.output)
   -- Construct the semantic PIVP
-  let vpivp : PIVP d' := ⟨vfield, vinit, voutput⟩
+  let vpivp : RealIVP d' := ⟨vfield, vinit, voutput⟩
   -- v-trajectory: v(t)(α) = x(t)^α
   let vtraj : ℝ → Fin d' → ℝ :=
     fun t i => (enc.symm i).eval (btc.sol.trajectory t)
@@ -511,9 +511,9 @@ theorem stage1_vvariable {d : ℕ} {α : ℝ}
     congr 1
     have := btc.sol.init_cond
     ext k
-    simp [PolyPIVP.toPIVP] at this
+    simp [RationalPIVP.toRealIVP] at this
     exact congr_fun this k
-  -- Construct PIVP.Solution with vtraj as the trajectory
+  -- Construct RealIVP.Solution with vtraj as the trajectory
   -- The ODE verification uses:
   --   1. hasDerivAt_monomial (proved above) — chain rule for x^α
   --   2. Algebraic identity: Σ_k α_k · x^{α-e_k} · (P_k - Q_k·x_k)
@@ -522,7 +522,7 @@ theorem stage1_vvariable {d : ℕ} {α : ℝ}
   --   Both the chain rule application and the algebraic regrouping are
   --   mathematically routine; the Lean formalization requires careful
   --   reindexing between MIndex and Fin d' via `enc`.
-  let vsol : PIVP.Solution vpivp :=
+  let vsol : RealIVP.Solution vpivp :=
     { trajectory := vtraj
       init_cond := vinit_eq
       is_solution := fun t ht => by
@@ -547,7 +547,7 @@ theorem stage1_vvariable {d : ℕ} {α : ℝ}
           ∑ k : Fin d, (∏ j ∈ Finset.univ.erase k,
             btc.sol.trajectory t j ^ ((enc.symm i j : ℕ))) *
             (((enc.symm i k : ℕ) : ℝ) * btc.sol.trajectory t k ^ ((enc.symm i k : ℕ) - 1) *
-              btc.pivp.toPIVP.field (btc.sol.trajectory t) k) := by
+              btc.pivp.toRealIVP.field (btc.sol.trajectory t) k) := by
           -- vpivp.field (vtraj t) i unfolds to the sum formula with A, B
           -- Use vfield_chain_rule_eq after reindexing Fin d' ↔ MIndex d D via enc
           simp only [vpivp, vfield, A, B, vtraj]
@@ -572,7 +572,7 @@ theorem stage1_vvariable {d : ℕ} {α : ℝ}
           -- with α = enc.symm i, x = btc.sol.trajectory t
           have hcr := vfield_chain_rule_eq pcd D hDprod hDdegr
               (enc.symm i) (btc.sol.trajectory t)
-          simp only [PolyPIVP.evalField] at hcr
+          simp only [RationalPIVP.evalField] at hcr
           exact hcr
         rw [halg]
         exact hmon }
@@ -662,7 +662,7 @@ theorem stage1_vvariable_with_output_eq {d : ℕ} {α : ℝ}
   let vinit : Fin d' → ℝ :=
     fun i => vInit btc.pivp (enc.symm i)
   let voutput : Fin d' := enc (MIndex.basis hD btc.pivp.output)
-  let vpivp : PIVP d' := ⟨vfield, vinit, voutput⟩
+  let vpivp : RealIVP d' := ⟨vfield, vinit, voutput⟩
   let vtraj : ℝ → Fin d' → ℝ :=
     fun t i => (enc.symm i).eval (btc.sol.trajectory t)
   have vinit_eq : vtraj 0 = vinit := by
@@ -671,9 +671,9 @@ theorem stage1_vvariable_with_output_eq {d : ℕ} {α : ℝ}
     congr 1
     have := btc.sol.init_cond
     ext k
-    simp [PolyPIVP.toPIVP] at this
+    simp [RationalPIVP.toRealIVP] at this
     exact congr_fun this k
-  let vsol : PIVP.Solution vpivp :=
+  let vsol : RealIVP.Solution vpivp :=
     { trajectory := vtraj
       init_cond := vinit_eq
       is_solution := fun t ht => by
@@ -697,7 +697,7 @@ theorem stage1_vvariable_with_output_eq {d : ℕ} {α : ℝ}
           ∑ k : Fin d, (∏ j ∈ Finset.univ.erase k,
             btc.sol.trajectory t j ^ ((enc.symm i j : ℕ))) *
             (((enc.symm i k : ℕ) : ℝ) * btc.sol.trajectory t k ^ ((enc.symm i k : ℕ) - 1) *
-              btc.pivp.toPIVP.field (btc.sol.trajectory t) k) := by
+              btc.pivp.toRealIVP.field (btc.sol.trajectory t) k) := by
           simp only [vpivp, vfield, A, B, vtraj]
           rw [Equiv.sum_comp enc.symm (fun α =>
                 ∑ b : Fin d',
@@ -715,7 +715,7 @@ theorem stage1_vvariable_with_output_eq {d : ℕ} {α : ℝ}
                     β.eval (btc.sol.trajectory t))]
           have hcr := vfield_chain_rule_eq pcd D hDprod hDdegr
               (enc.symm i) (btc.sol.trajectory t)
-          simp only [PolyPIVP.evalField] at hcr
+          simp only [RationalPIVP.evalField] at hcr
           exact hcr
         rw [halg]
         exact hmon }
@@ -798,7 +798,7 @@ theorem stage1_vvariable_with_output_eq_and_modulus {d : ℕ} {α : ℝ}
     (∑ a : Fin d', B i a * x a) * x i
   let vinit : Fin d' → ℝ := fun i => vInit btc.pivp (enc.symm i)
   let voutput : Fin d' := enc (MIndex.basis hD btc.pivp.output)
-  let vpivp : PIVP d' := ⟨vfield, vinit, voutput⟩
+  let vpivp : RealIVP d' := ⟨vfield, vinit, voutput⟩
   let vtraj : ℝ → Fin d' → ℝ := fun t i => (enc.symm i).eval (btc.sol.trajectory t)
   have vinit_eq : vtraj 0 = vinit := by
     ext i
@@ -806,9 +806,9 @@ theorem stage1_vvariable_with_output_eq_and_modulus {d : ℕ} {α : ℝ}
     congr 1
     have := btc.sol.init_cond
     ext k
-    simp [PolyPIVP.toPIVP] at this
+    simp [RationalPIVP.toRealIVP] at this
     exact congr_fun this k
-  let vsol : PIVP.Solution vpivp := {
+  let vsol : RealIVP.Solution vpivp := {
     trajectory := vtraj
     init_cond := vinit_eq
     is_solution := fun t ht => by
@@ -832,7 +832,7 @@ theorem stage1_vvariable_with_output_eq_and_modulus {d : ℕ} {α : ℝ}
         ∑ k : Fin d, (∏ j ∈ Finset.univ.erase k,
           btc.sol.trajectory t j ^ ((enc.symm i j : ℕ))) *
           (((enc.symm i k : ℕ) : ℝ) * btc.sol.trajectory t k ^ ((enc.symm i k : ℕ) - 1) *
-            btc.pivp.toPIVP.field (btc.sol.trajectory t) k) := by
+            btc.pivp.toRealIVP.field (btc.sol.trajectory t) k) := by
         simp only [vpivp, vfield, A, B, vtraj]
         rw [Equiv.sum_comp enc.symm (fun α =>
               ∑ b : Fin d',
@@ -850,7 +850,7 @@ theorem stage1_vvariable_with_output_eq_and_modulus {d : ℕ} {α : ℝ}
                   β.eval (btc.sol.trajectory t))]
         have hcr := vfield_chain_rule_eq pcd D hDprod hDdegr
             (enc.symm i) (btc.sol.trajectory t)
-        simp only [PolyPIVP.evalField] at hcr
+        simp only [RationalPIVP.evalField] at hcr
         exact hcr
       rw [halg]
       exact hmon }

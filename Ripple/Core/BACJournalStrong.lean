@@ -122,13 +122,13 @@ theorem jointSurrogate_mem_Icc_of_even_journal {N : ℕ}
 
 /-- The common coefficient-sum maximum. The range is finite and nonempty
 (the output coordinate supplies an index), so this supremum is a maximum. -/
-noncomputable def PolyPIVP.jointCoefficientMaximum (P : PolyPIVP d)
+noncomputable def RationalPIVP.jointCoefficientMaximum (P : RationalPIVP d)
     (N : ℕ) : ℝ :=
   sSup (Set.range (fun i : Fin d =>
     ∑ b : MIndex d N, |(((P.field i).coeff b.toFinsupp : ℚ) : ℝ)|))
 
 /-- One coefficient maximum bounds every component against the same clock. -/
-theorem PolyPIVP.evalField_le_jointCoefficientMaximum (P : PolyPIVP d)
+theorem RationalPIVP.evalField_le_jointCoefficientMaximum (P : RationalPIVP d)
     {N : ℕ} (hN : Even N) (hdeg : ∀ i, (P.field i).totalDegree ≤ N) :
     0 ≤ P.jointCoefficientMaximum N ∧
       ∀ (i : Fin d) (y : Fin d → ℝ),
@@ -154,8 +154,8 @@ theorem PolyPIVP.evalField_le_jointCoefficientMaximum (P : PolyPIVP d)
 
 /-- The same v bounds the field on the specified compact D and length along
 any supplied solution remaining in D. -/
-theorem PolyPIVP.arcLength_and_field_le_of_isCompact (P : PolyPIVP d)
-    (sol : PIVP.Solution P.toPIVP) (D : Set (Fin d → ℝ))
+theorem RationalPIVP.arcLength_and_field_le_of_isCompact (P : RationalPIVP d)
+    (sol : RealIVP.Solution P.toRealIVP) (D : Set (Fin d → ℝ))
     (hD : IsCompact D) (htraj : ∀ t, 0 ≤ t → sol.trajectory t ∈ D) :
     ∃ v : ℝ, 0 ≤ v ∧ (∀ z ∈ D, ‖P.evalField z‖ ≤ v) ∧
       ∀ t, 0 ≤ t → P.arcLength sol.trajectory t ≤ v * t := by
@@ -176,8 +176,8 @@ theorem PolyPIVP.arcLength_and_field_le_of_isCompact (P : PolyPIVP d)
 
 /-- The old polynomial compilation export, with the constructed modulus
 mu'(r) = integral[0,mu(r)] jointClock retained in the statement. -/
-theorem bounded_compilation_polyTime_clock_certified {α : ℝ} (P : PolyPIVP d)
-    (sol : PIVP.Solution P.toPIVP) (μ : TimeModulus) (k : ℕ) (C : ℝ)
+theorem bounded_compilation_polyTime_clock_certified {α : ℝ} (P : RationalPIVP d)
+    (sol : RealIVP.Solution P.toRealIVP) (μ : TimeModulus) (k : ℕ) (C : ℝ)
     (hconv : ∀ r : ℕ, ∀ t : ℝ, t > μ r →
       |sol.trajectory t P.output - α| < Real.exp (-(r : ℝ)))
     (hμ : ∀ r : ℕ, 0 ≤ μ r ∧ μ r ≤ C * ((r : ℝ) + 1) ^ k)

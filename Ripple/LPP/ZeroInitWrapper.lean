@@ -75,7 +75,7 @@ theorem zero_init_wrapper_convergence_affine {β : ℝ} {d : ℕ}
 
 Given any `CertifiedBoundedTimeComputable d β` with a `PolyCRNDecomposition`,
 produce a new `CertifiedBoundedTimeComputable (d+1) β` whose underlying
-`PolyPIVP` has `init output = 0` (the DNA 25 normalization demanded by
+`RationalPIVP` has `init output = 0` (the DNA 25 normalization demanded by
 the Stage 2 room argument of `Ripple.LPP.Compiler`).
 
 The tracker is the `q = 0` relaxation species `y' = x_out − y`, with

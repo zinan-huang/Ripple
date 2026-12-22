@@ -15,10 +15,10 @@
     real time:            μ(r) = O(r)        — e.g., e, π (`IsRealTimeComputable`)
     polynomial, degree n: μ(r) = O(rⁿ)       (`IsPolyTimeComputable α n`; n = 1 is real time)
     Lambert W:            μ(r) = Θ(r log r)
-    Tower k:              μ(r) = Θ(exp^(k+1)(r))
+    Tower k:              μ(r) = E_{k+1}(r) with E₀(r) = r and E_{j+1}(r) = Eⱼ(exp(r) - 1)
 
   The paper predicates `IsCRNComputable`, `IsRealTimeComputable` and `IsPolyTimeComputable`
-  are defined on `CertifiedBoundedTimeComputable`, whose system is a `PolyPIVP` (ℚ-polynomial
+  are defined on `CertifiedBoundedTimeComputable`, whose system is a `RationalPIVP` (ℚ-polynomial
   field, ℚ initial value). The record `SemanticBTC` (arbitrary field, real initial value) is
   infrastructure only; it is not a paper notion, and no paper predicate unfolds to it.
 -/
@@ -35,59 +35,56 @@ import Mathlib.Algebra.MvPolynomial.Rename
 
 namespace Ripple
 
-/-- A time modulus is a function μ : ℕ → ℝ such that μ(r) bounds the time
-  needed to achieve r bits of precision. -/
+/-- A function assigning a real time threshold to each natural precision index.
+  The convergence field of a certificate requires error below `exp (-r)` for every `t > μ r`. -/
 def TimeModulus := ℕ → ℝ
 
-/-- Semantic bounded-time record: a `PIVP` whose field is an arbitrary function
-`(Fin d → ℝ) → (Fin d → ℝ)` and whose initial value is an arbitrary real vector, with a
-bounded solution whose output converges to `α` with modulus `modulus`.
+/-- A `RealIVP` with a bounded solution whose output converges to `α` with a time modulus.
 
-**This is not a paper notion.** Every real number has such a record (the constant system
-`x' = 0`, `x(0) = α`), so no computability statement may be phrased with it. It is
-infrastructure for constructions whose field is shown polynomial afterwards (for instance
-`DualRail.btc_to_cbtc_pcd_of_unit_interval`, which takes an explicit ℚ-polynomial presentation
-of the field and a zero initial value). The paper notion is
-`CertifiedBoundedTimeComputable`. -/
+The field and initial state may contain arbitrary real numbers. For example, the system
+`x' = 0` with `x(0) = α` supplies such a record for every real `α`. This record supports
+intermediate constructions. A computability result needs the rational polynomial data
+in `CertifiedBoundedTimeComputable`. The theorem
+`DualRail.btc_to_cbtc_pcd_of_unit_interval` supplies such data for a specific construction. -/
 structure SemanticBTC (d : ℕ) (α : ℝ) where
-  /-- The underlying PIVP. -/
-  pivp : PIVP d
-  /-- The solution to the PIVP. -/
-  sol : PIVP.Solution pivp
+  /-- The underlying real system. -/
+  pivp : RealIVP d
+  /-- A solution of the real system. -/
+  sol : RealIVP.Solution pivp
   /-- The time modulus. -/
   modulus : TimeModulus
-  /-- The PIVP is bounded. -/
+  /-- The chosen trajectory is bounded on nonnegative times. -/
   bounded : pivp.IsBounded sol.trajectory
   /-- Convergence with the given time modulus. -/
   convergence : ∀ r : ℕ, ∀ t : ℝ, t > modulus r →
     |sol.trajectory t pivp.output - α| < Real.exp (-(r : ℝ))
 
 /-- [BAC] Def 2.1 + Def 2.3: a bounded PIVP with ℚ-polynomial field and ℚ initial value
-(`PolyPIVP`) whose designated output converges to `α` with time modulus `modulus`. -/
+(`RationalPIVP`) whose designated output converges to `α` with time modulus `modulus`. -/
 structure CertifiedBoundedTimeComputable (d : ℕ) (α : ℝ) where
-  /-- The syntactic polynomial/rational PIVP. -/
-  pivp : PolyPIVP d
+  /-- A polynomial field over ℚ and a rational initial state. -/
+  pivp : RationalPIVP d
   /-- A semantic solution of the associated ODE. -/
-  sol : PIVP.Solution pivp.toPIVP
+  sol : RealIVP.Solution pivp.toRealIVP
   /-- Time modulus. -/
   modulus : TimeModulus
   /-- Boundedness of the trajectory. -/
-  bounded : pivp.toPIVP.IsBounded sol.trajectory
-  /-- Continuity of the trajectory (derivable from Picard construction,
-  materialized as a field so downstream consumers can use it without
-  threading hypotheses). The `PIVP.Solution` bundle only guarantees
-  `HasDerivAt` on `[0, ∞)`; this field extends to global continuity
-  (with an arbitrary continuous extension at `t < 0` compatible with
-  the value at `t = 0`). -/
+  bounded : pivp.toRealIVP.IsBounded sol.trajectory
+  /-- Continuity of the supplied trajectory on the whole real line.
+  The derivative condition in `RealIVP.Solution` applies at every nonnegative time,
+  including the two-sided derivative at zero. It gives no continuity guarantee
+  at negative times. A chosen extension must also respect `convergence` whenever
+  the modulus is negative. A construction that changes the extension can clip
+  its thresholds at zero. -/
   trajectory_continuous : Continuous sol.trajectory
   /-- Convergence to the target with the stated modulus. -/
   convergence : ∀ r : ℕ, ∀ t : ℝ, t > modulus r →
     |sol.trajectory t pivp.output - α| < Real.exp (-(r : ℝ))
 
 /-- [BAC] Def 2.1 + Def 2.3: `α` is computed by a bounded PIVP with ℚ-polynomial field and
-ℚ initial value, with some time modulus. For `α ∈ [0, 1]` such a system can be turned into a
-mass-action CRN with the same limit (`DualRail.btc_to_cbtc_pcd_of_unit_interval`, [BAC] §7);
-the name follows that usage. -/
+ℚ initial value, with some time modulus. This predicate allows signed coordinates.
+For positive targets, `crn_of_certified` in `Ripple.Core.CRNReadout` gives a separate
+mass-action realization with zero initial values and a bound on its modulus. -/
 def IsCRNComputable (α : ℝ) : Prop :=
   ∃ d : ℕ, Nonempty (CertifiedBoundedTimeComputable d α)
 
@@ -109,7 +106,7 @@ def IsPolyTimeComputable (α : ℝ) (n : ℕ) : Prop :=
 noncomputable def CertifiedBoundedTimeComputable.toSemantic
     {d : ℕ} {α : ℝ} (btc : CertifiedBoundedTimeComputable d α) :
     SemanticBTC d α where
-  pivp := btc.pivp.toPIVP
+  pivp := btc.pivp.toRealIVP
   sol := btc.sol
   modulus := btc.modulus
   bounded := btc.bounded
@@ -142,12 +139,12 @@ theorem CertifiedBoundedTimeComputable.to_tendsto {d : ℕ} {α : ℝ}
       Filter.atTop (nhds α) :=
   btc.toSemantic.to_tendsto
 
-/-- [BAC] Def 2.3, the modulus exists: a bounded `PolyPIVP` solution with continuous
+/-- [BAC] Def 2.3, the modulus exists: a bounded `RationalPIVP` solution with continuous
 trajectory whose output converges to `α` is a certified computation of `α`. The modulus is
 read off the limit (for each `r`, a time after which the output is `e^{-r}`-close). -/
 theorem CertifiedBoundedTimeComputable.exists_of_tendsto {d : ℕ} {α : ℝ}
-    (P : PolyPIVP d) (sol : PIVP.Solution P.toPIVP)
-    (hbd : P.toPIVP.IsBounded sol.trajectory) (hcont : Continuous sol.trajectory)
+    (P : RationalPIVP d) (sol : RealIVP.Solution P.toRealIVP)
+    (hbd : P.toRealIVP.IsBounded sol.trajectory) (hcont : Continuous sol.trajectory)
     (hlim : Filter.Tendsto (fun t => sol.trajectory t P.output) Filter.atTop (nhds α)) :
     ∃ btc : CertifiedBoundedTimeComputable d α,
       btc.pivp = P ∧ btc.sol.trajectory = sol.trajectory := by
@@ -165,20 +162,20 @@ theorem CertifiedBoundedTimeComputable.exists_of_tendsto {d : ℕ} {α : ℝ}
     trajectory_continuous := hcont
     convergence := hmod_spec }, rfl, rfl⟩
 
-/-- `IsCRNComputable` from a bounded convergent `PolyPIVP` solution ([BAC] Def 2.3). -/
+/-- `IsCRNComputable` from a bounded convergent `RationalPIVP` solution ([BAC] Def 2.3). -/
 theorem isCRNComputable_of_tendsto {d : ℕ} {α : ℝ}
-    (P : PolyPIVP d) (sol : PIVP.Solution P.toPIVP)
-    (hbd : P.toPIVP.IsBounded sol.trajectory) (hcont : Continuous sol.trajectory)
+    (P : RationalPIVP d) (sol : RealIVP.Solution P.toRealIVP)
+    (hbd : P.toRealIVP.IsBounded sol.trajectory) (hcont : Continuous sol.trajectory)
     (hlim : Filter.Tendsto (fun t => sol.trajectory t P.output) Filter.atTop (nhds α)) :
     IsCRNComputable α := by
   obtain ⟨btc, -, -⟩ := CertifiedBoundedTimeComputable.exists_of_tendsto P sol hbd hcont hlim
   exact ⟨d, ⟨btc⟩⟩
 
-/-- A semantic record whose field, initial value and output are those of a `PolyPIVP` `P`,
+/-- A semantic record whose field, initial value and output are those of a `RationalPIVP` `P`,
 and whose trajectory is continuous, is a certified computation with the same trajectory and
 modulus. The hypotheses carry the whole syntactic content (`hfield` says the field is the
 evaluated ℚ-polynomial field of `P`, `hinit` that the initial value is `P`'s rational one). -/
-noncomputable def SemanticBTC.certify {d : ℕ} {α : ℝ} (b : SemanticBTC d α) (P : PolyPIVP d)
+noncomputable def SemanticBTC.certify {d : ℕ} {α : ℝ} (b : SemanticBTC d α) (P : RationalPIVP d)
     (hfield : ∀ x, P.evalField x = b.pivp.field x)
     (hinit : ∀ i, (P.init i : ℝ) = b.pivp.init i) (hout : P.output = b.pivp.output)
     (hcont : Continuous b.sol.trajectory) : CertifiedBoundedTimeComputable d α where
@@ -202,19 +199,19 @@ noncomputable def SemanticBTC.certify {d : ℕ} {α : ℝ} (b : SemanticBTC d α
     exact b.convergence r t ht
 
 @[simp] theorem SemanticBTC.certify_modulus {d : ℕ} {α : ℝ} (b : SemanticBTC d α)
-    (P : PolyPIVP d) (hfield : ∀ x, P.evalField x = b.pivp.field x)
+    (P : RationalPIVP d) (hfield : ∀ x, P.evalField x = b.pivp.field x)
     (hinit : ∀ i, (P.init i : ℝ) = b.pivp.init i) (hout : P.output = b.pivp.output)
     (hcont : Continuous b.sol.trajectory) :
     (b.certify P hfield hinit hout hcont).modulus = b.modulus := rfl
 
 @[simp] theorem SemanticBTC.certify_pivp {d : ℕ} {α : ℝ} (b : SemanticBTC d α)
-    (P : PolyPIVP d) (hfield : ∀ x, P.evalField x = b.pivp.field x)
+    (P : RationalPIVP d) (hfield : ∀ x, P.evalField x = b.pivp.field x)
     (hinit : ∀ i, (P.init i : ℝ) = b.pivp.init i) (hout : P.output = b.pivp.output)
     (hcont : Continuous b.sol.trajectory) :
     (b.certify P hfield hinit hout hcont).pivp = P := rfl
 
 @[simp] theorem SemanticBTC.certify_trajectory {d : ℕ} {α : ℝ} (b : SemanticBTC d α)
-    (P : PolyPIVP d) (hfield : ∀ x, P.evalField x = b.pivp.field x)
+    (P : RationalPIVP d) (hfield : ∀ x, P.evalField x = b.pivp.field x)
     (hinit : ∀ i, (P.init i : ℝ) = b.pivp.init i) (hout : P.output = b.pivp.output)
     (hcont : Continuous b.sol.trajectory) :
     (b.certify P hfield hinit hout hcont).sol.trajectory = b.sol.trajectory := rfl
@@ -249,8 +246,8 @@ theorem hasDerivAt_clamp_extension {d : ℕ} {F : (Fin d → ℝ) → Fin d → 
 with globally continuous trajectory that agrees with it on `[0, ∞)`. So the
 `trajectory_continuous` field of `CertifiedBoundedTimeComputable` never restricts which numbers
 are computed. -/
-theorem PIVP.Solution.exists_continuous {d : ℕ} {P : PIVP d} (sol : PIVP.Solution P) :
-    ∃ sol' : PIVP.Solution P, Continuous sol'.trajectory ∧
+theorem RealIVP.Solution.exists_continuous {d : ℕ} {P : RealIVP d} (sol : RealIVP.Solution P) :
+    ∃ sol' : RealIVP.Solution P, Continuous sol'.trajectory ∧
       ∀ t, 0 ≤ t → sol'.trajectory t = sol.trajectory t := by
   set y := sol.trajectory with hy_def
   set v := P.field (y 0) with hv_def
@@ -298,12 +295,12 @@ theorem PIVP.Solution.exists_continuous {d : ℕ} {P : PIVP d} (sol : PIVP.Solut
       exact sol.init_cond
     is_solution := hderiv }, hcont, hz_pos⟩
 
-/-- [BAC] Def 2.3 from a bounded `PolyPIVP` solution with a modulus: the certified record, with
-the solution re-chosen on `t < 0` (`PIVP.Solution.exists_continuous`) and the modulus clipped at
+/-- [BAC] Def 2.3 from a bounded `RationalPIVP` solution with a modulus: the certified record, with
+the solution re-chosen on `t < 0` (`RealIVP.Solution.exists_continuous`) and the modulus clipped at
 `0`. -/
 theorem CertifiedBoundedTimeComputable.exists_of_solution {d : ℕ} {α : ℝ}
-    (P : PolyPIVP d) (sol : PIVP.Solution P.toPIVP)
-    (hbd : P.toPIVP.IsBounded sol.trajectory) (modulus : TimeModulus)
+    (P : RationalPIVP d) (sol : RealIVP.Solution P.toRealIVP)
+    (hbd : P.toRealIVP.IsBounded sol.trajectory) (modulus : TimeModulus)
     (hconv : ∀ r : ℕ, ∀ t : ℝ, t > modulus r →
       |sol.trajectory t P.output - α| < Real.exp (-(r : ℝ))) :
     ∃ btc : CertifiedBoundedTimeComputable d α,
@@ -330,17 +327,17 @@ theorem IsRealTimeComputable.isCRNComputable {α : ℝ} (h : IsRealTimeComputabl
   obtain ⟨d, btc, -⟩ := h
   exact ⟨d, ⟨btc⟩⟩
 
-/-! ## Parallel composition of `PolyPIVP`s
+/-! ## Parallel composition of `RationalPIVP`s
 
 The closure constructions of [RTCRN2] Lemmas 5-6 run two systems side by side and add one
 tracker coordinate. On the syntactic side the two fields are renamed into the disjoint union
 `Fin (d₁ + d₂ + 1)`; `parallel_evalField` says that the evaluated field is the pair of
 evaluated fields plus the tracker. -/
 
-namespace PolyPIVP
+namespace RationalPIVP
 
-/-- The semantic field of a `PolyPIVP` is its evaluated polynomial field. -/
-theorem toPIVP_field_eq {d : ℕ} (P : PolyPIVP d) : P.toPIVP.field = P.evalField := rfl
+/-- The semantic field of a `RationalPIVP` is its evaluated polynomial field. -/
+theorem toRealIVP_field_eq {d : ℕ} (P : RationalPIVP d) : P.toRealIVP.field = P.evalField := rfl
 
 /-- Embedding of the first block into `Fin (d₁ + d₂ + 1)`. -/
 def leftEmb (d₁ d₂ : ℕ) (j : Fin d₁) : Fin (d₁ + d₂ + 1) :=
@@ -370,22 +367,22 @@ theorem snoc_append_comp_rightEmb {d₁ d₂ : ℕ} {β : Type*} (x₁ : Fin d�
     (Fin.snoc (Fin.append x₁ x₂) z : Fin (d₁ + d₂ + 1) → β) ∘ rightEmb d₁ d₂ = x₂ :=
   funext fun j => snoc_append_rightEmb x₁ x₂ z j
 
-/-- Two `PolyPIVP`s side by side plus one tracker coordinate with polynomial field `tracker`
+/-- Two `RationalPIVP`s side by side plus one tracker coordinate with polynomial field `tracker`
 and rational initial value `z₀`; the output is the tracker. -/
-noncomputable def parallel {d₁ d₂ : ℕ} (P₁ : PolyPIVP d₁) (P₂ : PolyPIVP d₂)
-    (tracker : MvPolynomial (Fin (d₁ + d₂ + 1)) ℚ) (z₀ : ℚ) : PolyPIVP (d₁ + d₂ + 1) where
+noncomputable def parallel {d₁ d₂ : ℕ} (P₁ : RationalPIVP d₁) (P₂ : RationalPIVP d₂)
+    (tracker : MvPolynomial (Fin (d₁ + d₂ + 1)) ℚ) (z₀ : ℚ) : RationalPIVP (d₁ + d₂ + 1) where
   field := Fin.snoc
     (Fin.append (fun j => MvPolynomial.rename (leftEmb d₁ d₂) (P₁.field j))
       (fun j => MvPolynomial.rename (rightEmb d₁ d₂) (P₂.field j))) tracker
   init := Fin.snoc (Fin.append P₁.init P₂.init) z₀
   output := Fin.last (d₁ + d₂)
 
-@[simp] theorem parallel_output {d₁ d₂ : ℕ} (P₁ : PolyPIVP d₁) (P₂ : PolyPIVP d₂)
+@[simp] theorem parallel_output {d₁ d₂ : ℕ} (P₁ : RationalPIVP d₁) (P₂ : RationalPIVP d₂)
     (tracker : MvPolynomial (Fin (d₁ + d₂ + 1)) ℚ) (z₀ : ℚ) :
     (parallel P₁ P₂ tracker z₀).output = Fin.last (d₁ + d₂) := rfl
 
 /-- The evaluated field of `parallel` on a joined state. -/
-theorem parallel_evalField {d₁ d₂ : ℕ} (P₁ : PolyPIVP d₁) (P₂ : PolyPIVP d₂)
+theorem parallel_evalField {d₁ d₂ : ℕ} (P₁ : RationalPIVP d₁) (P₂ : RationalPIVP d₂)
     (tracker : MvPolynomial (Fin (d₁ + d₂ + 1)) ℚ) (z₀ : ℚ)
     (x₁ : Fin d₁ → ℝ) (x₂ : Fin d₂ → ℝ) (z : ℝ) :
     (parallel P₁ P₂ tracker z₀).evalField (Fin.snoc (Fin.append x₁ x₂) z) =
@@ -402,19 +399,19 @@ theorem parallel_evalField {d₁ d₂ : ℕ} (P₁ : PolyPIVP d₁) (P₂ : Poly
         MvPolynomial.eval₂_rename, snoc_append_comp_rightEmb]
 
 /-- The real initial value of `parallel` is the joined initial value. -/
-theorem parallel_toPIVP_init {d₁ d₂ : ℕ} (P₁ : PolyPIVP d₁) (P₂ : PolyPIVP d₂)
+theorem parallel_toRealIVP_init {d₁ d₂ : ℕ} (P₁ : RationalPIVP d₁) (P₂ : RationalPIVP d₂)
     (tracker : MvPolynomial (Fin (d₁ + d₂ + 1)) ℚ) (z₀ : ℚ) :
-    (parallel P₁ P₂ tracker z₀).toPIVP.init =
-      (Fin.snoc (Fin.append P₁.toPIVP.init P₂.toPIVP.init) (z₀ : ℝ) :
+    (parallel P₁ P₂ tracker z₀).toRealIVP.init =
+      (Fin.snoc (Fin.append P₁.toRealIVP.init P₂.toRealIVP.init) (z₀ : ℝ) :
         Fin (d₁ + d₂ + 1) → ℝ) := by
   funext i
   refine Fin.lastCases ?_ (fun j => ?_) i
-  · simp only [toPIVP_init, parallel, Fin.snoc_last]
+  · simp only [toRealIVP_init, parallel, Fin.snoc_last]
   · refine Fin.addCases (fun j₁ => ?_) (fun j₂ => ?_) j
-    · simp only [toPIVP_init, parallel, Fin.snoc_castSucc, Fin.append_left]
-    · simp only [toPIVP_init, parallel, Fin.snoc_castSucc, Fin.append_right]
+    · simp only [toRealIVP_init, parallel, Fin.snoc_castSucc, Fin.append_left]
+    · simp only [toRealIVP_init, parallel, Fin.snoc_castSucc, Fin.append_right]
 
-end PolyPIVP
+end RationalPIVP
 
 /-- The joined trajectory of two continuous trajectories and a continuous tracker is
 continuous. -/
@@ -442,9 +439,9 @@ theorem exists_add {d₁ d₂ : ℕ} {α β : ℝ} (c₁ : CertifiedBoundedTimeC
     ∃ c : CertifiedBoundedTimeComputable (d₁ + d₂ + 1) (α + β),
       ∀ r, c.modulus r = max (c₁.modulus (r + 1)) (c₂.modulus (r + 1)) := by
   refine ⟨{
-    pivp := PolyPIVP.parallel c₁.pivp c₂.pivp
-      (MvPolynomial.rename (PolyPIVP.leftEmb d₁ d₂) (c₁.pivp.field c₁.pivp.output) +
-        MvPolynomial.rename (PolyPIVP.rightEmb d₁ d₂) (c₂.pivp.field c₂.pivp.output))
+    pivp := RationalPIVP.parallel c₁.pivp c₂.pivp
+      (MvPolynomial.rename (RationalPIVP.leftEmb d₁ d₂) (c₁.pivp.field c₁.pivp.output) +
+        MvPolynomial.rename (RationalPIVP.rightEmb d₁ d₂) (c₂.pivp.field c₂.pivp.output))
       (c₁.pivp.init c₁.pivp.output + c₂.pivp.init c₂.pivp.output)
     sol := {
       trajectory := fun t =>
@@ -457,17 +454,17 @@ theorem exists_add {d₁ d₂ : ℕ} {α β : ℝ} (c₁ : CertifiedBoundedTimeC
     trajectory_continuous := ?_
     convergence := ?_ }, fun r => rfl⟩
   · -- initial value
-    simp only [PolyPIVP.parallel_toPIVP_init, c₁.sol.init_cond, c₂.sol.init_cond,
-      PolyPIVP.toPIVP_init, Rat.cast_add]
+    simp only [RationalPIVP.parallel_toRealIVP_init, c₁.sol.init_cond, c₂.sol.init_cond,
+      RationalPIVP.toRealIVP_init, Rat.cast_add]
   · -- the ODE
     intro t ht
     have hd₁ := hasDerivAt_pi.mp (c₁.sol.is_solution t ht)
     have hd₂ := hasDerivAt_pi.mp (c₂.sol.is_solution t ht)
-    simp only [PolyPIVP.toPIVP_field_eq, PolyPIVP.parallel_evalField]
+    simp only [RationalPIVP.toRealIVP_field_eq, RationalPIVP.parallel_evalField]
     refine hasDerivAt_pi.mpr fun i => ?_
     refine Fin.lastCases ?_ (fun j => ?_) i
     · simp only [Fin.snoc_last, MvPolynomial.eval₂_add, MvPolynomial.eval₂_rename,
-        PolyPIVP.snoc_append_comp_leftEmb, PolyPIVP.snoc_append_comp_rightEmb]
+        RationalPIVP.snoc_append_comp_leftEmb, RationalPIVP.snoc_append_comp_rightEmb]
       exact (hd₁ c₁.pivp.output).add (hd₂ c₂.pivp.output)
     · refine Fin.addCases (fun j₁ => ?_) (fun j₂ => ?_) j
       · simp only [Fin.snoc_castSucc, Fin.append_left]
@@ -509,7 +506,7 @@ theorem exists_add {d₁ d₂ : ℕ} {α β : ℝ} (c₁ : CertifiedBoundedTimeC
         ((continuous_apply c₂.pivp.output).comp c₂.trajectory_continuous))
   · -- Convergence: triangle inequality + 2e^{-(r+1)} ≤ e^{-r}
     intro r t ht
-    simp only [PolyPIVP.parallel_output, Fin.snoc_last]
+    simp only [RationalPIVP.parallel_output, Fin.snoc_last]
     have ht₁ : t > c₁.modulus (r + 1) := lt_of_le_of_lt (le_max_left _ _) ht
     have ht₂ : t > c₂.modulus (r + 1) := lt_of_le_of_lt (le_max_right _ _) ht
     have hc₁ := c₁.convergence (r + 1) t ht₁
@@ -562,11 +559,11 @@ theorem exists_mul {d₁ d₂ : ℕ} {α β : ℝ} (c₁ : CertifiedBoundedTimeC
     have := norm_le_pi_norm (c₂.sol.trajectory t) c₂.pivp.output
     rw [Real.norm_eq_abs] at this; linarith [hb₂ t ht]
   refine ⟨{
-    pivp := PolyPIVP.parallel c₁.pivp c₂.pivp
-      (MvPolynomial.rename (PolyPIVP.leftEmb d₁ d₂) (c₁.pivp.field c₁.pivp.output) *
-          MvPolynomial.X (PolyPIVP.rightEmb d₁ d₂ c₂.pivp.output) +
-        MvPolynomial.X (PolyPIVP.leftEmb d₁ d₂ c₁.pivp.output) *
-          MvPolynomial.rename (PolyPIVP.rightEmb d₁ d₂) (c₂.pivp.field c₂.pivp.output))
+    pivp := RationalPIVP.parallel c₁.pivp c₂.pivp
+      (MvPolynomial.rename (RationalPIVP.leftEmb d₁ d₂) (c₁.pivp.field c₁.pivp.output) *
+          MvPolynomial.X (RationalPIVP.rightEmb d₁ d₂ c₂.pivp.output) +
+        MvPolynomial.X (RationalPIVP.leftEmb d₁ d₂ c₁.pivp.output) *
+          MvPolynomial.rename (RationalPIVP.rightEmb d₁ d₂) (c₂.pivp.field c₂.pivp.output))
       (c₁.pivp.init c₁.pivp.output * c₂.pivp.init c₂.pivp.output)
     sol := {
       trajectory := fun t =>
@@ -579,19 +576,19 @@ theorem exists_mul {d₁ d₂ : ℕ} {α β : ℝ} (c₁ : CertifiedBoundedTimeC
     trajectory_continuous := ?_
     convergence := ?_ }, K, fun r => rfl⟩
   · -- initial value
-    simp only [PolyPIVP.parallel_toPIVP_init, c₁.sol.init_cond, c₂.sol.init_cond,
-      PolyPIVP.toPIVP_init, Rat.cast_mul]
+    simp only [RationalPIVP.parallel_toRealIVP_init, c₁.sol.init_cond, c₂.sol.init_cond,
+      RationalPIVP.toRealIVP_init, Rat.cast_mul]
   · -- the ODE (product rule)
     intro t ht
     have hd₁ := hasDerivAt_pi.mp (c₁.sol.is_solution t ht)
     have hd₂ := hasDerivAt_pi.mp (c₂.sol.is_solution t ht)
-    simp only [PolyPIVP.toPIVP_field_eq, PolyPIVP.parallel_evalField]
+    simp only [RationalPIVP.toRealIVP_field_eq, RationalPIVP.parallel_evalField]
     refine hasDerivAt_pi.mpr fun i => ?_
     refine Fin.lastCases ?_ (fun j => ?_) i
     · simp only [Fin.snoc_last, MvPolynomial.eval₂_add, MvPolynomial.eval₂_mul,
-        MvPolynomial.eval₂_X, MvPolynomial.eval₂_rename, PolyPIVP.snoc_append_comp_leftEmb,
-        PolyPIVP.snoc_append_comp_rightEmb, PolyPIVP.snoc_append_leftEmb,
-        PolyPIVP.snoc_append_rightEmb]
+        MvPolynomial.eval₂_X, MvPolynomial.eval₂_rename, RationalPIVP.snoc_append_comp_leftEmb,
+        RationalPIVP.snoc_append_comp_rightEmb, RationalPIVP.snoc_append_leftEmb,
+        RationalPIVP.snoc_append_rightEmb]
       exact (hd₁ c₁.pivp.output).mul (hd₂ c₂.pivp.output)
     · refine Fin.addCases (fun j₁ => ?_) (fun j₂ => ?_) j
       · simp only [Fin.snoc_castSucc, Fin.append_left]
@@ -628,7 +625,7 @@ theorem exists_mul {d₁ d₂ : ℕ} {α β : ℝ} (c₁ : CertifiedBoundedTimeC
         ((continuous_apply c₂.pivp.output).comp c₂.trajectory_continuous))
   · -- Convergence: three-term decomposition + modulus shift by K
     intro r t ht
-    simp only [PolyPIVP.parallel_output, Fin.snoc_last]
+    simp only [RationalPIVP.parallel_output, Fin.snoc_last]
     have ht_pos : 0 < t := lt_of_le_of_lt (le_max_left 0 _) ht
     have ht₁ : t > c₁.modulus (r + K) :=
       lt_of_le_of_lt (le_trans (le_max_left _ _) (le_max_right 0 _)) ht
@@ -783,7 +780,7 @@ theorem realtime_rat_const (q : ℚ) :
         init_cond := by
           ext i
           fin_cases i
-          simp [PolyPIVP.toPIVP]
+          simp [RationalPIVP.toRealIVP]
         is_solution := fun t _ => by
           change HasDerivAt (fun _ : ℝ => ![(q : ℝ)])
             (fun _ : Fin 1 => MvPolynomial.eval₂ (Rat.castHom ℝ) ![(q : ℝ)] 0) t
@@ -1408,21 +1405,21 @@ private theorem realtime_field_inv_pos {α : ℝ} (hα_pos : 0 < α)
       trajectory := fun t => Fin.snoc (btc.sol.trajectory t) (x t)
       init_cond := by
         ext i; refine Fin.lastCases ?_ (fun j => ?_) i
-        · simp only [Fin.snoc_last, PolyPIVP.toPIVP_init, Rat.cast_zero]; exact hx_zero
-        · simp only [Fin.snoc_castSucc, PolyPIVP.toPIVP_init]
+        · simp only [Fin.snoc_last, RationalPIVP.toRealIVP_init, Rat.cast_zero]; exact hx_zero
+        · simp only [Fin.snoc_castSucc, RationalPIVP.toRealIVP_init]
           have h0 := congr_fun btc.sol.init_cond j
-          simp only [PolyPIVP.toPIVP_init] at h0
+          simp only [RationalPIVP.toRealIVP_init] at h0
           exact h0
       is_solution := fun t ht => by
         rw [hasDerivAt_pi]
         refine Fin.lastCases ?_ (fun j => ?_)
         · -- Last component: d/dt x(t) = 1 - f(t)·x(t)
-          simp only [PolyPIVP.toPIVP_field_eq, PolyPIVP.evalField, Fin.snoc_last,
+          simp only [RationalPIVP.toRealIVP_field_eq, RationalPIVP.evalField, Fin.snoc_last,
             MvPolynomial.eval₂_sub, MvPolynomial.eval₂_one, MvPolynomial.eval₂_mul,
             MvPolynomial.eval₂_X, Fin.snoc_castSucc]
           have := hx_hd t; rw [hg_eq t ht] at this; exact this
         · -- Original PIVP components
-          simp only [PolyPIVP.toPIVP_field_eq, PolyPIVP.evalField, Fin.snoc_castSucc,
+          simp only [RationalPIVP.toRealIVP_field_eq, RationalPIVP.evalField, Fin.snoc_castSucc,
             MvPolynomial.eval₂_rename, Fin.snoc_comp_castSucc]
           exact (hasDerivAt_pi.mp (btc.sol.is_solution t ht)) j }
     modulus := fun r =>
@@ -1643,5 +1640,24 @@ theorem realtime_field_sub {α β : ℝ} (ha : IsRealTimeComputable α)
   have : α - β = α + (-β) := sub_eq_add_neg α β
   rw [this]
   exact realtime_field_add ha (realtime_field_neg hb)
+
+/-- The real-time computable numbers form a subfield of `ℝ` ([RTCRN1] Theorem 4.9).
+  The paper states this for its class of chemical reaction networks. Here the class
+  consists of the certified computations with a linear modulus, which
+  `isRealTimeComputable_iff_rtgpac` (`Ripple.Core.RealTimeGPAC`) identifies with the
+  real-time GPAC class of [RTCRN2]. The proof combines the rational constants with the
+  closure lemmas above; the inverse of `0` is `0`, a rational constant. -/
+theorem realtime_subfield :
+    ∃ K : Subfield ℝ, (K : Set ℝ) = {α : ℝ | IsRealTimeComputable α} :=
+  ⟨{ carrier := {α : ℝ | IsRealTimeComputable α}
+     zero_mem' := by simpa using realtime_rat_const 0
+     one_mem' := by simpa using realtime_rat_const 1
+     add_mem' := fun ha hb => realtime_field_add ha hb
+     mul_mem' := fun ha hb => realtime_field_mul ha hb
+     neg_mem' := fun ha => realtime_field_neg ha
+     inv_mem' := fun x hx => by
+       by_cases hx0 : x = 0
+       · simpa [hx0] using realtime_rat_const 0
+       · exact realtime_field_inv hx0 hx }, rfl⟩
 
 end Ripple

@@ -6,7 +6,7 @@
 
   Stage 1 content (this file):
     - Existence of d via the intermediate value theorem on cos(x) − x.
-    - A 3-dim syntactic `PolyPIVP` with state (x, Y, Z), semantically
+    - A 3-dim syntactic `RationalPIVP` with state (x, Y, Z), semantically
       (x(t), cos(x(t)), sin(x(t))):
         x' = Y − x
         Y' = Z · (x − Y)                      [= −sin(x)·(Y−x)]
@@ -110,7 +110,7 @@ lemma dottieNumber_le_one : dottieNumber ≤ 1 := le_of_lt dottieNumber_lt_one
 
 open MvPolynomial in
 /-- The syntactic polynomial PIVP for the Dottie number. -/
-noncomputable def dottiePolyPIVP : Ripple.PolyPIVP 3 where
+noncomputable def dottiePolyPIVP : Ripple.RationalPIVP 3 where
   field := fun i =>
     match i with
     | ⟨0, _⟩ => X (1 : Fin 3) - X 0
@@ -121,7 +121,7 @@ noncomputable def dottiePolyPIVP : Ripple.PolyPIVP 3 where
   output := 0
 
 /-- The semantic PIVP obtained from `dottiePolyPIVP`. -/
-noncomputable def dottiePIVP : Ripple.PIVP 3 := dottiePolyPIVP.toPIVP
+noncomputable def dottiePIVP : Ripple.RealIVP 3 := dottiePolyPIVP.toRealIVP
 
 /-! ## The scalar ODE  x' = cos(x) − x , x(0) = 0 -/
 
@@ -550,7 +550,7 @@ lemma dottieTrajectory_hasDerivAt (t : ℝ) (ht : 0 ≤ t) :
     have hfield : dottiePIVP.field (dottieTrajectory t) 0 =
         Real.cos x - x := by
       show dottiePolyPIVP.evalField (dottieTrajectory t) 0 = Real.cos x - x
-      unfold PolyPIVP.evalField
+      unfold RationalPIVP.evalField
       simp [dottiePolyPIVP, dottieTrajectory, hx_def]
     rw [hfield]
     show HasDerivAt (fun s => dottieTrajectory s 0) (Real.cos x - x) t
@@ -565,7 +565,7 @@ lemma dottieTrajectory_hasDerivAt (t : ℝ) (ht : 0 ≤ t) :
         Real.sin x * x - Real.sin x * Real.cos x := by
       show dottiePolyPIVP.evalField (dottieTrajectory t) 1 =
         Real.sin x * x - Real.sin x * Real.cos x
-      unfold PolyPIVP.evalField
+      unfold RationalPIVP.evalField
       simp [dottiePolyPIVP, dottieTrajectory, hx_def]
     rw [hfield]
     have h1 : HasDerivAt (fun s => Real.cos (dottieScalarSol s))
@@ -585,7 +585,7 @@ lemma dottieTrajectory_hasDerivAt (t : ℝ) (ht : 0 ≤ t) :
         Real.cos x * Real.cos x - Real.cos x * x := by
       show dottiePolyPIVP.evalField (dottieTrajectory t) 2 =
         Real.cos x * Real.cos x - Real.cos x * x
-      unfold PolyPIVP.evalField
+      unfold RationalPIVP.evalField
       simp [dottiePolyPIVP, dottieTrajectory, hx_def]
     rw [hfield]
     have h1 : HasDerivAt (fun s => Real.sin (dottieScalarSol s))
@@ -620,15 +620,15 @@ lemma dottieTrajectory_bounded :
     have : |Real.sin (dottieScalarSol t)| ≤ 1 := Real.abs_sin_le_one _
     linarith
 
-/-- The `PIVP.Solution` bundle. -/
-noncomputable def dottieSolution : Ripple.PIVP.Solution dottiePIVP where
+/-- The `RealIVP.Solution` bundle. -/
+noncomputable def dottieSolution : Ripple.RealIVP.Solution dottiePIVP where
   trajectory := dottieTrajectory
   init_cond := by
     show dottieTrajectory 0 = dottiePIVP.init
     rw [dottieTrajectory_zero]
-    show _ = dottiePolyPIVP.toPIVP.init
+    show _ = dottiePolyPIVP.toRealIVP.init
     ext i
-    fin_cases i <;> simp [dottiePolyPIVP, PolyPIVP.toPIVP]
+    fin_cases i <;> simp [dottiePolyPIVP, RationalPIVP.toRealIVP]
   is_solution := dottieTrajectory_hasDerivAt
 
 /-- Convergence: `|x(t) - dottieNumber| ≤ dottieNumber * exp(-t)`. -/

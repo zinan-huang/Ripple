@@ -3,7 +3,7 @@
 
   The balance equation (5) of a PLPP is a ℚ-quadratic polynomial field
   (`PLPPTransitions.balancePoly`). Adding one readout species `w = Σ_{i ∈ M} xᵢ` (whose field is
-  the sum of the marked balance polynomials) gives a `PolyPIVP` with rational initial value,
+  the sum of the marked balance polynomials) gives a `RationalPIVP` with rational initial value,
   bounded by the simplex, whose output tends to `ν`. So every PLPP-computable (hence every
   LPP-computable) number is `IsCRNComputable` ([BAC] Def 2.1 + 2.3), and a modulus for the
   marked fraction is a modulus for the certified computation.
@@ -42,8 +42,8 @@ noncomputable def initQ (i : Fin c.n) : ℚ := (c.comp.init_rational i).choose
 theorem initQ_spec (i : Fin c.n) : c.comp.sol 0 i = (c.initQ i : ℝ) :=
   (c.comp.init_rational i).choose_spec
 
-/-- The balance equation plus a readout species for the marked fraction, as a `PolyPIVP`. -/
-noncomputable def readoutPIVP : PolyPIVP (c.n + 1) where
+/-- The balance equation plus a readout species for the marked fraction, as a `RationalPIVP`. -/
+noncomputable def readoutPIVP : RationalPIVP (c.n + 1) where
   field := Fin.snoc (fun r => rename Fin.castSucc (c.tr.balancePoly r))
     (∑ k ∈ c.marked, rename Fin.castSucc (c.tr.balancePoly k))
   init := Fin.snoc c.initQ (∑ k ∈ c.marked, c.initQ k)
@@ -54,33 +54,33 @@ noncomputable def readoutTraj (t : ℝ) : Fin (c.n + 1) → ℝ :=
   Fin.snoc (c.comp.sol t) (∑ k ∈ c.marked, c.comp.sol t k)
 
 /-- `readoutTraj` solves `readoutPIVP` on `[0, ∞)`. -/
-noncomputable def readoutSolution : PIVP.Solution c.readoutPIVP.toPIVP where
+noncomputable def readoutSolution : RealIVP.Solution c.readoutPIVP.toRealIVP where
   trajectory := c.readoutTraj
   init_cond := by
     funext i
     refine Fin.lastCases ?_ (fun j => ?_) i
-    · simp only [readoutTraj, readoutPIVP, PolyPIVP.toPIVP_init, Fin.snoc_last, Rat.cast_sum,
+    · simp only [readoutTraj, readoutPIVP, RationalPIVP.toRealIVP_init, Fin.snoc_last, Rat.cast_sum,
         c.initQ_spec]
-    · simp only [readoutTraj, readoutPIVP, PolyPIVP.toPIVP_init, Fin.snoc_castSucc,
+    · simp only [readoutTraj, readoutPIVP, RationalPIVP.toRealIVP_init, Fin.snoc_castSucc,
         c.initQ_spec]
   is_solution := fun t ht => by
     have hd := hasDerivAt_pi.mp (c.comp.ode t ht)
-    rw [PolyPIVP.toPIVP_field_eq]
+    rw [RationalPIVP.toRealIVP_field_eq]
     refine hasDerivAt_pi.mpr fun i => ?_
     refine Fin.lastCases ?_ (fun j => ?_) i
-    · simp only [readoutTraj, readoutPIVP, PolyPIVP.evalField, Fin.snoc_last,
+    · simp only [readoutTraj, readoutPIVP, RationalPIVP.evalField, Fin.snoc_last,
         MvPolynomial.eval₂_sum, MvPolynomial.eval₂_rename, Fin.snoc_comp_castSucc,
         PLPPTransitions.eval_balancePoly]
       have h := HasDerivAt.sum (u := c.marked) (fun k _ => hd k)
       convert h using 1
       funext s
       simp
-    · simp only [readoutTraj, readoutPIVP, PolyPIVP.evalField, Fin.snoc_castSucc,
+    · simp only [readoutTraj, readoutPIVP, RationalPIVP.evalField, Fin.snoc_castSucc,
         MvPolynomial.eval₂_rename, Fin.snoc_comp_castSucc, PLPPTransitions.eval_balancePoly]
       exact hd j
 
 theorem readoutSolution_bounded :
-    c.readoutPIVP.toPIVP.IsBounded c.readoutSolution.trajectory := by
+    c.readoutPIVP.toRealIVP.IsBounded c.readoutSolution.trajectory := by
   refine ⟨2, two_pos, fun t ht => ?_⟩
   have hsimp := c.comp.simplex t ht
   have hnn := c.comp.nonneg t ht

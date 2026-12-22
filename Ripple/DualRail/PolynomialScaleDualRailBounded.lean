@@ -12,7 +12,7 @@
       u_j' = p̂⁺_j − u_j·v_j·(p̂⁺_j + p̂⁻_j)
       v_j' = p̂⁻_j − u_j·v_j·(p̂⁺_j + p̂⁻_j)
 
-    with zero initial data admits a `PIVP.Solution` whose trajectories
+    with zero initial data admits a `RealIVP.Solution` whose trajectories
     are non-negative, bounded, and satisfy the dual-rail identity
     `u_j(t) − v_j(t) = y_j(t)` where `y` is the original trajectory.
 
@@ -99,14 +99,14 @@ where the positive/negative parts are evaluated at `w`. -/
 theorem polynomialScaleDualRail_field_u {d : ℕ} [NeZero d]
     (p : Fin d → MvPolynomial (Fin d) ℚ) (j : Fin d)
     (w : Fin (2 * d) → ℝ) :
-    (polynomialScaleDualRail d p).toPIVP.field w ⟨2 * j.val, by omega⟩
+    (polynomialScaleDualRail d p).toRealIVP.field w ⟨2 * j.val, by omega⟩
       = (dualRailPosPart d p j).eval₂ (Rat.castHom ℝ) w
         - w ⟨2 * j.val, by omega⟩ * w ⟨2 * j.val + 1, by omega⟩
           * ((dualRailPosPart d p j).eval₂ (Rat.castHom ℝ) w
               + (dualRailNegPart d p j).eval₂ (Rat.castHom ℝ) w) := by
   -- Evaluate the polynomial at the state vector and simplify the `if`.
   show (polynomialScaleDualRail d p).evalField w ⟨2 * j.val, by omega⟩ = _
-  unfold PolyPIVP.evalField polynomialScaleDualRail
+  unfold RationalPIVP.evalField polynomialScaleDualRail
   -- The field component for k = ⟨2j, _⟩: k.val = 2j so k.val % 2 = 0 and k.val / 2 = j.
   have hk_mod : (2 * j.val) % 2 = 0 := by omega
   have hk_div : (2 * j.val) / 2 = j.val := by omega
@@ -135,13 +135,13 @@ theorem polynomialScaleDualRail_field_u {d : ℕ} [NeZero d]
 theorem polynomialScaleDualRail_field_v {d : ℕ} [NeZero d]
     (p : Fin d → MvPolynomial (Fin d) ℚ) (j : Fin d)
     (w : Fin (2 * d) → ℝ) :
-    (polynomialScaleDualRail d p).toPIVP.field w ⟨2 * j.val + 1, by omega⟩
+    (polynomialScaleDualRail d p).toRealIVP.field w ⟨2 * j.val + 1, by omega⟩
       = (dualRailNegPart d p j).eval₂ (Rat.castHom ℝ) w
         - w ⟨2 * j.val, by omega⟩ * w ⟨2 * j.val + 1, by omega⟩
           * ((dualRailPosPart d p j).eval₂ (Rat.castHom ℝ) w
               + (dualRailNegPart d p j).eval₂ (Rat.castHom ℝ) w) := by
   show (polynomialScaleDualRail d p).evalField w ⟨2 * j.val + 1, by omega⟩ = _
-  unfold PolyPIVP.evalField polynomialScaleDualRail
+  unfold RationalPIVP.evalField polynomialScaleDualRail
   have hk_mod : (2 * j.val + 1) % 2 = 1 := by omega
   have hk_mod_ne : ¬ (2 * j.val + 1) % 2 = 0 := by omega
   have hk_div : (2 * j.val + 1) / 2 = j.val := by omega
@@ -198,7 +198,7 @@ private lemma dna25_sum_has_deriv {d : ℕ} [NeZero d]
     (p : Fin d → MvPolynomial (Fin d) ℚ) (j : Fin d)
     {T : ℝ} (y : ℝ → Fin (2 * d) → ℝ)
     (h_deriv : ∀ t ∈ Set.Ico (0 : ℝ) T,
-      HasDerivAt y ((polynomialScaleDualRail d p).toPIVP.field (y t)) t) :
+      HasDerivAt y ((polynomialScaleDualRail d p).toRealIVP.field (y t)) t) :
     ∀ t ∈ Set.Ico (0 : ℝ) T,
       HasDerivAt (fun s => y s ⟨2 * j.val, by omega⟩ + y s ⟨2 * j.val + 1, by omega⟩)
         (((dualRailPosPart d p j).eval₂ (Rat.castHom ℝ) (y t)
@@ -208,7 +208,7 @@ private lemma dna25_sum_has_deriv {d : ℕ} [NeZero d]
   have hy_t := h_deriv t ht
   have hy_coord : ∀ k : Fin (2 * d),
       HasDerivAt (fun s => y s k)
-        ((polynomialScaleDualRail d p).toPIVP.field (y t) k) t :=
+        ((polynomialScaleDualRail d p).toRealIVP.field (y t) k) t :=
     hasDerivAt_pi.mp hy_t
   have h_u := hy_coord ⟨2 * j.val, by omega⟩
   have h_v := hy_coord ⟨2 * j.val + 1, by omega⟩
@@ -217,8 +217,8 @@ private lemma dna25_sum_has_deriv {d : ℕ} [NeZero d]
   have h_u_id := polynomialScaleDualRail_field_u p j (y t)
   have h_v_id := polynomialScaleDualRail_field_v p j (y t)
   have h_target :
-      (polynomialScaleDualRail d p).toPIVP.field (y t) ⟨2 * j.val, by omega⟩
-        + (polynomialScaleDualRail d p).toPIVP.field (y t) ⟨2 * j.val + 1, by omega⟩
+      (polynomialScaleDualRail d p).toRealIVP.field (y t) ⟨2 * j.val, by omega⟩
+        + (polynomialScaleDualRail d p).toRealIVP.field (y t) ⟨2 * j.val + 1, by omega⟩
       = ((dualRailPosPart d p j).eval₂ (Rat.castHom ℝ) (y t)
           + (dualRailNegPart d p j).eval₂ (Rat.castHom ℝ) (y t))
         * (1 - 2 * y t ⟨2 * j.val, by omega⟩ * y t ⟨2 * j.val + 1, by omega⟩) := by
@@ -245,7 +245,7 @@ private theorem dna25_apriori_bound {d : ℕ} [NeZero d] {α : ℝ}
     (T : ℝ) (hT : 0 < T) (y : ℝ → Fin (2 * d) → ℝ)
     (hy0 : y 0 = fun _ => 0)
     (h_deriv : ∀ t ∈ Set.Ico (0 : ℝ) T,
-      HasDerivAt y ((polynomialScaleDualRail d p).toPIVP.field (y t)) t) :
+      HasDerivAt y ((polynomialScaleDualRail d p).toRealIVP.field (y t)) t) :
     ∀ t ∈ Set.Ico (0 : ℝ) T, ‖y t‖ ≤ M := by
   -- Key abbreviations.
   set σMax : ℝ := Real.sqrt (2 + β ^ 2) with hσMax_def
@@ -258,8 +258,8 @@ private theorem dna25_apriori_bound {d : ℕ} [NeZero d] {α : ℝ}
   have hpcd : PolyCRNDecomposition (2 * d) (polynomialScaleDualRail d p) :=
     polynomialScaleDualRail_pcd d p
   have h_crn : IsCRNImplementable (2 * d)
-      (polynomialScaleDualRail d p).toPIVP.field := hpcd.toIsCRNImplementable
-  have h_lip := polyPIVP_field_locally_lipschitz (polynomialScaleDualRail d p)
+      (polynomialScaleDualRail d p).toRealIVP.field := hpcd.toIsCRNImplementable
+  have h_lip := RationalPIVP.field_locally_lipschitz (polynomialScaleDualRail d p)
   -- Step 1: non-negativity on [0, T).
   have h_init_nn : ∀ i : Fin (2 * d), 0 ≤ y 0 i := by
     intro i; rw [hy0]
@@ -270,20 +270,20 @@ private theorem dna25_apriori_bound {d : ℕ} [NeZero d] {α : ℝ}
   -- btc.sol, with the same initial condition; apply ODE uniqueness.
   set w : ℝ → Fin d → ℝ :=
     fun t j => y t ⟨2 * j.val, by omega⟩ - y t ⟨2 * j.val + 1, by omega⟩ with hw_def
-  -- Define the 1-dim-level polynomial field as a PolyPIVP.
-  let P : PolyPIVP d :=
+  -- Define the 1-dim-level polynomial field as a RationalPIVP.
+  let P : RationalPIVP d :=
     { field := p, init := fun _ => 0, output := ⟨0, (NeZero.pos d)⟩ }
   have hP_field : ∀ v : Fin d → ℝ,
-      P.toPIVP.field v = fun j => (p j).eval₂ (Rat.castHom ℝ) v := by
+      P.toRealIVP.field v = fun j => (p j).eval₂ (Rat.castHom ℝ) v := by
     intro v; funext j; rfl
   -- w has the expected derivative on [0, T).
   have hw_deriv : ∀ t ∈ Set.Ico (0 : ℝ) T,
-      HasDerivAt w (P.toPIVP.field (w t)) t := by
+      HasDerivAt w (P.toRealIVP.field (w t)) t := by
     intro t ht
     have hy_t := h_deriv t ht
     have hy_coord : ∀ k : Fin (2 * d),
         HasDerivAt (fun s => y s k)
-          ((polynomialScaleDualRail d p).toPIVP.field (y t) k) t :=
+          ((polynomialScaleDualRail d p).toRealIVP.field (y t) k) t :=
       hasDerivAt_pi.mp hy_t
     rw [hasDerivAt_pi]
     intro j
@@ -291,26 +291,26 @@ private theorem dna25_apriori_bound {d : ℕ} [NeZero d] {α : ℝ}
     have h_v := hy_coord ⟨2 * j.val + 1, by omega⟩
     have h_diff :
         HasDerivAt (fun s => y s ⟨2 * j.val, by omega⟩ - y s ⟨2 * j.val + 1, by omega⟩)
-          ((polynomialScaleDualRail d p).toPIVP.field (y t) ⟨2 * j.val, by omega⟩
-            - (polynomialScaleDualRail d p).toPIVP.field (y t) ⟨2 * j.val + 1, by omega⟩) t :=
+          ((polynomialScaleDualRail d p).toRealIVP.field (y t) ⟨2 * j.val, by omega⟩
+            - (polynomialScaleDualRail d p).toRealIVP.field (y t) ⟨2 * j.val + 1, by omega⟩) t :=
       h_u.sub h_v
     have h_u_id := polynomialScaleDualRail_field_u p j (y t)
     have h_v_id := polynomialScaleDualRail_field_v p j (y t)
     have h_sub_id :
-        (polynomialScaleDualRail d p).toPIVP.field (y t) ⟨2 * j.val, by omega⟩
-          - (polynomialScaleDualRail d p).toPIVP.field (y t) ⟨2 * j.val + 1, by omega⟩
+        (polynomialScaleDualRail d p).toRealIVP.field (y t) ⟨2 * j.val, by omega⟩
+          - (polynomialScaleDualRail d p).toRealIVP.field (y t) ⟨2 * j.val + 1, by omega⟩
         = (dualRailPosPart d p j).eval₂ (Rat.castHom ℝ) (y t)
           - (dualRailNegPart d p j).eval₂ (Rat.castHom ℝ) (y t) := by
       rw [h_u_id, h_v_id]; ring
     have h_alg := dualRailPos_sub_dualRailNeg_eval d p j (y t)
     have h_target :
-        (polynomialScaleDualRail d p).toPIVP.field (y t) ⟨2 * j.val, by omega⟩
-          - (polynomialScaleDualRail d p).toPIVP.field (y t) ⟨2 * j.val + 1, by omega⟩
+        (polynomialScaleDualRail d p).toRealIVP.field (y t) ⟨2 * j.val, by omega⟩
+          - (polynomialScaleDualRail d p).toRealIVP.field (y t) ⟨2 * j.val + 1, by omega⟩
         = (p j).eval₂ (Rat.castHom ℝ) (w t) := by
       rw [h_sub_id, h_alg]
     rw [h_target] at h_diff
-    show HasDerivAt (fun s => w s j) (P.toPIVP.field (w t) j) t
-    have hPf : P.toPIVP.field (w t) j = (p j).eval₂ (Rat.castHom ℝ) (w t) := rfl
+    show HasDerivAt (fun s => w s j) (P.toRealIVP.field (w t) j) t
+    have hPf : P.toRealIVP.field (w t) j = (p j).eval₂ (Rat.castHom ℝ) (w t) := rfl
     rw [hPf]
     convert h_diff using 1
   have hw_init : w 0 = fun _ => 0 := by
@@ -319,11 +319,11 @@ private theorem dna25_apriori_bound {d : ℕ} [NeZero d] {α : ℝ}
     rw [hy0]; simp
   -- btc.sol.trajectory satisfies the same ODE.
   have hz_deriv : ∀ t : ℝ, 0 ≤ t →
-      HasDerivAt btc.sol.trajectory (P.toPIVP.field (btc.sol.trajectory t)) t := by
+      HasDerivAt btc.sol.trajectory (P.toRealIVP.field (btc.sol.trajectory t)) t := by
     intro t ht
     have h := btc.sol.is_solution t ht
     have h_eq : btc.pivp.field (btc.sol.trajectory t)
-        = P.toPIVP.field (btc.sol.trajectory t) := by
+        = P.toRealIVP.field (btc.sol.trajectory t) := by
       funext i
       rw [h_field (btc.sol.trajectory t) i]
       rfl
@@ -331,7 +331,7 @@ private theorem dna25_apriori_bound {d : ℕ} [NeZero d] {α : ℝ}
   have hz_init : btc.sol.trajectory 0 = fun _ => 0 := by
     have h := btc.sol.init_cond
     funext j; rw [h]; exact h_zero j
-  have h_lip_P := polyPIVP_field_locally_lipschitz P
+  have h_lip_P := RationalPIVP.field_locally_lipschitz P
   -- For every T' ∈ (0, T), w and btc.sol.trajectory agree on Icc 0 T'.
   have hw_eq_btc : ∀ t ∈ Set.Ico (0 : ℝ) T, ∀ j : Fin d,
       w t j = btc.sol.trajectory t j := by
@@ -362,13 +362,13 @@ private theorem dna25_apriori_bound {d : ℕ} [NeZero d] {α : ℝ}
       have hz_bd_R : ∀ s ∈ Set.Icc (0 : ℝ) T', ‖btc.sol.trajectory s‖ ≤ R := fun s hs =>
         le_trans (hu_z_max hs) (le_max_right _ _)
       have hw_dw : ∀ s ∈ Set.Icc (0 : ℝ) T',
-          HasDerivWithinAt w (P.toPIVP.field (w s)) (Set.Icc 0 T') s := by
+          HasDerivWithinAt w (P.toRealIVP.field (w s)) (Set.Icc 0 T') s := by
         intro s hs
         have hs_in : s ∈ Set.Ico (0 : ℝ) T := ⟨hs.1, lt_of_le_of_lt hs.2 ht.2⟩
         exact (hw_deriv s hs_in).hasDerivWithinAt
       have hz_dw : ∀ s ∈ Set.Icc (0 : ℝ) T',
           HasDerivWithinAt btc.sol.trajectory
-            (P.toPIVP.field (btc.sol.trajectory s)) (Set.Icc 0 T') s := fun s hs =>
+            (P.toRealIVP.field (btc.sol.trajectory s)) (Set.Icc 0 T') s := fun s hs =>
         (hz_deriv s hs.1).hasDerivWithinAt
       have h_eqOn : Set.EqOn w btc.sol.trajectory (Set.Icc 0 T') :=
         solutions_agree_on_Icc hT'_pos hR_nn h_lip_P hw_init hz_init hw_dw hz_dw
@@ -661,29 +661,29 @@ private theorem dna25_dualRail_identity {d : ℕ} [NeZero d] {α : ℝ}
     (y : ℝ → Fin (2 * d) → ℝ)
     (_hy0 : y 0 = fun _ => 0)
     (_hy_deriv : ∀ t : ℝ, 0 ≤ t →
-      HasDerivAt y ((polynomialScaleDualRail d p).toPIVP.field (y t)) t) :
+      HasDerivAt y ((polynomialScaleDualRail d p).toRealIVP.field (y t)) t) :
     ∀ t, 0 ≤ t → ∀ j : Fin d,
       y t ⟨2 * j.val, by omega⟩ - y t ⟨2 * j.val + 1, by omega⟩
         = btc.sol.trajectory t j := by
   -- Define the difference function w t j = y t ⟨2j,_⟩ - y t ⟨2j+1,_⟩.
   set w : ℝ → Fin d → ℝ :=
     fun t j => y t ⟨2 * j.val, by omega⟩ - y t ⟨2 * j.val + 1, by omega⟩ with hw_def
-  -- Define the 1-dim-level polynomial field as a PolyPIVP (init all 0, any output).
-  let P : PolyPIVP d :=
+  -- Define the 1-dim-level polynomial field as a RationalPIVP (init all 0, any output).
+  let P : RationalPIVP d :=
     { field := p, init := fun _ => 0, output := ⟨0, (NeZero.pos d)⟩ }
   -- The field of P at x : Fin d → ℝ.
-  have hP_field : ∀ v : Fin d → ℝ, P.toPIVP.field v
+  have hP_field : ∀ v : Fin d → ℝ, P.toRealIVP.field v
       = fun j => (p j).eval₂ (Rat.castHom ℝ) v := by
     intro v; funext j; rfl
-  -- Claim A: HasDerivAt (fun t => w t) (P.toPIVP.field (w t)) t for all t ≥ 0.
+  -- Claim A: HasDerivAt (fun t => w t) (P.toRealIVP.field (w t)) t for all t ≥ 0.
   have hw_deriv : ∀ t : ℝ, 0 ≤ t →
-      HasDerivAt w (P.toPIVP.field (w t)) t := by
+      HasDerivAt w (P.toRealIVP.field (w t)) t := by
     intro t ht
     have hy_t := _hy_deriv t ht
     -- Extract per-coord derivatives from hy_t via hasDerivAt_pi.
     have hy_coord : ∀ k : Fin (2 * d),
         HasDerivAt (fun s => y s k)
-          ((polynomialScaleDualRail d p).toPIVP.field (y t) k) t :=
+          ((polynomialScaleDualRail d p).toRealIVP.field (y t) k) t :=
       hasDerivAt_pi.mp hy_t
     -- Use hasDerivAt_pi to assemble w's derivative from per-j derivatives.
     rw [hasDerivAt_pi]
@@ -693,29 +693,29 @@ private theorem dna25_dualRail_identity {d : ℕ} [NeZero d] {α : ℝ}
     have h_v := hy_coord ⟨2 * j.val + 1, by omega⟩
     have h_diff :
         HasDerivAt (fun s => y s ⟨2 * j.val, by omega⟩ - y s ⟨2 * j.val + 1, by omega⟩)
-          ((polynomialScaleDualRail d p).toPIVP.field (y t) ⟨2 * j.val, by omega⟩
-            - (polynomialScaleDualRail d p).toPIVP.field (y t) ⟨2 * j.val + 1, by omega⟩)
+          ((polynomialScaleDualRail d p).toRealIVP.field (y t) ⟨2 * j.val, by omega⟩
+            - (polynomialScaleDualRail d p).toRealIVP.field (y t) ⟨2 * j.val + 1, by omega⟩)
           t := h_u.sub h_v
     -- The target derivative value equals (p j).eval₂ _ (w t).
     -- Use polynomialScaleDualRail_field_u / _v and dualRailPos_sub_dualRailNeg_eval.
     have h_u_id := polynomialScaleDualRail_field_u p j (y t)
     have h_v_id := polynomialScaleDualRail_field_v p j (y t)
     have h_sub_id :
-        (polynomialScaleDualRail d p).toPIVP.field (y t) ⟨2 * j.val, by omega⟩
-          - (polynomialScaleDualRail d p).toPIVP.field (y t) ⟨2 * j.val + 1, by omega⟩
+        (polynomialScaleDualRail d p).toRealIVP.field (y t) ⟨2 * j.val, by omega⟩
+          - (polynomialScaleDualRail d p).toRealIVP.field (y t) ⟨2 * j.val + 1, by omega⟩
         = (dualRailPosPart d p j).eval₂ (Rat.castHom ℝ) (y t)
           - (dualRailNegPart d p j).eval₂ (Rat.castHom ℝ) (y t) := by
       rw [h_u_id, h_v_id]; ring
     have h_alg := dualRailPos_sub_dualRailNeg_eval d p j (y t)
     have h_target :
-        (polynomialScaleDualRail d p).toPIVP.field (y t) ⟨2 * j.val, by omega⟩
-          - (polynomialScaleDualRail d p).toPIVP.field (y t) ⟨2 * j.val + 1, by omega⟩
+        (polynomialScaleDualRail d p).toRealIVP.field (y t) ⟨2 * j.val, by omega⟩
+          - (polynomialScaleDualRail d p).toRealIVP.field (y t) ⟨2 * j.val + 1, by omega⟩
         = (p j).eval₂ (Rat.castHom ℝ) (w t) := by
       rw [h_sub_id, h_alg]
     rw [h_target] at h_diff
-    -- Rewrite P.toPIVP.field (w t) j = (p j).eval₂ _ (w t).
-    show HasDerivAt (fun s => w s j) (P.toPIVP.field (w t) j) t
-    have : P.toPIVP.field (w t) j = (p j).eval₂ (Rat.castHom ℝ) (w t) := rfl
+    -- Rewrite P.toRealIVP.field (w t) j = (p j).eval₂ _ (w t).
+    show HasDerivAt (fun s => w s j) (P.toRealIVP.field (w t) j) t
+    have : P.toRealIVP.field (w t) j = (p j).eval₂ (Rat.castHom ℝ) (w t) := rfl
     rw [this]
     convert h_diff using 1
   -- Claim B: w 0 = fun _ => 0.
@@ -725,12 +725,12 @@ private theorem dna25_dualRail_identity {d : ℕ} [NeZero d] {α : ℝ}
     rw [_hy0]; simp
   -- Claim C: btc.sol.trajectory has the same derivative structure.
   have hz_deriv : ∀ t : ℝ, 0 ≤ t →
-      HasDerivAt btc.sol.trajectory (P.toPIVP.field (btc.sol.trajectory t)) t := by
+      HasDerivAt btc.sol.trajectory (P.toRealIVP.field (btc.sol.trajectory t)) t := by
     intro t ht
     have h := btc.sol.is_solution t ht
-    -- btc.pivp.field = P.toPIVP.field pointwise by _h_field.
+    -- btc.pivp.field = P.toRealIVP.field pointwise by _h_field.
     have h_eq : btc.pivp.field (btc.sol.trajectory t)
-        = P.toPIVP.field (btc.sol.trajectory t) := by
+        = P.toRealIVP.field (btc.sol.trajectory t) := by
       funext i
       rw [_h_field (btc.sol.trajectory t) i]
       rfl
@@ -742,8 +742,8 @@ private theorem dna25_dualRail_identity {d : ℕ} [NeZero d] {α : ℝ}
     funext j
     rw [h]
     exact _h_zero j
-  -- Local Lipschitz of P.toPIVP.field.
-  have h_lip := polyPIVP_field_locally_lipschitz P
+  -- Local Lipschitz of P.toRealIVP.field.
+  have h_lip := RationalPIVP.field_locally_lipschitz P
   -- Uniqueness on every compact [0, T] via solutions_agree_on_Icc.
   intro t ht j
   rcases eq_or_lt_of_le ht with ht_zero | ht_pos
@@ -782,10 +782,10 @@ private theorem dna25_dualRail_identity {d : ℕ} [NeZero d] {α : ℝ}
       le_trans (hu_z_max hs) (le_max_right _ _)
     -- Package HasDerivWithinAt on Icc 0 T.
     have hw_dw : ∀ s ∈ Set.Icc (0 : ℝ) T,
-        HasDerivWithinAt w (P.toPIVP.field (w s)) (Set.Icc 0 T) s := fun s hs =>
+        HasDerivWithinAt w (P.toRealIVP.field (w s)) (Set.Icc 0 T) s := fun s hs =>
       (hw_deriv s hs.1).hasDerivWithinAt
     have hz_dw : ∀ s ∈ Set.Icc (0 : ℝ) T,
-        HasDerivWithinAt btc.sol.trajectory (P.toPIVP.field (btc.sol.trajectory s))
+        HasDerivWithinAt btc.sol.trajectory (P.toRealIVP.field (btc.sol.trajectory s))
           (Set.Icc 0 T) s := fun s hs =>
       (hz_deriv s hs.1).hasDerivWithinAt
     -- Both start at 0.
@@ -809,7 +809,7 @@ private theorem dna25_dualRail_identity {d : ℕ} [NeZero d] {α : ℝ}
 Given a zero-init `SemanticBTC d α` whose field is a concrete
 polynomial `p` and whose initial condition vanishes on every species,
 the 2·d-dimensional polynomial-scale dual-rail PIVP `polynomialScaleDualRail d p`
-admits a globally-continuous `PIVP.Solution` that is:
+admits a globally-continuous `RealIVP.Solution` that is:
 
   * non-negative on `[0, ∞)` (CRN non-negativity invariant);
   * bounded uniformly by a constant `B > 0` depending on `btc`;
@@ -821,7 +821,7 @@ uses the barrier bound `s_j(t) := u_j(t) + v_j(t) ≤ √(2 + β²)` together
 with non-negativity to bound every coordinate.
 
 This is [RTCRN2] Theorem 2's boundedness assertion (p. 11), at the level
-of a full `PIVP.Solution` rather than just a "there exists a
+of a full `RealIVP.Solution` rather than just a "there exists a
 non-negative bounded trajectory" statement.
 
 ### Implementation note.
@@ -838,7 +838,7 @@ two PIVPs are **not the same**, and the witness from
 
 What we prove here is the **existence form** of the DNA 25 theorem: we
 use the `polynomialScaleDualRail` field's local Lipschitz continuity
-(`polyPIVP_field_locally_lipschitz`) plus an a-priori bound to produce
+(`RationalPIVP.field_locally_lipschitz`) plus an a-priori bound to produce
 the solution via `locally_lipschitz_bounded_global_ode_proved_continuous`.
 The a-priori bound comes from the barrier argument described in the
 file header. -/
@@ -849,7 +849,7 @@ theorem polynomialScaleDualRail_bounded {d : ℕ} [NeZero d] {α : ℝ}
         btc.pivp.field y i
           = (p i).eval₂ (Rat.castHom ℝ) y)
     (h_zero : ∀ j, btc.pivp.init j = 0) :
-    ∃ (sol : PIVP.Solution (polynomialScaleDualRail d p).toPIVP) (B : ℝ), 0 < B ∧
+    ∃ (sol : RealIVP.Solution (polynomialScaleDualRail d p).toRealIVP) (B : ℝ), 0 < B ∧
       (∀ t, 0 ≤ t → ∀ k, 0 ≤ sol.trajectory t k) ∧
       (∀ t, 0 ≤ t → ∀ k, sol.trajectory t k ≤ B) ∧
       (∀ t, 0 ≤ t → ∀ j : Fin d,
@@ -872,12 +872,12 @@ theorem polynomialScaleDualRail_bounded {d : ℕ} [NeZero d] {α : ℝ}
     linarith
   -- Abbreviation for the PIVP field of the polynomial-scale dual rail.
   set F : (Fin (2 * d) → ℝ) → Fin (2 * d) → ℝ :=
-    (polynomialScaleDualRail d p).toPIVP.field with hF_def
+    (polynomialScaleDualRail d p).toRealIVP.field with hF_def
   set y₀ : Fin (2 * d) → ℝ := fun _ => 0 with hy₀_def
   -- Step (A): local Lipschitz of F.
   have h_lip : ∀ R : ℝ, 0 < R → ∃ L : ℝ, ∀ x y : Fin (2 * d) → ℝ,
       ‖x‖ ≤ R → ‖y‖ ≤ R → ‖F x - F y‖ ≤ L * ‖x - y‖ :=
-    polyPIVP_field_locally_lipschitz (polynomialScaleDualRail d p)
+    RationalPIVP.field_locally_lipschitz (polynomialScaleDualRail d p)
   -- Step (B): a priori bound (barrier barrier), scoped via dna25_apriori_bound.
   have h_invariant : ∀ (T : ℝ), 0 < T → ∀ (y : ℝ → Fin (2 * d) → ℝ),
       y 0 = y₀ →
@@ -893,13 +893,13 @@ theorem polynomialScaleDualRail_bounded {d : ℕ} [NeZero d] {α : ℝ}
       h_lip M hM_pos h_invariant
   -- We have a globally continuous trajectory y : ℝ → Fin (2 * d) → ℝ with
   -- y 0 = 0 and forward-time HasDerivAt at every t ≥ 0. Package it as a
-  -- PIVP.Solution of (polynomialScaleDualRail d p).toPIVP.
+  -- RealIVP.Solution of (polynomialScaleDualRail d p).toRealIVP.
   refine
     ⟨ { trajectory := y,
         init_cond := ?_,
         is_solution := hy_deriv },
       M, hM_pos, ?_, ?_, ?_, hy_cont ⟩
-  · -- init_cond: y 0 = (polynomialScaleDualRail d p).toPIVP.init
+  · -- init_cond: y 0 = (polynomialScaleDualRail d p).toRealIVP.init
     rw [hy0]
     funext k
     show (0 : ℝ) = ((polynomialScaleDualRail d p).init k : ℝ)
@@ -917,7 +917,7 @@ theorem polynomialScaleDualRail_bounded {d : ℕ} [NeZero d] {α : ℝ}
       show (polynomialScaleDualRail d p).init j = 0
       rfl
     -- Bundle the constructed solution.
-    let sol : PIVP.Solution (polynomialScaleDualRail d p).toPIVP :=
+    let sol : RealIVP.Solution (polynomialScaleDualRail d p).toRealIVP :=
       { trajectory := y
         init_cond := by
           rw [hy0]
@@ -926,7 +926,7 @@ theorem polynomialScaleDualRail_bounded {d : ℕ} [NeZero d] {α : ℝ}
           show (0 : ℝ) = ((0 : ℚ) : ℝ)
           norm_cast
         is_solution := hy_deriv }
-    have hbnd : (polynomialScaleDualRail d p).toPIVP.IsBounded sol.trajectory := by
+    have hbnd : (polynomialScaleDualRail d p).toRealIVP.IsBounded sol.trajectory := by
       refine ⟨M, hM_pos, ?_⟩
       intro t ht'
       -- Derive the global sup-norm bound from the coordwise bound via
@@ -952,7 +952,7 @@ theorem polynomialScaleDualRail_bounded {d : ℕ} [NeZero d] {α : ℝ}
     exact dna25_dualRail_identity btc p h_field h_zero y hy0 hy_deriv
   -- The theorem is now fully proved with zero scoped sorries. The proof
   -- pipeline is:
-  -- (A) `polyPIVP_field_locally_lipschitz` — local Lipschitz of F.
+  -- (A) `RationalPIVP.field_locally_lipschitz` — local Lipschitz of F.
   -- (B) `dna25_apriori_bound` — a-priori invariant `‖y t‖ ≤ M` via the
   --     2d-dimensional barrier argument (sum-rail forward-invariance with
   --     CRN non-negativity + dual-rail identity bound on w_j).
@@ -981,7 +981,7 @@ theorem polynomialScaleDualRail_bounded_converges {d : ℕ} [NeZero d] {α : ℝ
         btc.pivp.field y i
           = (p i).eval₂ (Rat.castHom ℝ) y)
     (h_zero : ∀ j, btc.pivp.init j = 0) :
-    ∃ (sol : PIVP.Solution (polynomialScaleDualRail d p).toPIVP) (B : ℝ),
+    ∃ (sol : RealIVP.Solution (polynomialScaleDualRail d p).toRealIVP) (B : ℝ),
       0 < B ∧
       (∀ t, 0 ≤ t → ∀ k, 0 ≤ sol.trajectory t k) ∧
       (∀ t, 0 ≤ t → ∀ k, sol.trajectory t k ≤ B) ∧
@@ -1019,7 +1019,7 @@ namespace Ripple
 /-- The polynomial-scale dual rail of `p` with a readout species for coordinate `o`:
 `z' = p_o(u − v)`, all initial values `0`, output `z`. -/
 noncomputable def dualRailReadoutPIVP {d : ℕ} [NeZero d]
-    (p : Fin d → MvPolynomial (Fin d) ℚ) (o : Fin d) : PolyPIVP (2 * d + 1) where
+    (p : Fin d → MvPolynomial (Fin d) ℚ) (o : Fin d) : RationalPIVP (2 * d + 1) where
   field := Fin.snoc
     (fun k => MvPolynomial.rename Fin.castSucc ((DualRail.polynomialScaleDualRail d p).field k))
     (MvPolynomial.bind₁
@@ -1066,11 +1066,11 @@ theorem CertifiedBoundedTimeComputable.toDualRail {d : ℕ} {α : ℝ}
   · -- initial values
     funext k
     refine Fin.lastCases ?_ (fun j => ?_) k
-    · simp only [Fin.snoc_last, PolyPIVP.toPIVP_init, dualRailReadoutPIVP, Rat.cast_zero]
+    · simp only [Fin.snoc_last, RationalPIVP.toRealIVP_init, dualRailReadoutPIVP, Rat.cast_zero]
       exact hy0
-    · simp only [Fin.snoc_castSucc, PolyPIVP.toPIVP_init, dualRailReadoutPIVP, Rat.cast_zero]
+    · simp only [Fin.snoc_castSucc, RationalPIVP.toRealIVP_init, dualRailReadoutPIVP, Rat.cast_zero]
       have h := congr_fun solDR.init_cond j
-      simp only [PolyPIVP.toPIVP_init, DualRail.polynomialScaleDualRail, Rat.cast_zero] at h
+      simp only [RationalPIVP.toRealIVP_init, DualRail.polynomialScaleDualRail, Rat.cast_zero] at h
       exact h
   · -- the ODE
     intro t ht
@@ -1078,7 +1078,7 @@ theorem CertifiedBoundedTimeComputable.toDualRail {d : ℕ} {α : ℝ}
     have hy := hasDerivAt_pi.mp (btc.sol.is_solution t ht)
     refine hasDerivAt_pi.mpr fun k => ?_
     refine Fin.lastCases ?_ (fun j => ?_) k
-    · simp only [Fin.snoc_last, PolyPIVP.toPIVP_field_eq, PolyPIVP.evalField,
+    · simp only [Fin.snoc_last, RationalPIVP.toRealIVP_field_eq, RationalPIVP.evalField,
         dualRailReadoutPIVP]
       rw [← MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂Hom_bind₁]
       have hsub : (fun j => (MvPolynomial.eval₂Hom (Rat.castHom ℝ)
@@ -1093,7 +1093,7 @@ theorem CertifiedBoundedTimeComputable.toDualRail {d : ℕ} {α : ℝ}
         exact h_id t ht j
       rw [hsub, MvPolynomial.coe_eval₂Hom]
       exact hy btc.pivp.output
-    · simp only [Fin.snoc_castSucc, PolyPIVP.toPIVP_field_eq, PolyPIVP.evalField,
+    · simp only [Fin.snoc_castSucc, RationalPIVP.toRealIVP_field_eq, RationalPIVP.evalField,
         dualRailReadoutPIVP, MvPolynomial.eval₂_rename, Fin.snoc_comp_castSucc]
       exact hdr j
   · -- bounded

@@ -461,7 +461,7 @@ annihilation). This is the DNA25/RTCRN2 construction:
 
 Known bounded in [RTCRN2]. -/
 noncomputable def polynomialScaleDualRail (n : ℕ) [NeZero n]
-    (p : Fin n → MvPolynomial (Fin n) ℚ) : PolyPIVP (2 * n) where
+    (p : Fin n → MvPolynomial (Fin n) ℚ) : RationalPIVP (2 * n) where
   field := fun k =>
     -- Decode: k = 2i (u) or k = 2i+1 (v)
     let i : Fin n := ⟨k.val / 2, by omega⟩
@@ -482,7 +482,7 @@ The subject of UCNC25 Problem 1:
 
 Boundedness open for general bounded GPAC `p`. -/
 noncomputable def constantAnnihilationDualRail (n : ℕ) [NeZero n]
-    (p : Fin n → MvPolynomial (Fin n) ℚ) (k : ℚ) : PolyPIVP (2 * n) where
+    (p : Fin n → MvPolynomial (Fin n) ℚ) (k : ℚ) : RationalPIVP (2 * n) where
   field := fun K =>
     let i : Fin n := ⟨K.val / 2, by omega⟩
     let is_u : Bool := K.val % 2 = 0
@@ -496,7 +496,7 @@ noncomputable def constantAnnihilationDualRail (n : ℕ) [NeZero n]
 
 /-! ## Boundedness statements
 
-A PolyPIVP is "GPAC-bounded" if its original GPAC solution is bounded
+A RationalPIVP is "GPAC-bounded" if its original GPAC solution is bounded
 (assumption on the input). We ask whether the dual-railed system is
 also bounded. -/
 
@@ -511,7 +511,7 @@ def OriginalBounded {n : ℕ} (p : Fin n → MvPolynomial (Fin n) ℚ)
 
 /-! ### Algebraic infrastructure for the DNA25 dual-rail boundedness
 
-The strong DNA25 theorem — existence of a `PIVP.Solution` of the
+The strong DNA25 theorem — existence of a `RealIVP.Solution` of the
 polynomial-scale dual-rail system with non-negativity, boundedness, and
 the dual-rail identity — lives at the semantic `SemanticBTC`
 level as `Ripple.dualRail_semantic_solution` (in `BTCReduction.lean`),

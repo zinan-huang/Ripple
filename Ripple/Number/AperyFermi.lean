@@ -112,7 +112,7 @@ noncomputable def fermiInit : Fin fermiDim → ℝ := fun i =>
   else 0
 
 /-- The Fermi-Dirac 5-variable PIVP for ζ(3). -/
-noncomputable def fermiPIVP : PIVP fermiDim where
+noncomputable def fermiPIVP : RealIVP fermiDim where
   field := fermiField
   init := fermiInit
   output := sIdx
@@ -517,8 +517,8 @@ theorem fermiTrajectory_bounded :
     rw [abs_of_nonneg h1]
     linarith
 
-/-- Package the closed-form trajectory as a `PIVP.Solution`. -/
-noncomputable def fermiSolution : PIVP.Solution fermiPIVP where
+/-- Package the closed-form trajectory as a `RealIVP.Solution`. -/
+noncomputable def fermiSolution : RealIVP.Solution fermiPIVP where
   trajectory := fermiTrajectory
   init_cond := fermiTrajectory_init
   is_solution := fermiTrajectory_is_solution
@@ -1188,7 +1188,7 @@ theorem fermi_realtime_modulus :
 /-! ## The certified real-time computation of ζ(3)
 
 The record `fermiPIVP` above has a real-valued field. Here the same system is written
-syntactically, as a `PolyPIVP` with `MvPolynomial (Fin 5) ℚ` components and rational initial
+syntactically, as a `RationalPIVP` with `MvPolynomial (Fin 5) ℚ` components and rational initial
 value (1, 0, 0, 1/2, 0); its evaluated field is `fermiField` (`fermiPolyPIVP_evalField`), so
 `fermiTrajectory` solves it. The error bound `|S(t) − ζ(3)| ≤ (16/3)e^(−t/2)` for `t ≥ 0`
 gives the linear modulus `μ(r) = 2r + 6`, i.e. ζ(3) is real-time computable in the sense of
@@ -1201,9 +1201,9 @@ noncomputable def fermiPolyField : Fin fermiDim → MvPolynomial (Fin fermiDim) 
   ![-X aIdx, X aIdx - X bIdx, C (2 : ℚ) * X bIdx - X cIdx, X aIdx * X qIdx ^ 2,
     C (2/3 : ℚ) * (X cIdx * X qIdx)]
 
-/-- The Fermi system as a syntactic `PolyPIVP`: field `fermiPolyField`, rational initial value
+/-- The Fermi system as a syntactic `RationalPIVP`: field `fermiPolyField`, rational initial value
 (1, 0, 0, 1/2, 0), output `S`. -/
-noncomputable def fermiPolyPIVP : PolyPIVP fermiDim where
+noncomputable def fermiPolyPIVP : RationalPIVP fermiDim where
   field := fermiPolyField
   init := ![1, 0, 0, 1/2, 0]
   output := sIdx
@@ -1213,17 +1213,17 @@ theorem fermiPolyPIVP_evalField (y : Fin fermiDim → ℝ) :
     fermiPolyPIVP.evalField y = fermiField y := by
   funext i
   fin_cases i <;>
-    simp [PolyPIVP.evalField, fermiPolyPIVP, fermiPolyField, fermiField,
+    simp [RationalPIVP.evalField, fermiPolyPIVP, fermiPolyField, fermiField,
       aIdx, bIdx, cIdx, qIdx, sIdx]
 
 /-- The semantic initial value of `fermiPolyPIVP` is `fermiInit`. -/
-theorem fermiPolyPIVP_init : fermiPolyPIVP.toPIVP.init = fermiInit := by
+theorem fermiPolyPIVP_init : fermiPolyPIVP.toRealIVP.init = fermiInit := by
   funext i
   fin_cases i <;>
-    simp [PolyPIVP.toPIVP, fermiPolyPIVP, fermiInit, aIdx, bIdx, cIdx, qIdx, sIdx]
+    simp [RationalPIVP.toRealIVP, fermiPolyPIVP, fermiInit, aIdx, bIdx, cIdx, qIdx, sIdx]
 
 /-- The closed-form trajectory as a solution of the syntactic system. -/
-noncomputable def fermiPolySolution : PIVP.Solution fermiPolyPIVP.toPIVP where
+noncomputable def fermiPolySolution : RealIVP.Solution fermiPolyPIVP.toRealIVP where
   trajectory := fermiTrajectory
   init_cond := by rw [fermiPolyPIVP_init]; exact fermiTrajectory_init
   is_solution := fun t ht => by

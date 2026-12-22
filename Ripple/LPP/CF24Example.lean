@@ -5737,17 +5737,17 @@ noncomputable def cf24_isCRNImplementable : IsCRNImplementable 3 field where
   degr_pos := cf24Degr_pos
   field_eq := cf24_field_eq
 
-/-! ## PolyPIVP wrapper + local Lipschitz for `field`
+/-! ## RationalPIVP wrapper + local Lipschitz for `field`
 
-We package the CF'24 field as a syntactic `PolyPIVP 3` so that the narrow
-technical lemma `polyPIVP_field_locally_lipschitz` applies.  The init in
+We package the CF'24 field as a syntactic `RationalPIVP 3` so that the narrow
+technical lemma `RationalPIVP.field_locally_lipschitz` applies.  The init in
 the wrapper is a placeholder (not used for the Lipschitz conclusion). -/
 
 open MvPolynomial in
-/-- Syntactic `PolyPIVP 3` whose evaluated field is `field`.  Init is a
+/-- Syntactic `RationalPIVP 3` whose evaluated field is `field`.  Init is a
 placeholder; only the polynomial field is used to extract local Lipschitz
 data. -/
-noncomputable def cf24PolyPIVP : PolyPIVP 3 where
+noncomputable def cf24PolyPIVP : RationalPIVP 3 where
   field := fun i =>
     match i with
     | ⟨0, _⟩ =>
@@ -5762,9 +5762,9 @@ noncomputable def cf24PolyPIVP : PolyPIVP 3 where
 
 /-- The semantic field of `cf24PolyPIVP` equals `field` pointwise. -/
 theorem cf24PolyPIVP_evalField_eq (x : Fin 3 → ℝ) (i : Fin 3) :
-    cf24PolyPIVP.toPIVP.field x i = field x i := by
+    cf24PolyPIVP.toRealIVP.field x i = field x i := by
   change cf24PolyPIVP.evalField x i = field x i
-  unfold PolyPIVP.evalField
+  unfold RationalPIVP.evalField
   fin_cases i <;>
     simp [cf24PolyPIVP, field, MvPolynomial.eval₂_add, MvPolynomial.eval₂_sub,
       MvPolynomial.eval₂_mul, MvPolynomial.eval₂_neg, MvPolynomial.eval₂_X,
@@ -5776,12 +5776,12 @@ theorem field_locally_lipschitz :
     ∀ R : ℝ, 0 < R → ∃ L : ℝ, ∀ x y : Fin 3 → ℝ,
       ‖x‖ ≤ R → ‖y‖ ≤ R → ‖field x - field y‖ ≤ L * ‖x - y‖ := by
   intro R hR
-  obtain ⟨L, hL⟩ := polyPIVP_field_locally_lipschitz cf24PolyPIVP R hR
+  obtain ⟨L, hL⟩ := RationalPIVP.field_locally_lipschitz cf24PolyPIVP R hR
   refine ⟨L, ?_⟩
   intro x y hx hy
-  have hx_eq : cf24PolyPIVP.toPIVP.field x = field x := by
+  have hx_eq : cf24PolyPIVP.toRealIVP.field x = field x := by
     funext i; exact cf24PolyPIVP_evalField_eq x i
-  have hy_eq : cf24PolyPIVP.toPIVP.field y = field y := by
+  have hy_eq : cf24PolyPIVP.toRealIVP.field y = field y := by
     funext i; exact cf24PolyPIVP_evalField_eq y i
   have := hL x y hx hy
   rw [hx_eq, hy_eq] at this
@@ -5791,10 +5791,10 @@ theorem field_locally_lipschitz :
 
 Given a non-negative vector in the simplex, `crn_simplex_global_ode_solution'`
 produces a global PIVP solution.  We expose this as the Solution for a
-semantic `PIVP 3` built from `field`. -/
+semantic `RealIVP 3` built from `field`. -/
 
-/-- The semantic `PIVP 3` for the CF'24 field at an arbitrary initial point. -/
-noncomputable def cf24PIVP (x0 : Fin 3 → ℝ) : PIVP 3 where
+/-- The semantic `RealIVP 3` for the CF'24 field at an arbitrary initial point. -/
+noncomputable def cf24PIVP (x0 : Fin 3 → ℝ) : RealIVP 3 where
   field := field
   init := x0
   output := 2
@@ -5803,7 +5803,7 @@ noncomputable def cf24PIVP (x0 : Fin 3 → ℝ) : PIVP 3 where
 condition. -/
 noncomputable def cf24_global_solution (x0 : Fin 3 → ℝ)
     (h_init_nn : ∀ i, 0 ≤ x0 i) (h_init_simplex : ∑ i, x0 i = 1) :
-    PIVP.Solution (cf24PIVP x0) :=
+    RealIVP.Solution (cf24PIVP x0) :=
   crn_simplex_global_ode_solution' (cf24PIVP x0)
     cf24_isCRNImplementable field_conservative
     field_locally_lipschitz h_init_nn h_init_simplex

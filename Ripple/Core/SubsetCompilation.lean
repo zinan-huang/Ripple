@@ -198,11 +198,11 @@ theorem subsetLift_totalDegree_le (N : ℕ)
   rw [totalDegree_C, zero_add] at hprod
   omega
 
-def subsetFieldLift (P : PolyPIVP d) (e : Fin d ≃ (Fin r ⊕ Fin s))
+def subsetFieldLift (P : RationalPIVP d) (e : Fin d ≃ (Fin r ⊕ Fin s))
     (N : ℕ) (i : Fin d) : MvPolynomial (SubsetIndex r s m N) ℚ :=
   subsetLift N (rename e (P.field i))
 
-theorem subsetFieldLift_eval (P : PolyPIVP d)
+theorem subsetFieldLift_eval (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) {N : ℕ}
     (hS : ∀ i, subsetSDegree (rename e (P.field i)) ≤ N)
     (y : Fin d → ℝ) (v : SubsetIndex r s m N → ℝ)
@@ -212,10 +212,10 @@ theorem subsetFieldLift_eval (P : PolyPIVP d)
     (subsetFieldLift P e N i).eval₂ (Rat.castHom ℝ) v =
       P.evalField y i / subsetClock e N y := by
   simpa only [subsetFieldLift, eval₂_rename, subset_reassemble, subsetClock,
-    PolyPIVP.evalField] using
+    RationalPIVP.evalField] using
       subsetLift_eval (hS i) (subsetRetained e y) (subsetSource e y) v hR hW
 
-def subsetField (P : PolyPIVP d) (e : Fin d ≃ (Fin r ⊕ Fin s))
+def subsetField (P : RationalPIVP d) (e : Fin d ≃ (Fin r ⊕ Fin s))
     (o : Fin m → Fin d) (N : ℕ) :
     SubsetIndex r s m N → MvPolynomial (SubsetIndex r s m N) ℚ
   | Sum.inl j => subsetFieldLift P e N (e.symm (Sum.inl j))
@@ -228,7 +228,7 @@ def subsetField (P : PolyPIVP d) (e : Fin d ≃ (Fin r ⊕ Fin s))
         ∑ i : Fin s, X (Sum.inr (Sum.inr (SurrogateIndex.powIdx N i))) *
           subsetFieldLift P e N (e.symm (Sum.inr i))
 
-def subsetInit (P : PolyPIVP d) (e : Fin d ≃ (Fin r ⊕ Fin s))
+def subsetInit (P : RationalPIVP d) (e : Fin d ≃ (Fin r ⊕ Fin s))
     (o : Fin m → Fin d) (N : ℕ) : SubsetIndex r s m N → ℚ
   | Sum.inl j => P.init (e.symm (Sum.inl j))
   | Sum.inr (Sum.inl j) => P.init (o j)
@@ -240,10 +240,10 @@ def subsetOutputIndex : Fin r ⊕ Fin m → SubsetIndex r s m N
   | Sum.inl j => Sum.inl j
   | Sum.inr j => Sum.inr (Sum.inl j)
 
-def subsetCompile (P : PolyPIVP d) (e : Fin d ≃ (Fin r ⊕ Fin s))
+def subsetCompile (P : RationalPIVP d) (e : Fin d ≃ (Fin r ⊕ Fin s))
     (o : Fin m → Fin d) (N : ℕ) (out : Fin r ⊕ Fin m) :
-    PolyPIVP (subsetDim r s m N) :=
-  PolyPIVP.ofIndexed (subsetField P e o N) (subsetInit P e o N)
+    RationalPIVP (subsetDim r s m N) :=
+  RationalPIVP.ofIndexed (subsetField P e o N) (subsetInit P e o N)
     (subsetOutputIndex out)
 
 theorem subsetDim_eq (r s m N : ℕ) :
@@ -251,7 +251,7 @@ theorem subsetDim_eq (r s m N : ℕ) :
   simp [subsetDim, SubsetIndex, Fintype.card_sum, card_surrogateIndex,
     Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
 
-theorem subsetField_totalDegree_le (P : PolyPIVP d)
+theorem subsetField_totalDegree_le (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d) (N : ℕ)
     {D : ℕ} (hD : ∀ i, (P.field i).totalDegree ≤ D)
     (k : SubsetIndex r s m N) :
@@ -289,7 +289,7 @@ theorem subsetField_totalDegree_le (P : PolyPIVP d)
         omega
       exact (totalDegree_mul _ _).trans (by omega)
 
-theorem subsetCompile_totalDegree_le (P : PolyPIVP d)
+theorem subsetCompile_totalDegree_le (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d) (N : ℕ)
     (out : Fin r ⊕ Fin m) {D : ℕ}
     (hD : ∀ i, (P.field i).totalDegree ≤ D)
@@ -298,11 +298,11 @@ theorem subsetCompile_totalDegree_le (P : PolyPIVP d)
   exact (totalDegree_rename_le _ _).trans
     (subsetField_totalDegree_le P e o N hD _)
 
-theorem subsetCompile_init_is_rational (P : PolyPIVP d)
+theorem subsetCompile_init_is_rational (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d) (N : ℕ)
     (out : Fin r ⊕ Fin m) (j : Fin (subsetDim r s m N)) :
-    ∃ q : ℚ, (subsetCompile P e o N out).toPIVP.init j = (q : ℝ) :=
-  PolyPIVP.init_is_rational _ j
+    ∃ q : ℚ, (subsetCompile P e o N out).toRealIVP.init j = (q : ℝ) :=
+  RationalPIVP.init_is_rational _ j
 
 def subsetCoefficientSum (q : MvPolynomial (Fin r ⊕ Fin s) ℚ) : ℝ :=
   ∑ b ∈ q.support, |((q.coeff b : ℚ) : ℝ)|
@@ -312,18 +312,18 @@ theorem subsetCoefficientSum_nonneg (q : MvPolynomial (Fin r ⊕ Fin s) ℚ) :
   Finset.sum_nonneg fun _ _ => abs_nonneg _
 
 /-- The maximum of the finite list of coefficient absolute sums in split coordinates. -/
-def subsetCoefficientMaximum (P : PolyPIVP d)
+def subsetCoefficientMaximum (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) : ℝ :=
   sSup (Set.range (fun i : Fin d => subsetCoefficientSum (rename e (P.field i))))
 
-theorem subsetCoefficientSum_le_maximum (P : PolyPIVP d)
+theorem subsetCoefficientSum_le_maximum (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (i : Fin d) :
     subsetCoefficientSum (rename e (P.field i)) ≤ subsetCoefficientMaximum P e := by
   change subsetCoefficientSum (rename e (P.field i)) ≤
     sSup (Set.range (fun j : Fin d => subsetCoefficientSum (rename e (P.field j))))
   exact le_csSup (Set.finite_range _).bddAbove ⟨i, rfl⟩
 
-theorem subsetCoefficientMaximum_nonneg (P : PolyPIVP d)
+theorem subsetCoefficientMaximum_nonneg (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) :
     0 ≤ subsetCoefficientMaximum P e :=
   (subsetCoefficientSum_nonneg _).trans (subsetCoefficientSum_le_maximum P e P.output)
@@ -377,7 +377,7 @@ theorem subset_abs_eval_le {q : MvPolynomial (Fin r ⊕ Fin s) ℚ}
     _ = subsetCoefficientSum q * K ^ D * jointClock N z := by
       simp only [subsetCoefficientSum, Finset.sum_mul]
 
-theorem subsetField_abs_le (P : PolyPIVP d)
+theorem subsetField_abs_le (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) {N D : ℕ} (hN : Even N)
     (hS : ∀ i, subsetSDegree (rename e (P.field i)) ≤ N)
     (hD : ∀ i, (P.field i).totalDegree ≤ D) {K : ℝ} (hK : 1 ≤ K)
@@ -389,7 +389,7 @@ theorem subsetField_abs_le (P : PolyPIVP d)
     (subsetRetained e y) (subsetSource e y) hK hR
   have hfirst : |P.evalField y i| ≤
       subsetCoefficientSum (rename e (P.field i)) * K ^ D * subsetClock e N y := by
-    simpa only [eval₂_rename, subset_reassemble, PolyPIVP.evalField, subsetClock] using h
+    simpa only [eval₂_rename, subset_reassemble, RationalPIVP.evalField, subsetClock] using h
   exact hfirst.trans
     (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (subsetCoefficientSum_le_maximum P e i)
@@ -403,7 +403,7 @@ open MaximalPIVP
 /-- The coordinate displacement is controlled by the clock integral.
 The factor A is explicit, and the field estimate is required only on
 the actual forward source interval. -/
-theorem forward_coordinate_displacement_le_clock {d : ℕ} {P : PolyPIVP d}
+theorem forward_coordinate_displacement_le_clock {d : ℕ} {P : RationalPIVP d}
     (u : ForwardSolution P) (q : (Fin d → ℝ) → ℝ)
     (hqc : Continuous q) (A : ℝ)
     (hbound : ∀ t ∈ forwardInterval u.lifetime, ∀ i,
@@ -446,7 +446,7 @@ theorem forward_coordinate_displacement_le_clock {d : ℕ} {P : PolyPIVP d}
 
 /-- Finite maximality forces this clock integral to be unbounded.
 No norm blow-up or clock-divergence hypothesis is assumed. -/
-theorem clockIntegral_not_bddAbove_of_finite {d : ℕ} {P : PolyPIVP d}
+theorem clockIntegral_not_bddAbove_of_finite {d : ℕ} {P : RationalPIVP d}
     (u : MaximalSolution P) (hfin : u.lifetime ≠ ⊤)
     (q : (Fin d → ℝ) → ℝ) (hqc : Continuous q)
     (A : ℝ) (hA : 0 ≤ A)
@@ -484,7 +484,7 @@ theorem clockIntegral_not_bddAbove_of_finite {d : ℕ} {P : PolyPIVP d}
 /-- Complete inverse-clock data for a forward source. The continuous total
 curve agrees with the supplied source representative at nonnegative
 compiled times. -/
-structure ForwardClockChange {d : ℕ} {P : PolyPIVP d}
+structure ForwardClockChange {d : ℕ} {P : RationalPIVP d}
     (u : ForwardSolution P) (q : (Fin d → ℝ) → ℝ) where
   inverse : ℝ → ℝ
   inverse_zero : inverse 0 = 0
@@ -507,7 +507,7 @@ structure ForwardClockChange {d : ℕ} {P : PolyPIVP d}
       (P.evalField (curve τ) i / q (curve τ)) τ
 
 /-- Infinite source lifespans require only a continuous clock at least one. -/
-theorem exists_forwardClockChange_of_global {d : ℕ} {P : PolyPIVP d}
+theorem exists_forwardClockChange_of_global {d : ℕ} {P : RationalPIVP d}
     (u : ForwardSolution P) (htop : u.lifetime = ⊤)
     (q : (Fin d → ℝ) → ℝ) (hqc : Continuous q)
     (hqone : ∀ y, 1 ≤ q y) :
@@ -565,8 +565,8 @@ theorem exists_forwardClockChange_of_global {d : ℕ} {P : PolyPIVP d}
 
 /-- A global supplied solution is admitted without an extra maximality
 or negative-time continuity premise. -/
-theorem exists_globalClockChange {d : ℕ} {P : PolyPIVP d}
-    (sol : PIVP.Solution P.toPIVP) (q : (Fin d → ℝ) → ℝ)
+theorem exists_globalClockChange {d : ℕ} {P : RationalPIVP d}
+    (sol : RealIVP.Solution P.toRealIVP) (q : (Fin d → ℝ) → ℝ)
     (hqc : Continuous q) (hqone : ∀ y, 1 ≤ q y) :
     Nonempty (ForwardClockChange (ForwardSolution.ofGlobal sol) q) :=
   exists_forwardClockChange_of_global (ForwardSolution.ofGlobal sol)
@@ -575,7 +575,7 @@ theorem exists_globalClockChange {d : ℕ} {P : PolyPIVP d}
 /-- A single interface for finite and infinite maximal source lifespans.
 The finite branch derives divergence from maximality and the explicit
 constant A controlling the field. -/
-theorem exists_maximalClockChange {d : ℕ} {P : PolyPIVP d}
+theorem exists_maximalClockChange {d : ℕ} {P : RationalPIVP d}
     (u : MaximalSolution P) (q : (Fin d → ℝ) → ℝ)
     (hqc : Continuous q) (hqone : ∀ y, 1 ≤ q y)
     (A : ℝ) (hA : 0 ≤ A)
@@ -651,14 +651,14 @@ theorem exists_maximalClockChange {d : ℕ} {P : PolyPIVP d}
       simp only [Pi.smul_apply, smul_eq_mul]
       rw [div_eq_inv_mul]
 
-theorem forward_clockIntegral_nonneg {d : ℕ} {P : PolyPIVP d}
+theorem forward_clockIntegral_nonneg {d : ℕ} {P : RationalPIVP d}
     (u : ForwardSolution P) (q : (Fin d → ℝ) → ℝ)
     (hqone : ∀ y, 1 ≤ q y) {t : ℝ} (ht : 0 ≤ t) :
     0 ≤ clockIntegral (fun v => q (u.trajectory v)) t :=
   intervalIntegral.integral_nonneg ht
     (fun v _ => zero_le_one.trans (hqone (u.trajectory v)))
 
-theorem ForwardClockChange.clock_strictMonoOn {d : ℕ} {P : PolyPIVP d}
+theorem ForwardClockChange.clock_strictMonoOn {d : ℕ} {P : RationalPIVP d}
     {u : ForwardSolution P} {q : (Fin d → ℝ) → ℝ}
     (tc : ForwardClockChange u q) :
     StrictMonoOn (clockIntegral (fun v => q (u.trajectory v)))
@@ -669,7 +669,7 @@ theorem ForwardClockChange.clock_strictMonoOn {d : ℕ} {P : PolyPIVP d}
   rw [tc.left_inverse b hb, tc.left_inverse a ha] at hm
   exact (not_le_of_gt hab) hm
 
-theorem ForwardClockChange.clock_bijOn {d : ℕ} {P : PolyPIVP d}
+theorem ForwardClockChange.clock_bijOn {d : ℕ} {P : RationalPIVP d}
     {u : ForwardSolution P} {q : (Fin d → ℝ) → ℝ}
     (tc : ForwardClockChange u q) (hqone : ∀ y, 1 ≤ q y) :
     Set.BijOn (clockIntegral (fun v => q (u.trajectory v)))
@@ -681,7 +681,7 @@ theorem ForwardClockChange.clock_bijOn {d : ℕ} {P : PolyPIVP d}
   · intro τ hτ
     exact ⟨tc.inverse τ, tc.inverse_mem τ hτ, tc.right_inverse τ hτ⟩
 
-theorem ForwardClockChange.inverse_image {d : ℕ} {P : PolyPIVP d}
+theorem ForwardClockChange.inverse_image {d : ℕ} {P : RationalPIVP d}
     {u : ForwardSolution P} {q : (Fin d → ℝ) → ℝ}
     (tc : ForwardClockChange u q) (hqone : ∀ y, 1 ≤ q y) :
     tc.inverse '' Set.Ici 0 = forwardInterval u.lifetime := by
@@ -694,7 +694,7 @@ theorem ForwardClockChange.inverse_image {d : ℕ} {P : PolyPIVP d}
       forward_clockIntegral_nonneg u q hqone ht.1, tc.left_inverse t ht⟩
 
 /-- The actual inverse derivative lies in (0,1] at every forward compiled time. -/
-theorem ForwardClockChange.inverse_derivative_bounds {d : ℕ} {P : PolyPIVP d}
+theorem ForwardClockChange.inverse_derivative_bounds {d : ℕ} {P : RationalPIVP d}
     {u : ForwardSolution P} {q : (Fin d → ℝ) → ℝ}
     (tc : ForwardClockChange u q) (hqone : ∀ y, 1 ≤ q y)
     (τ : ℝ) (hτ : 0 ≤ τ) :
@@ -706,7 +706,7 @@ theorem ForwardClockChange.inverse_derivative_bounds {d : ℕ} {P : PolyPIVP d}
   simpa only [one_div] using (div_le_one hp).mpr (hqone _)
 
 /-- The source clock tends to infinity at its finite or infinite endpoint. -/
-theorem ForwardClockChange.clock_tendsto {d : ℕ} {P : PolyPIVP d}
+theorem ForwardClockChange.clock_tendsto {d : ℕ} {P : RationalPIVP d}
     {u : ForwardSolution P} {q : (Fin d → ℝ) → ℝ}
     (tc : ForwardClockChange u q) :
     Tendsto (clockIntegral (fun v => q (u.trajectory v)))
@@ -740,7 +740,7 @@ theorem ForwardClockChange.clock_tendsto {d : ℕ} {P : PolyPIVP d}
     rw [tc.right_inverse τ hτ] at hθ
     exact (le_max_left B 0).trans hθ.le
 
-theorem ForwardClockChange.coordinate_limit {d : ℕ} {P : PolyPIVP d}
+theorem ForwardClockChange.coordinate_limit {d : ℕ} {P : RationalPIVP d}
     {u : ForwardSolution P} {q : (Fin d → ℝ) → ℝ}
     (tc : ForwardClockChange u q) (i : Fin d) {L : ℝ}
     (hlim : Tendsto (fun t => u.trajectory t i)
@@ -768,7 +768,7 @@ def subsetOutputSource (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d) :
   | Sum.inl j => e.symm (Sum.inl j)
   | Sum.inr j => o j
 
-theorem subsetCompile_output (P : PolyPIVP d)
+theorem subsetCompile_output (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     (N : ℕ) (out : Fin r ⊕ Fin m) :
     (subsetCompile P e o N out).output =
@@ -779,7 +779,7 @@ theorem subsetMap_output (e : Fin d ≃ (Fin r ⊕ Fin s))
     subsetMap e o N y (subsetOutputIndex out) = y (subsetOutputSource e o out) := by
   cases out <;> rfl
 
-theorem subsetMap_initial (P : PolyPIVP d)
+theorem subsetMap_initial (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     (N : ℕ) (k : SubsetIndex r s m N) :
     subsetMap e o N (fun i => (P.init i : ℝ)) k =
@@ -799,7 +799,7 @@ theorem subsetMap_continuous (e : Fin d ≃ (Fin r ⊕ Fin s))
   · exact (continuous_jointSurrogate hN a).comp (continuous_subsetSource e)
 
 /-- Retained coordinates satisfy their scaled source equations; they need not be constant. -/
-theorem subsetCurve_hasDerivAt (P : PolyPIVP d)
+theorem subsetCurve_hasDerivAt (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     {N : ℕ} (hN : Even N)
     (hS : ∀ i, subsetSDegree (rename e (P.field i)) ≤ N)
@@ -841,7 +841,7 @@ theorem subsetCurve_hasDerivAt (P : PolyPIVP d)
 
 /-- The complete indexed trajectory solves the rational compiled PIVP.
 Forward uniqueness is a consequence of polynomial ODE uniqueness. -/
-theorem subsetCompile_solution_of_curve (P : PolyPIVP d)
+theorem subsetCompile_solution_of_curve (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     {N : ℕ} (out : Fin r ⊕ Fin m) (hN : Even N)
     (hS : ∀ i, subsetSDegree (rename e (P.field i)) ≤ N)
@@ -849,11 +849,11 @@ theorem subsetCompile_solution_of_curve (P : PolyPIVP d)
     (hzInitial : z 0 = fun i => (P.init i : ℝ))
     (hz : ∀ τ, 0 ≤ τ → ∀ i, HasDerivAt (fun σ => z σ i)
       (P.evalField (z τ) i / subsetClock e N (z τ)) τ) :
-    ∃ sol : PIVP.Solution (subsetCompile P e o N out).toPIVP,
+    ∃ sol : RealIVP.Solution (subsetCompile P e o N out).toRealIVP,
       (∀ τ k, sol.trajectory τ (Fintype.equivFin (SubsetIndex r s m N) k) =
         subsetCurve e o N z τ k) ∧
       (Continuous z → Continuous sol.trajectory) ∧
-      (∀ other : PIVP.Solution (subsetCompile P e o N out).toPIVP,
+      (∀ other : RealIVP.Solution (subsetCompile P e o N out).toRealIVP,
         Set.EqOn other.trajectory sol.trajectory (Set.Ici 0)) := by
   have hInitial : ∀ k, subsetCurve e o N z 0 k = (subsetInit P e o N k : ℝ) := by
     intro k
@@ -865,7 +865,7 @@ theorem subsetCompile_solution_of_curve (P : PolyPIVP d)
         ((subsetField P e o N k).eval₂ (Rat.castHom ℝ)
           (subsetCurve e o N z τ)) τ :=
     fun τ hτ k => subsetCurve_hasDerivAt P e o hN hS z τ (hz τ hτ) k
-  obtain ⟨sol, hsol⟩ := PolyPIVP.ofIndexed_solution
+  obtain ⟨sol, hsol⟩ := RationalPIVP.ofIndexed_solution
     (subsetField P e o N) (subsetInit P e o N) (subsetOutputIndex out)
     (subsetCurve e o N z) hInitial hDerivative
   refine ⟨sol, ?_, ?_, ?_⟩
@@ -896,10 +896,10 @@ theorem subsetMap_norm_le (e : Fin d ≃ (Fin r ⊕ Fin s))
   · exact (jointSurrogate_abs_le_one hN a (subsetSource e y)).trans
       (le_max_right (max K M) 1)
 
-theorem subsetCompile_norm_le (P : PolyPIVP d)
+theorem subsetCompile_norm_le (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     {N : ℕ} (out : Fin r ⊕ Fin m) (hN : Even N)
-    (sol : PIVP.Solution (subsetCompile P e o N out).toPIVP)
+    (sol : RealIVP.Solution (subsetCompile P e o N out).toRealIVP)
     (z : ℝ → Fin d → ℝ)
     (hcoord : ∀ τ, 0 ≤ τ → ∀ k,
       sol.trajectory τ (Fintype.equivFin (SubsetIndex r s m N) k) =
@@ -917,10 +917,10 @@ theorem subsetCompile_norm_le (P : PolyPIVP d)
   exact (norm_le_pi_norm (subsetMap e o N (z τ)) k).trans
     (subsetMap_norm_le e o hN (z τ) (hR τ hτ) (hO τ hτ))
 
-theorem subsetCompile_isBounded (P : PolyPIVP d)
+theorem subsetCompile_isBounded (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     {N : ℕ} (out : Fin r ⊕ Fin m) (hN : Even N)
-    (sol : PIVP.Solution (subsetCompile P e o N out).toPIVP)
+    (sol : RealIVP.Solution (subsetCompile P e o N out).toRealIVP)
     (z : ℝ → Fin d → ℝ)
     (hcoord : ∀ τ, 0 ≤ τ → ∀ k,
       sol.trajectory τ (Fintype.equivFin (SubsetIndex r s m N) k) =
@@ -928,23 +928,23 @@ theorem subsetCompile_isBounded (P : PolyPIVP d)
     {K M : ℝ}
     (hR : ∀ τ, 0 ≤ τ → ∀ j, |subsetRetained e (z τ) j| ≤ K)
     (hO : ∀ τ, 0 ≤ τ → ∀ j, |z τ (o j)| ≤ M) :
-    (subsetCompile P e o N out).toPIVP.IsBounded sol.trajectory :=
+    (subsetCompile P e o N out).toRealIVP.IsBounded sol.trajectory :=
   ⟨max (max K M) 1, lt_max_of_lt_right one_pos,
     subsetCompile_norm_le P e o out hN sol z hcoord hR hO⟩
 
 /-- Feed an actual inverse-clock solution into the indexed polynomial compiler. -/
-theorem subsetCompile_solution_of_clock (P : PolyPIVP d)
+theorem subsetCompile_solution_of_clock (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     {N : ℕ} (out : Fin r ⊕ Fin m) (hN : Even N)
     (hS : ∀ i, subsetSDegree (rename e (P.field i)) ≤ N)
     (u : MaximalPIVP.ForwardSolution P)
     (tc : ForwardClockChange u (subsetClock e N)) :
-    ∃ sol : PIVP.Solution (subsetCompile P e o N out).toPIVP,
+    ∃ sol : RealIVP.Solution (subsetCompile P e o N out).toRealIVP,
       Continuous sol.trajectory ∧
       (∀ τ, 0 ≤ τ → ∀ k,
         sol.trajectory τ (Fintype.equivFin (SubsetIndex r s m N) k) =
           subsetCurve e o N (fun σ => u.trajectory (tc.inverse σ)) τ k) ∧
-      (∀ other : PIVP.Solution (subsetCompile P e o N out).toPIVP,
+      (∀ other : RealIVP.Solution (subsetCompile P e o N out).toRealIVP,
         Set.EqOn other.trajectory sol.trajectory (Set.Ici 0)) := by
   obtain ⟨sol, hcoord, hc, hu⟩ :=
     subsetCompile_solution_of_curve P e o out hN hS
@@ -957,12 +957,12 @@ theorem subsetCompile_solution_of_clock (P : PolyPIVP d)
   rw [tc.curve_eq τ hτ]
 
 /-- Every retained or copied readout preserves its finite source endpoint limit. -/
-theorem subsetCompile_readout_limit (P : PolyPIVP d)
+theorem subsetCompile_readout_limit (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     {N : ℕ} (out : Fin r ⊕ Fin m)
     (u : MaximalPIVP.ForwardSolution P)
     (tc : ForwardClockChange u (subsetClock e N))
-    (sol : PIVP.Solution (subsetCompile P e o N out).toPIVP)
+    (sol : RealIVP.Solution (subsetCompile P e o N out).toRealIVP)
     (hcoord : ∀ τ, 0 ≤ τ → ∀ k,
       sol.trajectory τ (Fintype.equivFin (SubsetIndex r s m N) k) =
         subsetCurve e o N (fun σ => u.trajectory (tc.inverse σ)) τ k)
@@ -983,12 +983,12 @@ theorem subsetCompile_readout_limit (P : PolyPIVP d)
   exact hout.symm
 
 /-- The selected original coordinate has exactly the same finite endpoint limit. -/
-theorem subsetCompile_output_limit (P : PolyPIVP d)
+theorem subsetCompile_output_limit (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     {N : ℕ} (out : Fin r ⊕ Fin m)
     (u : MaximalPIVP.ForwardSolution P)
     (tc : ForwardClockChange u (subsetClock e N))
-    (sol : PIVP.Solution (subsetCompile P e o N out).toPIVP)
+    (sol : RealIVP.Solution (subsetCompile P e o N out).toRealIVP)
     (hcoord : ∀ τ, 0 ≤ τ → ∀ k,
       sol.trajectory τ (Fintype.equivFin (SubsetIndex r s m N) k) =
         subsetCurve e o N (fun σ => u.trajectory (tc.inverse σ)) τ k)
@@ -1007,7 +1007,7 @@ theorem subsetCompile_output_limit (P : PolyPIVP d)
   exact hout.symm
 
 /-- A finite endpoint limit bounds a coordinate on the entire forward interval. -/
-theorem forward_coordinate_bounded_of_limit (P : PolyPIVP d)
+theorem forward_coordinate_bounded_of_limit (P : RationalPIVP d)
     (u : MaximalPIVP.ForwardSolution P) (i : Fin d) {L : ℝ}
     (hlim : Tendsto (fun t => u.trajectory t i)
       (MaximalPIVP.endpointFilter u.lifetime) (𝓝 L)) :
@@ -1034,7 +1034,7 @@ theorem forward_coordinate_bounded_of_limit (P : PolyPIVP d)
     rwa [MaximalPIVP.forwardInterval_finite u.positive htop] at ht
 
 /-- A finite family of copied coordinates with finite limits has one common bound. -/
-theorem subsetOutputCopies_bounded_of_limits (P : PolyPIVP d)
+theorem subsetOutputCopies_bounded_of_limits (P : RationalPIVP d)
     (u : MaximalPIVP.ForwardSolution P) (o : Fin m → Fin d)
     (L : Fin m → ℝ)
     (hlim : ∀ j, Tendsto (fun t => u.trajectory t (o j))
@@ -1058,18 +1058,18 @@ theorem subsetOutputCopies_bounded_of_limits (P : PolyPIVP d)
 /-! ## Subset-specific constants and complete solution certificates -/
 
 /-- Each compiled semantic field component is explicitly a polynomial over the rationals. -/
-theorem subsetCompile_field_is_rational (P : PolyPIVP d)
+theorem subsetCompile_field_is_rational (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     (N : ℕ) (out : Fin r ⊕ Fin m) (j : Fin (subsetDim r s m N)) :
     ∃ q : MvPolynomial (Fin (subsetDim r s m N)) ℚ,
-      ∀ y, (subsetCompile P e o N out).toPIVP.field y j =
+      ∀ y, (subsetCompile P e o N out).toRealIVP.field y j =
         q.eval₂ (Rat.castHom ℝ) y :=
   ⟨(subsetCompile P e o N out).field j, fun _ => rfl⟩
 
-theorem subsetCompile_init_eq_subsetMap (P : PolyPIVP d)
+theorem subsetCompile_init_eq_subsetMap (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     (N : ℕ) (out : Fin r ⊕ Fin m) (k : SubsetIndex r s m N) :
-    (subsetCompile P e o N out).toPIVP.init
+    (subsetCompile P e o N out).toRealIVP.init
         (Fintype.equivFin (SubsetIndex r s m N) k) =
       subsetMap e o N (fun i => (P.init i : ℝ)) k := by
   change (subsetInit P e o N
@@ -1079,7 +1079,7 @@ theorem subsetCompile_init_eq_subsetMap (P : PolyPIVP d)
   exact (subsetMap_initial P e o N k).symm
 
 /-- The field estimate with any explicitly supplied coefficient majorant. -/
-theorem subsetField_abs_le_with_constants (P : PolyPIVP d)
+theorem subsetField_abs_le_with_constants (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) {N D : ℕ} (hN : Even N)
     (hS : ∀ i, subsetSDegree (rename e (P.field i)) ≤ N)
     (hD : ∀ i, (P.field i).totalDegree ≤ D)
@@ -1092,7 +1092,7 @@ theorem subsetField_abs_le_with_constants (P : PolyPIVP d)
       (subsetClock_pos e hN y).le)
 
 /-- The actual displacement estimate that forces finite-endpoint clock divergence. -/
-theorem subset_displacement_le (P : PolyPIVP d)
+theorem subset_displacement_le (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) {N D : ℕ} (hN : Even N)
     (hS : ∀ i, subsetSDegree (rename e (P.field i)) ≤ N)
     (hD : ∀ i, (P.field i).totalDegree ≤ D)
@@ -1111,7 +1111,7 @@ theorem subset_displacement_le (P : PolyPIVP d)
 
 /-- Maximality, bounded retained coordinates, and the explicit polynomial constants
 supply a complete inverse clock for either source lifespan. -/
-theorem exists_subsetClockChange (P : PolyPIVP d)
+theorem exists_subsetClockChange (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) {N D : ℕ} (hN : Even N)
     (hS : ∀ i, subsetSDegree (rename e (P.field i)) ≤ N)
     (hD : ∀ i, (P.field i).totalDegree ≤ D)
@@ -1129,7 +1129,7 @@ theorem exists_subsetClockChange (P : PolyPIVP d)
     (fun t ht i => subsetField_abs_le_with_constants P e hN hS hD
       K Cp hK hCp (u.trajectory t) (hR t ht) i)
 
-theorem subsetClock_tendsto_of_maximal (P : PolyPIVP d)
+theorem subsetClock_tendsto_of_maximal (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) {N D : ℕ} (hN : Even N)
     (hS : ∀ i, subsetSDegree (rename e (P.field i)) ≤ N)
     (hD : ∀ i, (P.field i).totalDegree ≤ D)
@@ -1142,7 +1142,7 @@ theorem subsetClock_tendsto_of_maximal (P : PolyPIVP d)
   obtain ⟨tc⟩ := exists_subsetClockChange P e hN hS hD u K Cp hK hCp hR
   exact tc.clock_tendsto
 
-theorem subsetClock_tendsto_of_finite_maximal (P : PolyPIVP d)
+theorem subsetClock_tendsto_of_finite_maximal (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) {N D : ℕ} (hN : Even N)
     (hS : ∀ i, subsetSDegree (rename e (P.field i)) ≤ N)
     (hD : ∀ i, (P.field i).totalDegree ≤ D)
@@ -1156,19 +1156,19 @@ theorem subsetClock_tendsto_of_finite_maximal (P : PolyPIVP d)
     subsetClock_tendsto_of_maximal P e hN hS hD u K Cp hK hCp hR
 
 /-- One actual inverse clock and its unique forward compiled trajectory. -/
-structure SubsetSolution (P : PolyPIVP d)
+structure SubsetSolution (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     (N : ℕ) (out : Fin r ⊕ Fin m) (u : ForwardSolution P) where
   clock : ForwardClockChange u (subsetClock e N)
-  solution : PIVP.Solution (subsetCompile P e o N out).toPIVP
+  solution : RealIVP.Solution (subsetCompile P e o N out).toRealIVP
   continuous : Continuous solution.trajectory
   trajectory_eq : ∀ τ, 0 ≤ τ → ∀ k,
     solution.trajectory τ (Fintype.equivFin (SubsetIndex r s m N) k) =
       subsetCurve e o N (fun σ => u.trajectory (clock.inverse σ)) τ k
-  unique : ∀ other : PIVP.Solution (subsetCompile P e o N out).toPIVP,
+  unique : ∀ other : RealIVP.Solution (subsetCompile P e o N out).toRealIVP,
     Set.EqOn other.trajectory solution.trajectory (Set.Ici 0)
 
-theorem exists_subsetSolution_of_clock (P : PolyPIVP d)
+theorem exists_subsetSolution_of_clock (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     {N : ℕ} (out : Fin r ⊕ Fin m) (hN : Even N)
     (hS : ∀ i, subsetSDegree (rename e (P.field i)) ≤ N)
@@ -1178,18 +1178,18 @@ theorem exists_subsetSolution_of_clock (P : PolyPIVP d)
   exact ⟨⟨tc, sol, hc, heq, hu⟩⟩
 
 /-- The arbitrary supplied global source is preserved on every nonnegative compiled time. -/
-theorem exists_subsetSolution_of_global (P : PolyPIVP d)
+theorem exists_subsetSolution_of_global (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     {N : ℕ} (out : Fin r ⊕ Fin m) (hN : Even N)
     (hS : ∀ i, subsetSDegree (rename e (P.field i)) ≤ N)
-    (sol : PIVP.Solution P.toPIVP) :
+    (sol : RealIVP.Solution P.toRealIVP) :
     Nonempty (SubsetSolution P e o N out (ForwardSolution.ofGlobal sol)) := by
   obtain ⟨tc⟩ := exists_globalClockChange sol (subsetClock e N)
     (continuous_subsetClock e N) (subsetClock_ge_one e hN)
   exact exists_subsetSolution_of_clock P e o out hN hS (ForwardSolution.ofGlobal sol) tc
 
 /-- General B12 compilation, including a finite actual maximal source lifespan. -/
-theorem exists_subsetSolution_of_maximal (P : PolyPIVP d)
+theorem exists_subsetSolution_of_maximal (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     {N D : ℕ} (out : Fin r ⊕ Fin m) (hN : Even N)
     (hS : ∀ i, subsetSDegree (rename e (P.field i)) ≤ N)
@@ -1203,7 +1203,7 @@ theorem exists_subsetSolution_of_maximal (P : PolyPIVP d)
   exact exists_subsetSolution_of_clock P e o out hN hS u.toForwardSolution tc
 
 /-- The finite-lifespan specialization displays the exact inverse endpoint and interval. -/
-theorem exists_subsetSolution_of_finite_maximal (P : PolyPIVP d)
+theorem exists_subsetSolution_of_finite_maximal (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     {N D : ℕ} (out : Fin r ⊕ Fin m) (hN : Even N)
     (hS : ∀ i, subsetSDegree (rename e (P.field i)) ≤ N)
@@ -1225,13 +1225,13 @@ theorem exists_subsetSolution_of_finite_maximal (P : PolyPIVP d)
 
 namespace SubsetSolution
 
-variable {P : PolyPIVP d} {e : Fin d ≃ (Fin r ⊕ Fin s)}
+variable {P : RationalPIVP d} {e : Fin d ≃ (Fin r ⊕ Fin s)}
   {o : Fin m → Fin d} {out : Fin r ⊕ Fin m}
   {u : ForwardSolution P}
 
 /-- Every solution of the compiled PIVP has the displayed forward trajectory. -/
 theorem other_trajectory_eq (w : SubsetSolution P e o N out u)
-    (other : PIVP.Solution (subsetCompile P e o N out).toPIVP)
+    (other : RealIVP.Solution (subsetCompile P e o N out).toRealIVP)
     (τ : ℝ) (hτ : 0 ≤ τ) (k : SubsetIndex r s m N) :
     other.trajectory τ (Fintype.equivFin (SubsetIndex r s m N) k) =
       subsetCurve e o N (fun σ => u.trajectory (w.clock.inverse σ)) τ k := by
@@ -1254,7 +1254,7 @@ theorem isBounded (w : SubsetSolution P e o N out u)
     (hR : ∀ t ∈ forwardInterval u.lifetime, ∀ j,
       |subsetRetained e (u.trajectory t) j| ≤ K)
     (hO : ∀ t ∈ forwardInterval u.lifetime, ∀ j, |u.trajectory t (o j)| ≤ M) :
-    (subsetCompile P e o N out).toPIVP.IsBounded w.solution.trajectory :=
+    (subsetCompile P e o N out).toRealIVP.IsBounded w.solution.trajectory :=
   ⟨max (max K M) 1, lt_max_of_lt_right one_pos, w.norm_le hN hR hO⟩
 
 theorem isBounded_of_output_limits (w : SubsetSolution P e o N out u)
@@ -1264,7 +1264,7 @@ theorem isBounded_of_output_limits (w : SubsetSolution P e o N out u)
     (L : Fin m → ℝ)
     (hlim : ∀ j, Tendsto (fun t => u.trajectory t (o j))
       (endpointFilter u.lifetime) (𝓝 (L j))) :
-    (subsetCompile P e o N out).toPIVP.IsBounded w.solution.trajectory := by
+    (subsetCompile P e o N out).toRealIVP.IsBounded w.solution.trajectory := by
   obtain ⟨M, _, hO⟩ := subsetOutputCopies_bounded_of_limits P u o L hlim
   exact w.isBounded hN hR hO
 
@@ -1289,7 +1289,7 @@ theorem computes (w : SubsetSolution P e o N out u)
     (hout : subsetOutputSource e o out = P.output) {L : ℝ}
     (hlim : Tendsto (fun t => u.trajectory t P.output)
       (endpointFilter u.lifetime) (𝓝 L)) :
-    (subsetCompile P e o N out).toPIVP.Computes w.solution L := by
+    (subsetCompile P e o N out).toRealIVP.Computes w.solution L := by
   change Tendsto (fun τ => w.solution.trajectory τ (subsetCompile P e o N out).output)
     atTop (𝓝 L)
   apply w.output_limit
@@ -1298,7 +1298,7 @@ theorem computes (w : SubsetSolution P e o N out u)
 end SubsetSolution
 
 /-- The maximal-source theorem with an explicit bound on the entire compiled state. -/
-theorem subsetCompile_of_maximal_bounded (P : PolyPIVP d)
+theorem subsetCompile_of_maximal_bounded (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     {N D : ℕ} (out : Fin r ⊕ Fin m) (hN : Even N)
     (hS : ∀ i, subsetSDegree (rename e (P.field i)) ≤ N)
@@ -1310,13 +1310,13 @@ theorem subsetCompile_of_maximal_bounded (P : PolyPIVP d)
     (hO : ∀ t ∈ forwardInterval u.lifetime, ∀ j, |u.trajectory t (o j)| ≤ M) :
     ∃ w : SubsetSolution P e o N out u.toForwardSolution,
       (∀ τ, 0 ≤ τ → ‖w.solution.trajectory τ‖ ≤ max (max K M) 1) ∧
-      (subsetCompile P e o N out).toPIVP.IsBounded w.solution.trajectory := by
+      (subsetCompile P e o N out).toRealIVP.IsBounded w.solution.trajectory := by
   obtain ⟨w⟩ := exists_subsetSolution_of_maximal P e o out hN hS hD u K Cp hK hCp hR
   exact ⟨w, w.norm_le hN hR hO, w.isBounded hN hR hO⟩
 
 /-- Finite output limits suffice for boundedness; all retained or copied
 finite limits are preserved by the same compiled solution. -/
-theorem subsetCompile_of_maximal_limits (P : PolyPIVP d)
+theorem subsetCompile_of_maximal_limits (P : RationalPIVP d)
     (e : Fin d ≃ (Fin r ⊕ Fin s)) (o : Fin m → Fin d)
     {N D : ℕ} (out : Fin r ⊕ Fin m) (hN : Even N)
     (hS : ∀ i, subsetSDegree (rename e (P.field i)) ≤ N)
@@ -1329,7 +1329,7 @@ theorem subsetCompile_of_maximal_limits (P : PolyPIVP d)
     (hlim : ∀ j, Tendsto (fun t => u.trajectory t (o j))
       (endpointFilter u.lifetime) (𝓝 (L j))) :
     ∃ w : SubsetSolution P e o N out u.toForwardSolution,
-      (subsetCompile P e o N out).toPIVP.IsBounded w.solution.trajectory ∧
+      (subsetCompile P e o N out).toRealIVP.IsBounded w.solution.trajectory ∧
       (∀ readout : Fin r ⊕ Fin m, ∀ α : ℝ,
         Tendsto (fun t => u.trajectory t (subsetOutputSource e o readout))
           (endpointFilter u.lifetime) (𝓝 α) →

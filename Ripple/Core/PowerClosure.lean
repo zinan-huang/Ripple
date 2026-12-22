@@ -197,12 +197,12 @@ abbrev PowIndex (d₁ d₂ : ℕ) := Fin d₁ ⊕ (Fin d₂ ⊕ PowSlot)
 variable {d₁ d₂ : ℕ}
 
 /-- `x₁' = (x² − 1) − x₁`. -/
-noncomputable def powX1RHS (Px : PolyPIVP d₁) : MvPolynomial (PowIndex d₁ d₂) ℚ :=
+noncomputable def powX1RHS (Px : RationalPIVP d₁) : MvPolynomial (PowIndex d₁ d₂) ℚ :=
   X (Sum.inl Px.output) ^ 2 - 1 - X (Sum.inr (Sum.inr PowSlot.x1))
 
 /-- The combined field: the upstream fields, then the repaired [BAC] Construction 6.2
 (BAC2-PAPER §6.1). -/
-noncomputable def powField (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+noncomputable def powField (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     PowIndex d₁ d₂ → MvPolynomial (PowIndex d₁ d₂) ℚ
   | Sum.inl i => rename Sum.inl (Px.field i)
   | Sum.inr (Sum.inl j) => rename (fun k => Sum.inr (Sum.inl k)) (Py.field j)
@@ -217,7 +217,7 @@ noncomputable def powField (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
             powX1RHS Px)
 
 /-- The combined initial value: the upstream ones, `x₁ = u = v = 0`, `z = 1`. -/
-noncomputable def powInit (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) : PowIndex d₁ d₂ → ℚ
+noncomputable def powInit (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) : PowIndex d₁ d₂ → ℚ
   | Sum.inl i => Px.init i
   | Sum.inr (Sum.inl j) => Py.init j
   | Sum.inr (Sum.inr PowSlot.z) => 1
@@ -225,9 +225,9 @@ noncomputable def powInit (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) : PowIndex d
 
 /-- [BAC] Construction 6.2, repaired (BAC2-PAPER §6.1, squared driving signal): the `α^β`
 system as a ℚ-PIVP of dimension `d₁ + d₂ + 4`, output `z`. -/
-noncomputable def PolyPIVP.powerSqCompile (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
-    PolyPIVP (Fintype.card (PowIndex d₁ d₂)) :=
-  PolyPIVP.ofIndexed (powField Px Py) (powInit Px Py) (Sum.inr (Sum.inr PowSlot.z))
+noncomputable def RationalPIVP.powerSqCompile (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
+    RationalPIVP (Fintype.card (PowIndex d₁ d₂)) :=
+  RationalPIVP.ofIndexed (powField Px Py) (powInit Px Py) (Sum.inr (Sum.inr PowSlot.z))
 
 theorem card_powIndex (d₁ d₂ : ℕ) : Fintype.card (PowIndex d₁ d₂) = d₁ + (d₂ + 4) := by
   simp only [Fintype.card_sum, Fintype.card_fin]
@@ -446,7 +446,7 @@ theorem rpow_certified {α β : ℝ} (hα : 0 < α) (bα : CertifiedBoundedTimeC
         refine hR.congr_deriv ?_
         simp only [hy_def]
         ring
-  obtain ⟨sol', hsol'⟩ := PolyPIVP.ofIndexed_solution (powField Px Py) (powInit Px Py)
+  obtain ⟨sol', hsol'⟩ := RationalPIVP.ofIndexed_solution (powField Px Py) (powInit Px Py)
     (Sum.inr (Sum.inr PowSlot.z)) Z hZ0 hZd
   set e := Fintype.equivFin (PowIndex d₁ d₂)
   have hcoord : ∀ τ k, sol'.trajectory τ (e k) = Z τ k := by
@@ -455,7 +455,7 @@ theorem rpow_certified {α β : ℝ} (hα : 0 < α) (bα : CertifiedBoundedTimeC
       Real.exp (1 / 2 * y τ * Real.log (w τ)) := fun τ => hcoord τ _
   -- boundedness (BAC2-PAPER §6.3 (d))
   set M := Bx + By + (wmax + 1) + LU + (1 + 1 / wmin) + Real.exp (1 / 2 * By * LU) + 1
-  have hbd : (bα.pivp.powerSqCompile bβ.pivp).toPIVP.IsBounded sol'.trajectory := by
+  have hbd : (bα.pivp.powerSqCompile bβ.pivp).toRealIVP.IsBounded sol'.trajectory := by
     have hLU0 : 0 ≤ LU := by positivity
     have hwmax0 : 0 ≤ wmax + 1 := by positivity
     have hv0 : 0 ≤ 1 + 1 / wmin := by positivity

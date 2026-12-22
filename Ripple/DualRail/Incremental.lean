@@ -48,11 +48,11 @@ variable {d : ℕ}
 
 The atomic operation: dual-rail one variable in a system.
 
-Given a PolyPIVP on d variables and a target variable i:
+Given a RationalPIVP on d variables and a target variable i:
   - Replace x_i by (u_i, v_i) with x_i = u_i − v_i
   - Substitute x_i → u_i − v_i in all other equations
   - Add annihilation term to the (u_i, v_i) pair
-  - Result: PolyPIVP on d+1 variables -/
+  - Result: RationalPIVP on d+1 variables -/
 
 /-- The state of the incremental dual-railing process.
 Tracks which variables have been dual-railed so far. -/

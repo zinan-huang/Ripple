@@ -15,12 +15,12 @@
   negative early (erratum E6.1 in `docs/refactor/BAC2-PAPER.md`, journal draft Remark 6.4), and
   the claimed modulus `max(μ_α(r+C), μ_β(r+C)) + O(1)` is false (erratum E6.2; the
   correct bound has `+ r + C`). The formalized construction is the repaired one driven by `x²`,
-  `PolyPIVP.powerSqCompile` in `Ripple/Core/PowerClosure.lean`, with the corrected modulus in
+  `RationalPIVP.powerSqCompile` in `Ripple/Core/PowerClosure.lean`, with the corrected modulus in
   `rpow_certified` (journal draft Thm 6.6).
 
   This file keeps the **syntactic layer** of the literal system:
     * the 4 new field polynomials (`x1RHS`, `uRHS`, `vRHS`, `zRHS`);
-    * the combined `PolyPIVP ((d₁ + d₂) + 4)` (`powerPIVP`);
+    * the combined `RationalPIVP ((d₁ + d₂) + 4)` (`powerPIVP`);
     * basic simp lemmas for output and initial values.
 -/
 
@@ -128,17 +128,17 @@ noncomputable def zRHS (d₁ d₂ : ℕ) (ix : Fin d₁) (iy : Fin d₂)
     (liftY d₁ d₂ yFieldAtOutput * X (idxU d₁ d₂) +
      X (injY d₁ d₂ iy) * (1 - X (idxV d₁ d₂)) * x1RHS d₁ d₂ ix)
 
-/-! ## Packaging the combined `PolyPIVP` -/
+/-! ## Packaging the combined `RationalPIVP` -/
 
 /-- Lifted input fields, packed via `Fin.append` on the first `d₁ + d₂` slots. -/
-noncomputable def inputFields (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+noncomputable def inputFields (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     Fin (d₁ + d₂) → MvPolynomial (Fin ((d₁ + d₂) + 1 + 1 + 1 + 1)) ℚ :=
   Fin.append (fun i => liftX d₁ d₂ (Px.field i))
              (fun j => liftY d₁ d₂ (Py.field j))
 
 /-- Combined field on `Fin ((d₁ + d₂) + 4)` — input block followed by four
 `Fin.snoc` layers (x₁, u, v, z). -/
-noncomputable def powerField (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+noncomputable def powerField (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     Fin ((d₁ + d₂) + 1 + 1 + 1 + 1) →
       MvPolynomial (Fin ((d₁ + d₂) + 1 + 1 + 1 + 1)) ℚ :=
   Fin.snoc
@@ -151,7 +151,7 @@ noncomputable def powerField (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
 
 /-- Combined initial condition: inputs unchanged, then `x₁(0) = u(0) = v(0) = 0`
 and `z(0) = 1`. -/
-noncomputable def powerInit (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+noncomputable def powerInit (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     Fin ((d₁ + d₂) + 1 + 1 + 1 + 1) → ℚ :=
   Fin.snoc
    (Fin.snoc
@@ -161,28 +161,28 @@ noncomputable def powerInit (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
     (0 : ℚ))
    (1 : ℚ)
 
-/-- The [BAC] §6 power gadget packaged as a `PolyPIVP`. Its `z` coordinate
+/-- The [BAC] §6 power gadget packaged as a `RationalPIVP`. Its `z` coordinate
 converges to `α^β` whenever the inputs converge to `α` and `β`. Output is
 the `z` slot. -/
-noncomputable def powerPIVP (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
-    PolyPIVP ((d₁ + d₂) + 1 + 1 + 1 + 1) where
+noncomputable def powerPIVP (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
+    RationalPIVP ((d₁ + d₂) + 1 + 1 + 1 + 1) where
   field := powerField Px Py
   init := powerInit Px Py
   output := idxZ d₁ d₂
 
 /-! ## Simp lemmas -/
 
-@[simp] lemma powerPIVP_output (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+@[simp] lemma powerPIVP_output (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     (powerPIVP Px Py).output = idxZ d₁ d₂ := rfl
 
-@[simp] lemma powerPIVP_field_z (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+@[simp] lemma powerPIVP_field_z (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     (powerPIVP Px Py).field (idxZ d₁ d₂) =
       zRHS d₁ d₂ Px.output Py.output (Py.field Py.output) := by
   show powerField Px Py (idxZ d₁ d₂) = _
   unfold powerField idxZ
   rw [Fin.snoc_last]
 
-@[simp] lemma powerPIVP_field_v (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+@[simp] lemma powerPIVP_field_v (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     (powerPIVP Px Py).field (idxV d₁ d₂) = vRHS d₁ d₂ Px.output := by
   show powerField Px Py (idxV d₁ d₂) = _
   unfold powerField idxV
@@ -190,7 +190,7 @@ noncomputable def powerPIVP (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
       Fin ((d₁+d₂)+1+1+1+1)) = Fin.castSucc (Fin.last ((d₁+d₂)+1+1)) from rfl]
   rw [Fin.snoc_castSucc, Fin.snoc_last]
 
-@[simp] lemma powerPIVP_field_u (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+@[simp] lemma powerPIVP_field_u (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     (powerPIVP Px Py).field (idxU d₁ d₂) = uRHS d₁ d₂ Px.output := by
   show powerField Px Py (idxU d₁ d₂) = _
   unfold powerField idxU
@@ -199,7 +199,7 @@ noncomputable def powerPIVP (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
       = Fin.castSucc (Fin.castSucc (Fin.last ((d₁+d₂)+1))) from rfl]
   rw [Fin.snoc_castSucc, Fin.snoc_castSucc, Fin.snoc_last]
 
-@[simp] lemma powerPIVP_field_x1 (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+@[simp] lemma powerPIVP_field_x1 (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     (powerPIVP Px Py).field (idxX1 d₁ d₂) = x1RHS d₁ d₂ Px.output := by
   show powerField Px Py (idxX1 d₁ d₂) = _
   unfold powerField idxX1
@@ -208,13 +208,13 @@ noncomputable def powerPIVP (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
       = Fin.castSucc (Fin.castSucc (Fin.castSucc (Fin.last (d₁+d₂)))) from rfl]
   rw [Fin.snoc_castSucc, Fin.snoc_castSucc, Fin.snoc_castSucc, Fin.snoc_last]
 
-@[simp] lemma powerPIVP_init_z (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+@[simp] lemma powerPIVP_init_z (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     (powerPIVP Px Py).init (idxZ d₁ d₂) = 1 := by
   show powerInit Px Py (idxZ d₁ d₂) = 1
   unfold powerInit idxZ
   rw [Fin.snoc_last]
 
-@[simp] lemma powerPIVP_init_v (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+@[simp] lemma powerPIVP_init_v (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     (powerPIVP Px Py).init (idxV d₁ d₂) = 0 := by
   show powerInit Px Py (idxV d₁ d₂) = 0
   unfold powerInit idxV
@@ -222,7 +222,7 @@ noncomputable def powerPIVP (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
       Fin ((d₁+d₂)+1+1+1+1)) = Fin.castSucc (Fin.last ((d₁+d₂)+1+1)) from rfl]
   rw [Fin.snoc_castSucc, Fin.snoc_last]
 
-@[simp] lemma powerPIVP_init_u (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+@[simp] lemma powerPIVP_init_u (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     (powerPIVP Px Py).init (idxU d₁ d₂) = 0 := by
   show powerInit Px Py (idxU d₁ d₂) = 0
   unfold powerInit idxU
@@ -231,7 +231,7 @@ noncomputable def powerPIVP (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
       = Fin.castSucc (Fin.castSucc (Fin.last ((d₁+d₂)+1))) from rfl]
   rw [Fin.snoc_castSucc, Fin.snoc_castSucc, Fin.snoc_last]
 
-@[simp] lemma powerPIVP_init_x1 (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
+@[simp] lemma powerPIVP_init_x1 (Px : RationalPIVP d₁) (Py : RationalPIVP d₂) :
     (powerPIVP Px Py).init (idxX1 d₁ d₂) = 0 := by
   show powerInit Px Py (idxX1 d₁ d₂) = 0
   unfold powerInit idxX1
@@ -244,22 +244,22 @@ noncomputable def powerPIVP (Px : PolyPIVP d₁) (Py : PolyPIVP d₂) :
 
 These lemmas reduce the polynomial-valued field at each of the four new
 species to its real-valued expression in the surrounding state `x`. They form
-the bridge from the syntactic `PolyPIVP` layer to the semantic ODE layer used
+the bridge from the syntactic `RationalPIVP` layer to the semantic ODE layer used
 in Picard-Lindelöf existence arguments.
 -/
 
-lemma evalField_x1 (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
+lemma evalField_x1 (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
     (x : Fin ((d₁ + d₂) + 1 + 1 + 1 + 1) → ℝ) :
-    (powerPIVP Px Py).toPIVP.field x (idxX1 d₁ d₂)
+    (powerPIVP Px Py).toRealIVP.field x (idxX1 d₁ d₂)
       = (x (injX d₁ d₂ Px.output) - 1) - x (idxX1 d₁ d₂) := by
   show ((powerPIVP Px Py).field (idxX1 d₁ d₂)).eval₂ (Rat.castHom ℝ) x = _
   rw [powerPIVP_field_x1]
   unfold x1RHS
   simp only [MvPolynomial.eval₂_sub, MvPolynomial.eval₂_X, MvPolynomial.eval₂_one]
 
-lemma evalField_u (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
+lemma evalField_u (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
     (x : Fin ((d₁ + d₂) + 1 + 1 + 1 + 1) → ℝ) :
-    (powerPIVP Px Py).toPIVP.field x (idxU d₁ d₂)
+    (powerPIVP Px Py).toRealIVP.field x (idxU d₁ d₂)
       = (1 - x (idxV d₁ d₂))
           * ((x (injX d₁ d₂ Px.output) - 1) - x (idxX1 d₁ d₂)) := by
   show ((powerPIVP Px Py).field (idxU d₁ d₂)).eval₂ (Rat.castHom ℝ) x = _
@@ -268,9 +268,9 @@ lemma evalField_u (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
   simp only [MvPolynomial.eval₂_sub, MvPolynomial.eval₂_mul,
              MvPolynomial.eval₂_X, MvPolynomial.eval₂_one]
 
-lemma evalField_v (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
+lemma evalField_v (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
     (x : Fin ((d₁ + d₂) + 1 + 1 + 1 + 1) → ℝ) :
-    (powerPIVP Px Py).toPIVP.field x (idxV d₁ d₂)
+    (powerPIVP Px Py).toRealIVP.field x (idxV d₁ d₂)
       = (1 - x (idxV d₁ d₂)) ^ 2
           * ((x (injX d₁ d₂ Px.output) - 1) - x (idxX1 d₁ d₂)) := by
   show ((powerPIVP Px Py).field (idxV d₁ d₂)).eval₂ (Rat.castHom ℝ) x = _
@@ -279,9 +279,9 @@ lemma evalField_v (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
   simp only [MvPolynomial.eval₂_sub, MvPolynomial.eval₂_mul, MvPolynomial.eval₂_pow,
              MvPolynomial.eval₂_X, MvPolynomial.eval₂_one]
 
-lemma evalField_z (Px : PolyPIVP d₁) (Py : PolyPIVP d₂)
+lemma evalField_z (Px : RationalPIVP d₁) (Py : RationalPIVP d₂)
     (x : Fin ((d₁ + d₂) + 1 + 1 + 1 + 1) → ℝ) :
-    (powerPIVP Px Py).toPIVP.field x (idxZ d₁ d₂)
+    (powerPIVP Px Py).toRealIVP.field x (idxZ d₁ d₂)
       = x (idxZ d₁ d₂)
         * ((Py.field Py.output).eval₂ (Rat.castHom ℝ) (fun j => x (injY d₁ d₂ j))
               * x (idxU d₁ d₂)

@@ -8,8 +8,8 @@
   `IsRealTimeComputable` ([BAC] Def 2.3 with a linear modulus).
 
   Forward direction: shift to zero initial values (`zero_init_decomposition`, `β ∈ ℚ`), add back
-  the constant through one extra variable `w = x_out + β(1 − e^{−t})` (`PolyPIVP.addConst`), and
-  rescale time by an integer `L` (`PolyPIVP.timeScale`) that clears the denominators of the
+  the constant through one extra variable `w = x_out + β(1 − e^{−t})` (`RationalPIVP.addConst`), and
+  rescale time by an integer `L` (`RationalPIVP.timeScale`) that clears the denominators of the
   field and makes the linear modulus faster than `2^{−t}` ([RTCRN2] Lemma 1).
 -/
 
@@ -20,13 +20,13 @@ namespace Ripple
 
 open MvPolynomial
 
-/-- [RTCRN2] §3 (p. 5), the real-time GPAC computers: a `PolyPIVP` with all initial values `0`
+/-- [RTCRN2] §3 (p. 5), the real-time GPAC computers: a `RationalPIVP` with all initial values `0`
 and integer coefficients, and a solution bounded on `[0, ∞)` whose output satisfies
 `|y_out(t) − α| ≤ 2^{−t}` for all `t ≥ 1`. -/
 def IsRTGPACComputable (α : ℝ) : Prop :=
-  ∃ d : ℕ, ∃ P : PolyPIVP d, (∀ i, P.init i = 0) ∧
+  ∃ d : ℕ, ∃ P : RationalPIVP d, (∀ i, P.init i = 0) ∧
     (∀ i m, ∃ z : ℤ, (P.field i).coeff m = (z : ℚ)) ∧
-    ∃ sol : PIVP.Solution P.toPIVP, ∃ β : ℝ, 0 < β ∧
+    ∃ sol : RealIVP.Solution P.toRealIVP, ∃ β : ℝ, 0 < β ∧
       (∀ t : ℝ, 0 ≤ t → ∀ i, |sol.trajectory t i| ≤ β) ∧
       ∀ t : ℝ, 1 ≤ t → |sol.trajectory t P.output - α| ≤ (2 : ℝ) ^ (-t)
 
@@ -69,84 +69,84 @@ theorem intCoeff_of_dvd {σ : Type*} (q : MvPolynomial σ ℚ) {D L : ℕ}
 
 /-! ### Time scaling -/
 
-namespace PolyPIVP
+namespace RationalPIVP
 
 /-- Time scaling by an integer `L`: the field `L · p`. Its solution is `t ↦ y(L t)`. -/
-noncomputable def timeScale {d : ℕ} (P : PolyPIVP d) (L : ℕ) : PolyPIVP d where
+noncomputable def timeScale {d : ℕ} (P : RationalPIVP d) (L : ℕ) : RationalPIVP d where
   field i := C (L : ℚ) * P.field i
   init := P.init
   output := P.output
 
-theorem timeScale_evalField {d : ℕ} (P : PolyPIVP d) (L : ℕ) (x : Fin d → ℝ) :
+theorem timeScale_evalField {d : ℕ} (P : RationalPIVP d) (L : ℕ) (x : Fin d → ℝ) :
     (P.timeScale L).evalField x = (L : ℝ) • P.evalField x := by
   funext i
   simp [timeScale, evalField]
 
-end PolyPIVP
+end RationalPIVP
 
 /-- The time-scaled solution `t ↦ y(L t)` of `P.timeScale L`. -/
-noncomputable def PIVP.Solution.timeScale {d : ℕ} {P : PolyPIVP d}
-    (sol : PIVP.Solution P.toPIVP) (L : ℕ) : PIVP.Solution (P.timeScale L).toPIVP where
+noncomputable def RealIVP.Solution.timeScale {d : ℕ} {P : RationalPIVP d}
+    (sol : RealIVP.Solution P.toRealIVP) (L : ℕ) : RealIVP.Solution (P.timeScale L).toRealIVP where
   trajectory t := sol.trajectory ((L : ℝ) * t)
   init_cond := by
-    change sol.trajectory ((L : ℝ) * 0) = P.toPIVP.init
+    change sol.trajectory ((L : ℝ) * 0) = P.toRealIVP.init
     rw [mul_zero]
     exact sol.init_cond
   is_solution t ht := by
     have hLt : 0 ≤ (L : ℝ) * t := mul_nonneg (Nat.cast_nonneg L) ht
     have h := (sol.is_solution _ hLt).scomp t ((hasDerivAt_id t).const_mul (L : ℝ))
     rw [mul_one] at h
-    rw [PolyPIVP.toPIVP_field_eq, PolyPIVP.timeScale_evalField]
+    rw [RationalPIVP.toRealIVP_field_eq, RationalPIVP.timeScale_evalField]
     exact h
 
 /-! ### Adding a rational constant with zero initial value -/
 
-namespace PolyPIVP
+namespace RationalPIVP
 
 /-- One extra variable `w` with `w' = p_out(x) + β − w + x_out`, `w(0) = x_out(0)`; its solution
 is `w = x_out + β (1 − e^{−t})`, which tends to `lim x_out + β`. -/
-noncomputable def addConst {d : ℕ} (P : PolyPIVP d) (β : ℚ) : PolyPIVP (d + 1) where
+noncomputable def addConst {d : ℕ} (P : RationalPIVP d) (β : ℚ) : RationalPIVP (d + 1) where
   field := Fin.snoc (fun j => rename Fin.castSucc (P.field j))
     (rename Fin.castSucc (P.field P.output) + C β - X (Fin.last d) +
       X (Fin.castSucc P.output))
   init := Fin.snoc P.init (P.init P.output)
   output := Fin.last d
 
-end PolyPIVP
+end RationalPIVP
 
 /-- The trajectory of `P.addConst β`. -/
-noncomputable def addConstTraj {d : ℕ} {P : PIVP d} (sol : PIVP.Solution P) (β : ℚ) (t : ℝ) :
+noncomputable def addConstTraj {d : ℕ} {P : RealIVP d} (sol : RealIVP.Solution P) (β : ℚ) (t : ℝ) :
     Fin (d + 1) → ℝ :=
   Fin.snoc (sol.trajectory t) (sol.trajectory t P.output + β * (1 - Real.exp (-t)))
 
-@[simp] theorem addConstTraj_last {d : ℕ} {P : PIVP d} (sol : PIVP.Solution P) (β : ℚ)
+@[simp] theorem addConstTraj_last {d : ℕ} {P : RealIVP d} (sol : RealIVP.Solution P) (β : ℚ)
     (t : ℝ) : addConstTraj sol β t (Fin.last d) =
       sol.trajectory t P.output + β * (1 - Real.exp (-t)) := by
   simp [addConstTraj]
 
-@[simp] theorem addConstTraj_castSucc {d : ℕ} {P : PIVP d} (sol : PIVP.Solution P) (β : ℚ)
+@[simp] theorem addConstTraj_castSucc {d : ℕ} {P : RealIVP d} (sol : RealIVP.Solution P) (β : ℚ)
     (t : ℝ) (j : Fin d) : addConstTraj sol β t (Fin.castSucc j) = sol.trajectory t j := by
   simp [addConstTraj]
 
-theorem addConstTraj_comp_castSucc {d : ℕ} {P : PIVP d} (sol : PIVP.Solution P) (β : ℚ)
+theorem addConstTraj_comp_castSucc {d : ℕ} {P : RealIVP d} (sol : RealIVP.Solution P) (β : ℚ)
     (t : ℝ) : addConstTraj sol β t ∘ Fin.castSucc = sol.trajectory t := by
   funext j
   simp
 
 /-- `addConstTraj` solves `P.addConst β`. -/
-noncomputable def PIVP.Solution.addConst {d : ℕ} {P : PolyPIVP d}
-    (sol : PIVP.Solution P.toPIVP) (β : ℚ) : PIVP.Solution (P.addConst β).toPIVP where
+noncomputable def RealIVP.Solution.addConst {d : ℕ} {P : RationalPIVP d}
+    (sol : RealIVP.Solution P.toRealIVP) (β : ℚ) : RealIVP.Solution (P.addConst β).toRealIVP where
   trajectory := addConstTraj sol β
   init_cond := by
     funext i
     refine Fin.lastCases ?_ (fun j => ?_) i
     · rw [addConstTraj_last, sol.init_cond]
-      simp [PolyPIVP.addConst]
+      simp [RationalPIVP.addConst]
     · rw [addConstTraj_castSucc, sol.init_cond]
-      simp [PolyPIVP.addConst]
+      simp [RationalPIVP.addConst]
   is_solution t ht := by
     have hd := hasDerivAt_pi.mp (sol.is_solution t ht)
-    rw [PolyPIVP.toPIVP_field_eq]
+    rw [RationalPIVP.toRealIVP_field_eq]
     refine hasDerivAt_pi.mpr fun i => ?_
     refine Fin.lastCases ?_ (fun j => ?_) i
     · simp only [addConstTraj_last]
@@ -154,14 +154,14 @@ noncomputable def PIVP.Solution.addConst {d : ℕ} {P : PolyPIVP d}
         simpa using (hasDerivAt_neg t).exp
       have hw := (hd P.output).add ((he.const_sub 1).const_mul (β : ℝ))
       refine hw.congr_deriv ?_
-      simp only [PolyPIVP.evalField, PolyPIVP.addConst, Fin.snoc_last, eval₂_add, eval₂_sub,
+      simp only [RationalPIVP.evalField, RationalPIVP.addConst, Fin.snoc_last, eval₂_add, eval₂_sub,
         eval₂_C, eval₂_X, eval₂_rename, addConstTraj_comp_castSucc, addConstTraj_last,
         addConstTraj_castSucc]
-      simp only [PolyPIVP.toPIVP_field_eq, PolyPIVP.evalField, PolyPIVP.toPIVP_output,
+      simp only [RationalPIVP.toRealIVP_field_eq, RationalPIVP.evalField, RationalPIVP.toRealIVP_output,
         Rat.coe_castHom]
       ring
     · simp only [addConstTraj_castSucc]
-      simp only [PolyPIVP.evalField, PolyPIVP.addConst, Fin.snoc_castSucc, eval₂_rename,
+      simp only [RationalPIVP.evalField, RationalPIVP.addConst, Fin.snoc_castSucc, eval₂_rename,
         addConstTraj_comp_castSucc]
       exact hd j
 
@@ -171,7 +171,7 @@ noncomputable def PIVP.Solution.addConst {d : ℕ} {P : PolyPIVP d}
 theorem IsRTGPACComputable.isRealTimeComputable {α : ℝ} (h : IsRTGPACComputable α) :
     IsRealTimeComputable α := by
   obtain ⟨d, P, -, -, sol, β, hβ, hbd, hconv⟩ := h
-  have hbd' : P.toPIVP.IsBounded sol.trajectory :=
+  have hbd' : P.toRealIVP.IsBounded sol.trajectory :=
     ⟨β, hβ, fun t ht => (pi_norm_le_iff_of_nonneg hβ.le).mpr fun i => by
       rw [Real.norm_eq_abs]; exact hbd t ht i⟩
   have hconv' : ∀ r : ℕ, ∀ t : ℝ, t > 2 * (r : ℝ) + 1 →
@@ -226,8 +226,8 @@ theorem IsRealTimeComputable.isRTGPACComputable {α : ℝ} (h : IsRealTimeComput
   · -- zero initial values
     intro i
     refine Fin.lastCases ?_ (fun j => ?_) i
-    · simp [PolyPIVP.timeScale, P, PolyPIVP.addConst, hinit]
-    · simp [PolyPIVP.timeScale, P, PolyPIVP.addConst, hinit]
+    · simp [RationalPIVP.timeScale, P, RationalPIVP.addConst, hinit]
+    · simp [RationalPIVP.timeScale, P, RationalPIVP.addConst, hinit]
   · -- integer coefficients
     intro i
     have hdvd : D i ∣ L := (Finset.dvd_prod_of_mem D (Finset.mem_univ i)).mul_right K
@@ -255,7 +255,7 @@ theorem IsRealTimeComputable.isRTGPACComputable {α : ℝ} (h : IsRealTimeComput
     intro t ht1
     have ht0 : (0 : ℝ) ≤ t := by linarith
     change |addConstTraj btc.sol β ((L : ℝ) * t) (Fin.last d) - α| ≤ _
-    rw [addConstTraj_last, PolyPIVP.toPIVP_output]
+    rw [addConstTraj_last, RationalPIVP.toRealIVP_output]
     set x := btc.sol.trajectory ((L : ℝ) * t) btc.pivp.output
     set r : ℕ := ⌈2 * t⌉₊
     have hr1 : 2 * t ≤ r := Nat.le_ceil _

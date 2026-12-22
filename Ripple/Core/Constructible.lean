@@ -31,7 +31,7 @@ namespace Constructible
 /-! ## Thm 5.1: the polynomial family -/
 
 /-- [BAC] journal draft system `eq:poly-family` (Thm 5.1): state `(u, x)`, output `x`. -/
-noncomputable def polyFamily (n : ℕ) : PolyPIVP 2 where
+noncomputable def polyFamily (n : ℕ) : RationalPIVP 2 where
   field := ![C (1 / (n : ℚ)) * (1 - X 0) ^ (n + 1),
     (1 - X 1) * C (1 / (n : ℚ)) * (1 - X 0) ^ (n - 1)]
   init := ![0, 0]
@@ -50,7 +50,7 @@ theorem rpow_inv_nat_pow {n : ℕ} (hn : 1 ≤ n) {a : ℝ} (ha : 0 ≤ a) :
   rw [one_div_mul_cancel hn0, Real.rpow_one]
 
 theorem polyFamilySol_hasDerivAt {n : ℕ} (hn : 1 ≤ n) {t : ℝ} (ht : 0 ≤ t) :
-    HasDerivAt (polyFamilySol n) ((polyFamily n).toPIVP.field (polyFamilySol n t)) t := by
+    HasDerivAt (polyFamilySol n) ((polyFamily n).toRealIVP.field (polyFamilySol n t)) t := by
   have hnR : (n : ℝ) ≠ 0 := by
     have : (1 : ℝ) ≤ n := by exact_mod_cast hn
     linarith
@@ -60,7 +60,7 @@ theorem polyFamilySol_hasDerivAt {n : ℕ} (hn : 1 ≤ n) {t : ℝ} (ht : 0 ≤ 
   have hx := ((hb.rpow_const (p := 1 / (n : ℝ)) (Or.inl h1t.ne')).const_sub 1).exp.const_sub 1
   refine hasDerivAt_pi.2 (Fin.forall_fin_two.2 ⟨?_, ?_⟩)
   · refine hu.congr_deriv ?_
-    simp only [PolyPIVP.toPIVP, PolyPIVP.evalField, polyFamily, polyFamilySol,
+    simp only [RationalPIVP.toRealIVP, RationalPIVP.evalField, polyFamily, polyFamilySol,
       Matrix.cons_val_zero, eval₂_mul, eval₂_C, eval₂_pow, eval₂_sub, eval₂_one, eval₂_X]
     rw [sub_sub_cancel, ← Real.rpow_natCast, ← Real.rpow_mul h1t.le]
     have he : -(1 / (n : ℝ)) * ((n + 1 : ℕ) : ℝ) = -(1 / (n : ℝ)) - 1 := by
@@ -71,7 +71,7 @@ theorem polyFamilySol_hasDerivAt {n : ℕ} (hn : 1 ≤ n) {t : ℝ} (ht : 0 ≤ 
     simp only [eq_ratCast, Rat.cast_div, Rat.cast_one, Rat.cast_natCast]
     ring
   · refine hx.congr_deriv ?_
-    simp only [PolyPIVP.toPIVP, PolyPIVP.evalField, polyFamily, polyFamilySol,
+    simp only [RationalPIVP.toRealIVP, RationalPIVP.evalField, polyFamily, polyFamilySol,
       Matrix.cons_val_one, Matrix.cons_val_zero, eval₂_mul, eval₂_C, eval₂_pow, eval₂_sub,
       eval₂_one, eval₂_X]
     rw [sub_sub_cancel, sub_sub_cancel, ← Real.rpow_natCast, ← Real.rpow_mul h1t.le]
@@ -93,16 +93,16 @@ theorem polyFamily_certified {n : ℕ} (hn : 1 ≤ n) :
   have hnpos : (0 : ℝ) < 1 / (n : ℝ) := by
     have : (1 : ℝ) ≤ n := by exact_mod_cast hn
     positivity
-  let sol : PIVP.Solution (polyFamily n).toPIVP :=
+  let sol : RealIVP.Solution (polyFamily n).toRealIVP :=
     { trajectory := polyFamilySol n
       init_cond := by
         funext i
-        fin_cases i <;> simp [polyFamilySol, PolyPIVP.toPIVP, polyFamily]
+        fin_cases i <;> simp [polyFamilySol, RationalPIVP.toRealIVP, polyFamily]
       is_solution := fun t ht => polyFamilySol_hasDerivAt hn ht }
   have hx : ∀ t, sol.trajectory t (polyFamily n).output - 1 =
       -Real.exp (1 - (1 + t) ^ (1 / (n : ℝ))) := by
     intro t; simp [sol, polyFamilySol, polyFamily]
-  have hbd : (polyFamily n).toPIVP.IsBounded sol.trajectory := by
+  have hbd : (polyFamily n).toRealIVP.IsBounded sol.trajectory := by
     refine ⟨1, one_pos, fun t ht => (pi_norm_le_iff_of_nonneg zero_le_one).2
       (Fin.forall_fin_two.2 ⟨?_, ?_⟩)⟩
     · have h1t : (1 : ℝ) ≤ 1 + t := by linarith
@@ -211,7 +211,7 @@ theorem L_hasDerivAt (j : ℕ) {t : ℝ} (ht : 0 ≤ t) : HasDerivAt (L j) (D j 
 /-- The tower field ([BAC] journal draft Construction 5.4, `eq:tower`, `eq:tower-readout`) on
 `Fin (k + 2)`: coordinates `j ≤ k` are `w_j`, the last one is `x₁`; the field of coordinate `i`
 is `(1 − X i)^{e_i} ∏_{j < i} (1 − X j)` with `e_i = 2` for `w`, `e_i = 1` for `x₁`. -/
-noncomputable def towerPIVP (k : ℕ) : PolyPIVP (k + 2) where
+noncomputable def towerPIVP (k : ℕ) : RationalPIVP (k + 2) where
   field i := (1 - X i) ^ (if i = Fin.last (k + 1) then 1 else 2) *
     ∏ j ∈ Finset.univ.filter (fun j : Fin (k + 2) => j.val < i.val), (1 - X j)
   init _ := 0
@@ -238,7 +238,7 @@ theorem prod_filter_lt {N m : ℕ} (hm : m ≤ N) (f : ℕ → ℝ) :
 /-- Prop 5.5 (`prop:tower`) and the readout: `towerSol` solves the tower system, and
 `∏_{j<i} (1 − w_j) = L_i'`. -/
 theorem towerSol_hasDerivAt (k : ℕ) {t : ℝ} (ht : 0 ≤ t) :
-    HasDerivAt (towerSol k) ((towerPIVP k).toPIVP.field (towerSol k t)) t := by
+    HasDerivAt (towerSol k) ((towerPIVP k).toRealIVP.field (towerSol k t)) t := by
   have hprod : ∀ i : Fin (k + 2),
       ∏ j ∈ Finset.univ.filter (fun j : Fin (k + 2) => j.val < i.val), (1 - towerSol k t j) =
         D i.val t := by
@@ -253,7 +253,7 @@ theorem towerSol_hasDerivAt (k : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     rw [Finset.prod_congr rfl h1, prod_filter_lt i.isLt.le (fun j => (1 + L j t)⁻¹)]
     rfl
   refine hasDerivAt_pi.2 fun i => ?_
-  simp only [PolyPIVP.toPIVP, PolyPIVP.evalField, towerPIVP, eval₂_mul, eval₂_pow, eval₂_sub,
+  simp only [RationalPIVP.toRealIVP, RationalPIVP.evalField, towerPIVP, eval₂_mul, eval₂_pow, eval₂_sub,
     eval₂_one, eval₂_X, eval₂_prod]
   rw [hprod i]
   by_cases hi : i = Fin.last (k + 1)
@@ -283,17 +283,17 @@ theorem tower_certified (k : ℕ) :
       (∀ r : ℕ, btc.modulus r = E (k + 1) r) ∧
       ∀ r : ℕ, ∀ t, 0 ≤ t → t ≤ E (k + 1) r →
         Real.exp (-(r : ℝ)) ≤ |btc.sol.trajectory t btc.pivp.output - 1| := by
-  let sol : PIVP.Solution (towerPIVP k).toPIVP :=
+  let sol : RealIVP.Solution (towerPIVP k).toRealIVP :=
     { trajectory := towerSol k
       init_cond := by
         funext i
         by_cases hi : i = Fin.last (k + 1)
-        · simp [towerSol, hi, PolyPIVP.toPIVP, towerPIVP, L_zero]
-        · simp [towerSol, hi, PolyPIVP.toPIVP, towerPIVP, L_zero]
+        · simp [towerSol, hi, RationalPIVP.toRealIVP, towerPIVP, L_zero]
+        · simp [towerSol, hi, RationalPIVP.toRealIVP, towerPIVP, L_zero]
       is_solution := fun t ht => towerSol_hasDerivAt k ht }
   have hout : ∀ t, sol.trajectory t (towerPIVP k).output = 1 - Real.exp (-L (k + 1) t) := by
     intro t; simp [sol, towerSol, towerPIVP]
-  have hbd : (towerPIVP k).toPIVP.IsBounded sol.trajectory := by
+  have hbd : (towerPIVP k).toRealIVP.IsBounded sol.trajectory := by
     refine ⟨1, one_pos, fun t ht => (pi_norm_le_iff_of_nonneg zero_le_one).2 fun i => ?_⟩
     rw [Real.norm_eq_abs, abs_le]
     by_cases hi : i = Fin.last (k + 1)
@@ -444,7 +444,7 @@ theorem lamW_hasDerivAt {t : ℝ} (ht : 0 ≤ t) :
 
 /-- [BAC] journal draft system `eq:lambert-system` (Prop 5.3): state `(u, v, x₁)`, output `x₁`:
 `u' = (1−u)²(1−v)`, `v' = (1−v)³(1−u)`, `x₁' = (1−x₁)(1−v)`, all initial values `0`. -/
-noncomputable def lambertPIVP : PolyPIVP 3 where
+noncomputable def lambertPIVP : RationalPIVP 3 where
   field := ![(1 - X 0) ^ 2 * (1 - X 1), (1 - X 1) ^ 3 * (1 - X 0), (1 - X 2) * (1 - X 1)]
   init := ![0, 0, 0]
   output := 2
@@ -454,7 +454,7 @@ noncomputable def lambertSol (t : ℝ) : Fin 3 → ℝ :=
   ![1 - Real.exp (-lamW t), lamW t / (1 + lamW t), 1 - Real.exp (1 - Real.exp (lamW t))]
 
 theorem lambertSol_hasDerivAt {t : ℝ} (ht : 0 ≤ t) :
-    HasDerivAt lambertSol (lambertPIVP.toPIVP.field (lambertSol t)) t := by
+    HasDerivAt lambertSol (lambertPIVP.toRealIVP.field (lambertSol t)) t := by
   have hW := lamW_hasDerivAt ht
   have hW0 := lamW_nonneg ht
   have h1 : (1 + lamW t) ≠ 0 := by linarith
@@ -462,15 +462,15 @@ theorem lambertSol_hasDerivAt {t : ℝ} (ht : 0 ≤ t) :
   refine hasDerivAt_pi.2 fun i => ?_
   fin_cases i
   · refine (hW.neg.exp.const_sub 1).congr_deriv ?_
-    simp [PolyPIVP.toPIVP, PolyPIVP.evalField, lambertPIVP, lambertSol, Real.exp_neg]
+    simp [RationalPIVP.toRealIVP, RationalPIVP.evalField, lambertPIVP, lambertSol, Real.exp_neg]
     try field_simp
     try ring
   · refine ((hW.div (hW.const_add 1) h1)).congr_deriv ?_
-    simp [PolyPIVP.toPIVP, PolyPIVP.evalField, lambertPIVP, lambertSol, Real.exp_neg]
+    simp [RationalPIVP.toRealIVP, RationalPIVP.evalField, lambertPIVP, lambertSol, Real.exp_neg]
     try field_simp
     try ring
   · refine ((hW.exp.const_sub 1).exp.const_sub 1).congr_deriv ?_
-    simp [PolyPIVP.toPIVP, PolyPIVP.evalField, lambertPIVP, lambertSol]
+    simp [RationalPIVP.toRealIVP, RationalPIVP.evalField, lambertPIVP, lambertSol]
     try field_simp
     try ring
 
@@ -482,16 +482,16 @@ theorem lambert_certified :
       (∀ r : ℕ, btc.modulus r = ((r : ℝ) + 1) * Real.log ((r : ℝ) + 1)) ∧
       ∀ r : ℕ, ∀ t, 0 ≤ t → t ≤ ((r : ℝ) + 1) * Real.log ((r : ℝ) + 1) →
         Real.exp (-(r : ℝ)) ≤ |btc.sol.trajectory t btc.pivp.output - 1| := by
-  let sol : PIVP.Solution lambertPIVP.toPIVP :=
+  let sol : RealIVP.Solution lambertPIVP.toRealIVP :=
     { trajectory := lambertSol
       init_cond := by
         funext i
-        fin_cases i <;> simp [lambertSol, PolyPIVP.toPIVP, lambertPIVP, lamW_zero]
+        fin_cases i <;> simp [lambertSol, RationalPIVP.toRealIVP, lambertPIVP, lamW_zero]
       is_solution := fun t ht => lambertSol_hasDerivAt ht }
   have hx : ∀ t, sol.trajectory t lambertPIVP.output - 1 =
       -Real.exp (1 - Real.exp (lamW t)) := by
     intro t; simp [sol, lambertSol, lambertPIVP]
-  have hbd : lambertPIVP.toPIVP.IsBounded sol.trajectory := by
+  have hbd : lambertPIVP.toRealIVP.IsBounded sol.trajectory := by
     refine ⟨1, one_pos, fun t ht => (pi_norm_le_iff_of_nonneg zero_le_one).2 fun i => ?_⟩
     have hW0 := lamW_nonneg ht
     rw [Real.norm_eq_abs, abs_le]

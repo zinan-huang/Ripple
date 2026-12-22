@@ -58,7 +58,7 @@ noncomputable def cubicField : Fin 1 → MvPolynomial (Fin 1) ℚ :=
   fun _ => 1 - (X 0) ^ 3
 
 /-- The scalar PIVP `y' = 1 − y³`, `y(0) = 0`. -/
-noncomputable def cubicPIVP : PolyPIVP 1 where
+noncomputable def cubicPIVP : RationalPIVP 1 where
   field := cubicField
   init := fun _ => 0
   output := 0
@@ -66,10 +66,10 @@ noncomputable def cubicPIVP : PolyPIVP 1 where
 /-! ## The uniform constant-annihilation dual-railed system
 
 Instantiates `constantAnnihilationDualRail` at `n = 1` and `p = cubicField`.
-Produces a `PolyPIVP 2` with variables `(u, v) = (X 0, X 1)`. -/
+Produces a `RationalPIVP 2` with variables `(u, v) = (X 0, X 1)`. -/
 
-/-- The dual-railed PolyPIVP at a fixed annihilation rate `k`. -/
-noncomputable def dualRailedCubic (k : ℚ) : PolyPIVP 2 :=
+/-- The dual-railed RationalPIVP at a fixed annihilation rate `k`. -/
+noncomputable def dualRailedCubic (k : ℚ) : RationalPIVP 2 :=
   constantAnnihilationDualRail 1 cubicField k
 
 /-! ## Positive / negative decomposition for p(y) = 1 − y³
@@ -327,14 +327,14 @@ theorem dualRailedCubic_drift_diff (k : ℚ) (w : Fin 2 → ℝ) :
       (dualRailedCubic k).evalField w 0
         = (dualRailPosPart 1 cubicField 0).eval₂ (Rat.castHom ℝ) w
           - (k : ℝ) * w 0 * w 1 := by
-    unfold dualRailedCubic PolyPIVP.evalField constantAnnihilationDualRail
+    unfold dualRailedCubic RationalPIVP.evalField constantAnnihilationDualRail
     simp [MvPolynomial.eval₂_sub, MvPolynomial.eval₂_mul,
       MvPolynomial.eval₂_C, MvPolynomial.eval₂_X]
   have hrow1 :
       (dualRailedCubic k).evalField w 1
         = (dualRailNegPart 1 cubicField 0).eval₂ (Rat.castHom ℝ) w
           - (k : ℝ) * w 0 * w 1 := by
-    unfold dualRailedCubic PolyPIVP.evalField constantAnnihilationDualRail
+    unfold dualRailedCubic RationalPIVP.evalField constantAnnihilationDualRail
     simp [MvPolynomial.eval₂_sub, MvPolynomial.eval₂_mul,
       MvPolynomial.eval₂_C, MvPolynomial.eval₂_X]
   rw [hrow0, hrow1]
@@ -371,14 +371,14 @@ theorem dualRailedCubic_drift_sum (k : ℚ) (w : Fin 2 → ℝ) :
       (dualRailedCubic k).evalField w 0
         = (dualRailPosPart 1 cubicField 0).eval₂ (Rat.castHom ℝ) w
           - (k : ℝ) * w 0 * w 1 := by
-    unfold dualRailedCubic PolyPIVP.evalField constantAnnihilationDualRail
+    unfold dualRailedCubic RationalPIVP.evalField constantAnnihilationDualRail
     simp [MvPolynomial.eval₂_sub, MvPolynomial.eval₂_mul,
       MvPolynomial.eval₂_C, MvPolynomial.eval₂_X]
   have hrow1 :
       (dualRailedCubic k).evalField w 1
         = (dualRailNegPart 1 cubicField 0).eval₂ (Rat.castHom ℝ) w
           - (k : ℝ) * w 0 * w 1 := by
-    unfold dualRailedCubic PolyPIVP.evalField constantAnnihilationDualRail
+    unfold dualRailedCubic RationalPIVP.evalField constantAnnihilationDualRail
     simp [MvPolynomial.eval₂_sub, MvPolynomial.eval₂_mul,
       MvPolynomial.eval₂_C, MvPolynomial.eval₂_X]
   rw [hrow0, hrow1, dualRailPosPart_cubic_eval, dualRailNegPart_cubic_eval]
@@ -475,7 +475,7 @@ private theorem dualRailedCubic_drift0 (k : ℚ) (w : Fin 2 → ℝ) :
       (dualRailedCubic k).evalField w 0
         = (dualRailPosPart 1 cubicField 0).eval₂ (Rat.castHom ℝ) w
           - (k : ℝ) * w 0 * w 1 := by
-    unfold dualRailedCubic PolyPIVP.evalField constantAnnihilationDualRail
+    unfold dualRailedCubic RationalPIVP.evalField constantAnnihilationDualRail
     simp [MvPolynomial.eval₂_sub, MvPolynomial.eval₂_mul,
       MvPolynomial.eval₂_C, MvPolynomial.eval₂_X]
   rw [hrow0, dualRailPosPart_cubic_eval]
@@ -488,7 +488,7 @@ private theorem dualRailedCubic_drift1 (k : ℚ) (w : Fin 2 → ℝ) :
       (dualRailedCubic k).evalField w 1
         = (dualRailNegPart 1 cubicField 0).eval₂ (Rat.castHom ℝ) w
           - (k : ℝ) * w 0 * w 1 := by
-    unfold dualRailedCubic PolyPIVP.evalField constantAnnihilationDualRail
+    unfold dualRailedCubic RationalPIVP.evalField constantAnnihilationDualRail
     simp [MvPolynomial.eval₂_sub, MvPolynomial.eval₂_mul,
       MvPolynomial.eval₂_C, MvPolynomial.eval₂_X]
   rw [hrow1, dualRailNegPart_cubic_eval]

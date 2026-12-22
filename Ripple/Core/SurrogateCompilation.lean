@@ -21,7 +21,7 @@
   inverts the clock `θ(t) = ∫₀ᵗ P(y)` (`exists_inverse_timeChange`); it exists on all of
   `[0, ∞)` and `s → ∞`, so the output keeps its limit ([BAC] Prop 3.2, `T* = ∞`).
 
-  Main results: `PolyPIVP.jointSurrogateCompile_solution` (Construction 3.1 + Prop 3.2),
+  Main results: `RationalPIVP.jointSurrogateCompile_solution` (Construction 3.1 + Prop 3.2),
   `bounded_compilation_certified` ([BAC] Thm 3.3), `bounded_compilation_polyTime_certified`
   ([BAC] Thm 4.5) and `jointDim_le` (its dimension clause).
 -/
@@ -197,17 +197,17 @@ theorem surrogateLift_eval₂ {N : ℕ} {q : MvPolynomial (Fin d) ℚ} (hq : q.t
 
 /-- The compiled surrogate line ([BAC] Construction 3.1 Steps 2–3, joint form, BC.md §1.4.1):
 `W_a' = Σᵢ aᵢ W_{a−eᵢ} Fᵢ^W − N W_a Σᵢ W_{(N−1)eᵢ} Fᵢ^W`. -/
-noncomputable def surrogateField (P : PolyPIVP d) (N : ℕ) (a : SurrogateIndex d N) :
+noncomputable def surrogateField (P : RationalPIVP d) (N : ℕ) (a : SurrogateIndex d N) :
     MvPolynomial (CompiledIndex d N) ℚ :=
   ∑ i, C (((a.1 i : ℕ) : ℚ)) * X (some (a.decr i)) * surrogateLift N (P.field i) -
     C ((N : ℚ)) * X (some a) *
       ∑ i, X (some (SurrogateIndex.powIdx N i)) * surrogateLift N (P.field i)
 
 /-- The rational initial value of the surrogate `W_a`: `y₀^a / (1 + Σ y₀ᵢ^N)`. -/
-noncomputable def surrogateInit (P : PolyPIVP d) (N : ℕ) (a : SurrogateIndex d N) : ℚ :=
+noncomputable def surrogateInit (P : RationalPIVP d) (N : ℕ) (a : SurrogateIndex d N) : ℚ :=
   (∏ i, P.init i ^ (a.1 i : ℕ)) / (1 + ∑ i, P.init i ^ N)
 
-theorem surrogateInit_cast (P : PolyPIVP d) (N : ℕ) (a : SurrogateIndex d N) :
+theorem surrogateInit_cast (P : RationalPIVP d) (N : ℕ) (a : SurrogateIndex d N) :
     ((surrogateInit P N a : ℚ) : ℝ) = jointSurrogate N a (fun i => (P.init i : ℝ)) := by
   simp [surrogateInit, jointSurrogate, jointClock, MIndex.eval]
 
@@ -219,7 +219,7 @@ theorem jointSurrogate_deriv_algebra (A B m Pz N : ℝ) (hP0 : Pz ≠ 0) :
 
 /-- The derivative identity (BC.md §1.4.4): along a curve with `z' = F(z)/P(z)`, every
 surrogate `W_a(z)` satisfies the compiled surrogate line. -/
-theorem hasDerivAt_jointSurrogate (P : PolyPIVP d) {N : ℕ} (hN : Even N)
+theorem hasDerivAt_jointSurrogate (P : RationalPIVP d) {N : ℕ} (hN : Even N)
     (hdeg : ∀ i, (P.field i).totalDegree ≤ N) (a : SurrogateIndex d N)
     (z : ℝ → Fin d → ℝ) (τ : ℝ)
     (hz : ∀ i, HasDerivAt (fun σ => z σ i)
@@ -283,27 +283,27 @@ theorem hasDerivAt_jointSurrogate (P : PolyPIVP d) {N : ℕ} (hN : Even N)
 
 /-! ## Reindexing a system over a finite index type to `Fin` -/
 
-/-- A `PolyPIVP` from a field, initial value and output over a finite index type, reindexed by
+/-- A `RationalPIVP` from a field, initial value and output over a finite index type, reindexed by
 `Fintype.equivFin`. -/
-noncomputable def PolyPIVP.ofIndexed {ι : Type*} [Fintype ι] (G : ι → MvPolynomial ι ℚ)
-    (x₀ : ι → ℚ) (o : ι) : PolyPIVP (Fintype.card ι) where
+noncomputable def RationalPIVP.ofIndexed {ι : Type*} [Fintype ι] (G : ι → MvPolynomial ι ℚ)
+    (x₀ : ι → ℚ) (o : ι) : RationalPIVP (Fintype.card ι) where
   field j := rename (Fintype.equivFin ι) (G ((Fintype.equivFin ι).symm j))
   init j := x₀ ((Fintype.equivFin ι).symm j)
   output := Fintype.equivFin ι o
 
 /-- A curve over the index type that solves the indexed system gives a solution of the
-reindexed `PolyPIVP`. -/
-theorem PolyPIVP.ofIndexed_solution {ι : Type*} [Fintype ι] (G : ι → MvPolynomial ι ℚ)
+reindexed `RationalPIVP`. -/
+theorem RationalPIVP.ofIndexed_solution {ι : Type*} [Fintype ι] (G : ι → MvPolynomial ι ℚ)
     (x₀ : ι → ℚ) (o : ι) (Z : ℝ → ι → ℝ) (h0 : ∀ k, Z 0 k = (x₀ k : ℝ))
     (hZ : ∀ τ, 0 ≤ τ → ∀ k, HasDerivAt (fun σ => Z σ k)
       ((G k).eval₂ (Rat.castHom ℝ) (Z τ)) τ) :
-    ∃ sol : PIVP.Solution (PolyPIVP.ofIndexed G x₀ o).toPIVP,
+    ∃ sol : RealIVP.Solution (RationalPIVP.ofIndexed G x₀ o).toRealIVP,
       sol.trajectory = fun τ j => Z τ ((Fintype.equivFin ι).symm j) := by
   refine ⟨{
     trajectory := fun τ j => Z τ ((Fintype.equivFin ι).symm j)
     init_cond := by
       funext j
-      simp [PolyPIVP.toPIVP, PolyPIVP.ofIndexed, h0]
+      simp [RationalPIVP.toRealIVP, RationalPIVP.ofIndexed, h0]
     is_solution := fun τ hτ => by
       refine hasDerivAt_pi.mpr fun j => ?_
       show HasDerivAt (fun σ => Z σ ((Fintype.equivFin ι).symm j))
@@ -317,28 +317,28 @@ theorem PolyPIVP.ofIndexed_solution {ι : Type*} [Fintype ι] (G : ι → MvPoly
 /-! ## The compiled system with the kept output ([BAC] Construction 3.1, joint form) -/
 
 /-- Compiled field: the kept output `x̄' = F_o^W` and the surrogate lines. -/
-noncomputable def jointField (P : PolyPIVP d) (N : ℕ) :
+noncomputable def jointField (P : RationalPIVP d) (N : ℕ) :
     CompiledIndex d N → MvPolynomial (CompiledIndex d N) ℚ
   | none => surrogateLift N (P.field P.output)
   | some a => surrogateField P N a
 
 /-- Compiled initial value: `y₀,o` and `y₀^a / P(y₀)`, all rational. -/
-noncomputable def jointInit (P : PolyPIVP d) (N : ℕ) : CompiledIndex d N → ℚ
+noncomputable def jointInit (P : RationalPIVP d) (N : ℕ) : CompiledIndex d N → ℚ
   | none => P.init P.output
   | some a => surrogateInit P N a
 
 /-- [BAC] Construction 3.1, joint form (BC.md §1.4.1): the bounded surrogate compilation of `P`
 with the kept output. ℚ-polynomial field (cubic in the surrogates), rational initial value
 `(y₀,o, (y₀^a / P(y₀))_a)`, output the kept copy of `P`'s output. -/
-noncomputable def PolyPIVP.jointSurrogateCompile (P : PolyPIVP d) (N : ℕ) :
-    PolyPIVP (jointDim d N) :=
-  PolyPIVP.ofIndexed (jointField P N) (jointInit P N) none
+noncomputable def RationalPIVP.jointSurrogateCompile (P : RationalPIVP d) (N : ℕ) :
+    RationalPIVP (jointDim d N) :=
+  RationalPIVP.ofIndexed (jointField P N) (jointInit P N) none
 
 /-- The coordinate of the surrogate `W_a` in the compiled system. -/
 noncomputable def surrogateCoord {N : ℕ} (a : SurrogateIndex d N) : Fin (jointDim d N) :=
   Fintype.equivFin (CompiledIndex d N) (some a)
 
-theorem jointSurrogateCompile_output (P : PolyPIVP d) (N : ℕ) :
+theorem jointSurrogateCompile_output (P : RationalPIVP d) (N : ℕ) :
     (P.jointSurrogateCompile N).output = Fintype.equivFin (CompiledIndex d N) none := rfl
 
 /-- [BAC] Thm 4.5 (journal draft `thm:compilation`, Thm 4.4), dimension clause: the compiled
@@ -418,7 +418,7 @@ theorem totalDegree_C_mul_X_le {σ : Type*} (c : ℚ) (v : σ) :
 
 /-- The surrogate lines are cubic: `aᵢ W_{a−eᵢ} Fᵢ^W` has degree `≤ 2` and
 `N W_a W_{(N−1)eᵢ} Fᵢ^W` degree `≤ 3`. -/
-theorem surrogateField_totalDegree_le (P : PolyPIVP d) (N : ℕ) (a : SurrogateIndex d N) :
+theorem surrogateField_totalDegree_le (P : RationalPIVP d) (N : ℕ) (a : SurrogateIndex d N) :
     (surrogateField P N a).totalDegree ≤ 3 := by
   unfold surrogateField
   refine (totalDegree_sub _ _).trans (max_le ?_ ?_)
@@ -437,7 +437,7 @@ theorem surrogateField_totalDegree_le (P : PolyPIVP d) (N : ℕ) (a : SurrogateI
     exact (totalDegree_mul _ _).trans (by omega)
 
 /-- Every line of the compiled field has degree `≤ 3`. -/
-theorem jointField_totalDegree_le (P : PolyPIVP d) (N : ℕ) (k : CompiledIndex d N) :
+theorem jointField_totalDegree_le (P : RationalPIVP d) (N : ℕ) (k : CompiledIndex d N) :
     (jointField P N k).totalDegree ≤ 3 := by
   cases k with
   | none => exact (surrogateLift_totalDegree_le N _).trans (by norm_num)
@@ -445,9 +445,9 @@ theorem jointField_totalDegree_le (P : PolyPIVP d) (N : ℕ) (k : CompiledIndex 
 
 /-- [BAC] Lemma 3.3 (journal draft `lem:closure`), degree clause: the compiled vector field is a
 ℚ-polynomial of total degree at most `3` in every coordinate. (Rational coefficients and the
-rational initial value hold by the type `PolyPIVP`; the pushforward identity is
+rational initial value hold by the type `RationalPIVP`; the pushforward identity is
 `surrogateLift_eval₂` with `hasDerivAt_jointSurrogate`.) -/
-theorem jointSurrogateCompile_totalDegree_le (P : PolyPIVP d) (N : ℕ)
+theorem jointSurrogateCompile_totalDegree_le (P : RationalPIVP d) (N : ℕ)
     (j : Fin (jointDim d N)) :
     ((P.jointSurrogateCompile N).field j).totalDegree ≤ 3 :=
   (totalDegree_rename_le _ _).trans (jointField_totalDegree_le P N _)
@@ -470,12 +470,12 @@ noncomputable def jointCurve (N : ℕ) (o : Fin d) (z : ℝ → Fin d → ℝ) (
 /-- [BAC] Construction 3.1 Steps 2–3, joint form (BC.md §1.4.4): a curve `z` with
 `z(0) = y₀` and `z' = F(z)/P(z)` on `[0, ∞)` gives the solution
 `τ ↦ (z_o(τ), (W_a(z(τ)))_a)` of the compiled system. -/
-theorem PolyPIVP.jointSurrogateCompile_solution_of_curve (P : PolyPIVP d) {N : ℕ}
+theorem RationalPIVP.jointSurrogateCompile_solution_of_curve (P : RationalPIVP d) {N : ℕ}
     (hN : Even N) (hdeg : ∀ i, (P.field i).totalDegree ≤ N) (z : ℝ → Fin d → ℝ)
     (hz0 : z 0 = fun i => (P.init i : ℝ))
     (hz : ∀ τ, 0 ≤ τ → ∀ i, HasDerivAt (fun σ => z σ i)
       (P.evalField (z τ) i / jointClock N (z τ)) τ) :
-    ∃ sol' : PIVP.Solution (P.jointSurrogateCompile N).toPIVP,
+    ∃ sol' : RealIVP.Solution (P.jointSurrogateCompile N).toRealIVP,
       (∀ τ, sol'.trajectory τ (P.jointSurrogateCompile N).output = z τ P.output) ∧
       (∀ τ (a : SurrogateIndex d N),
         sol'.trajectory τ (surrogateCoord a) = jointSurrogate N a (z τ)) ∧
@@ -497,7 +497,7 @@ theorem PolyPIVP.jointSurrogateCompile_solution_of_curve (P : PolyPIVP d) {N : �
       exact hz τ hτ P.output
     | some a =>
       exact hasDerivAt_jointSurrogate P hN hdeg a z τ (hz τ hτ) _ (fun _ => rfl)
-  obtain ⟨sol', hsol'⟩ := PolyPIVP.ofIndexed_solution (jointField P N) (jointInit P N) none
+  obtain ⟨sol', hsol'⟩ := RationalPIVP.ofIndexed_solution (jointField P N) (jointInit P N) none
     _ hZ0 hZd
   refine ⟨sol', fun τ => ?_, fun τ a => ?_, fun hzc => ?_⟩
   · rw [hsol']
@@ -515,9 +515,9 @@ theorem PolyPIVP.jointSurrogateCompile_solution_of_curve (P : PolyPIVP d) {N : �
 /-- [BAC] Construction 3.1 + Prop 3.2 (`T* = ∞`), joint form (BC.md §1.4.3–1.4.4): the
 compiled system has the solution `τ ↦ (y_o(s τ), (W_a(y(s τ)))_a)` on `[0, ∞)`, where `s`
 inverts the clock `θ(t) = ∫₀ᵗ P(y)`; `s(0) = 0`, `s` is strictly increasing and `s → ∞`. -/
-theorem PolyPIVP.jointSurrogateCompile_solution (P : PolyPIVP d) {N : ℕ} (hN : Even N)
-    (hdeg : ∀ i, (P.field i).totalDegree ≤ N) (sol : PIVP.Solution P.toPIVP) :
-    ∃ (sol' : PIVP.Solution (P.jointSurrogateCompile N).toPIVP) (s : ℝ → ℝ),
+theorem RationalPIVP.jointSurrogateCompile_solution (P : RationalPIVP d) {N : ℕ} (hN : Even N)
+    (hdeg : ∀ i, (P.field i).totalDegree ≤ N) (sol : RealIVP.Solution P.toRealIVP) :
+    ∃ (sol' : RealIVP.Solution (P.jointSurrogateCompile N).toRealIVP) (s : ℝ → ℝ),
       Continuous sol'.trajectory ∧ s 0 = 0 ∧ StrictMono s ∧
       Tendsto s atTop atTop ∧
       (∀ t, 0 ≤ t → s (∫ u in (0 : ℝ)..t, jointClock N (sol.trajectory u)) = t) ∧
@@ -587,13 +587,13 @@ theorem exists_abs_le_of_tendsto {f : ℝ → ℝ} {α : ℝ} (hc : ∀ t, 0 ≤
 
 /-- The compiled trajectory is bounded on `[0, ∞)` when the kept output is (the surrogates are
 in `[-1, 1]`). -/
-theorem jointSurrogateCompile_isBounded (P : PolyPIVP d) {N : ℕ} (hN : Even N)
-    (sol' : PIVP.Solution (P.jointSurrogateCompile N).toPIVP) (z : ℝ → Fin d → ℝ)
+theorem jointSurrogateCompile_isBounded (P : RationalPIVP d) {N : ℕ} (hN : Even N)
+    (sol' : RealIVP.Solution (P.jointSurrogateCompile N).toRealIVP) (z : ℝ → Fin d → ℝ)
     (hout : ∀ τ, 0 ≤ τ → sol'.trajectory τ (P.jointSurrogateCompile N).output = z τ P.output)
     (hsur : ∀ τ, 0 ≤ τ → ∀ a : SurrogateIndex d N,
       sol'.trajectory τ (surrogateCoord a) = jointSurrogate N a (z τ))
     {M : ℝ} (hM : ∀ τ, 0 ≤ τ → |z τ P.output| ≤ M) :
-    (P.jointSurrogateCompile N).toPIVP.IsBounded sol'.trajectory := by
+    (P.jointSurrogateCompile N).toRealIVP.IsBounded sol'.trajectory := by
   refine ⟨max M 1, lt_max_of_lt_right one_pos, fun τ hτ => ?_⟩
   refine (pi_norm_le_iff_of_nonneg (le_trans zero_le_one (le_max_right _ _))).2 fun j => ?_
   rw [Real.norm_eq_abs]
@@ -607,8 +607,8 @@ theorem jointSurrogateCompile_isBounded (P : PolyPIVP d) {N : ℕ} (hN : Even N)
 a ℚ-PIVP with a solution on `[0, ∞)` whose output tends to `α` compiles, for every even `N`
 at least the degree of the field, to the bounded ℚ-PIVP `P.jointSurrogateCompile N`, which
 computes `α` with a time modulus ([BAC] Def 2.1 + 2.3). -/
-theorem bounded_compilation_certified {α : ℝ} (P : PolyPIVP d) {N : ℕ} (hN : Even N)
-    (hdeg : ∀ i, (P.field i).totalDegree ≤ N) (sol : PIVP.Solution P.toPIVP)
+theorem bounded_compilation_certified {α : ℝ} (P : RationalPIVP d) {N : ℕ} (hN : Even N)
+    (hdeg : ∀ i, (P.field i).totalDegree ≤ N) (sol : RealIVP.Solution P.toRealIVP)
     (hlim : Tendsto (fun t => sol.trajectory t P.output) atTop (nhds α)) :
     ∃ btc : CertifiedBoundedTimeComputable (jointDim d N) α,
       btc.pivp = P.jointSurrogateCompile N := by
@@ -646,8 +646,8 @@ bounded compiled system `P.jointSurrogateCompile N` computes `α` with a time mo
 `C' (r+1)^{k(N+1)}` (the clock `θ(μ r) = ∫₀^{μ r} P(y)`), and its own trajectory length grows at
 most linearly ([BAC] Lemma 4.1), hence polynomially at the precision-`r` time. The dimension
 clause of Thm 4.5 is `jointDim_le`. -/
-theorem bounded_compilation_polyTime_certified {α : ℝ} (P : PolyPIVP d)
-    (sol : PIVP.Solution P.toPIVP) (μ : TimeModulus) (k : ℕ) (C : ℝ)
+theorem bounded_compilation_polyTime_certified {α : ℝ} (P : RationalPIVP d)
+    (sol : RealIVP.Solution P.toRealIVP) (μ : TimeModulus) (k : ℕ) (C : ℝ)
     (hconv : ∀ r : ℕ, ∀ t : ℝ, t > μ r →
       |sol.trajectory t P.output - α| < Real.exp (-(r : ℝ)))
     (hμ : ∀ r : ℕ, 0 ≤ μ r ∧ μ r ≤ C * ((r : ℝ) + 1) ^ k)

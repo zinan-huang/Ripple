@@ -35,11 +35,11 @@ open Ripple
 open MvPolynomial
 open Real
 
-/-! ## The syntactic PolyPIVP for 1/e -/
+/-! ## The syntactic RationalPIVP for 1/e -/
 
-/-- The syntactic `PolyPIVP 2` whose semantic image corresponds to the
+/-- The syntactic `RationalPIVP 2` whose semantic image corresponds to the
 `x' = -x, z' = -x·z` system with `x(0) = z(0) = 1`. -/
-noncomputable def invEPolyPIVP : PolyPIVP 2 where
+noncomputable def invEPolyPIVP : RationalPIVP 2 where
   field := fun i =>
     match i with
     | 0 => - X 0
@@ -65,12 +65,12 @@ theorem invE_sol_z (t : ℝ) : invESolution t 1 = exp (exp (-t) - 1) := by
 /-! ## Syntactic field = semantic field -/
 
 theorem invEPolyPIVP_evalField_eq (x : Fin 2 → ℝ) (i : Fin 2) :
-    invEPolyPIVP.toPIVP.field x i =
+    invEPolyPIVP.toRealIVP.field x i =
       (match i with
         | (0 : Fin 2) => - x 0
         | (1 : Fin 2) => - (x 0 * x 1)) := by
   show invEPolyPIVP.evalField x i = _
-  unfold PolyPIVP.evalField
+  unfold RationalPIVP.evalField
   fin_cases i
   · show ((- X 0 : MvPolynomial (Fin 2) ℚ)).eval₂ (Rat.castHom ℝ) x = - x 0
     simp [MvPolynomial.eval₂_neg, MvPolynomial.eval₂_X]
@@ -81,7 +81,7 @@ theorem invEPolyPIVP_evalField_eq (x : Fin 2 → ℝ) (i : Fin 2) :
 
 /-- Initial condition matches. -/
 theorem invEPolyPIVP_init_eq (i : Fin 2) :
-    invEPolyPIVP.toPIVP.init i = invESolution 0 i := by
+    invEPolyPIVP.toRealIVP.init i = invESolution 0 i := by
   fin_cases i
   · show ((invEPolyPIVP.init 0 : ℚ) : ℝ) = invESolution 0 0
     simp [invEPolyPIVP, invESolution, Matrix.cons_val_zero]
@@ -109,7 +109,7 @@ theorem invE_z_le_one {t : ℝ} (ht : 0 ≤ t) : invESolution t 1 ≤ 1 := by
     _ = 1 := exp_zero
 
 /-- `invESolution` is bounded by `2` on `t ≥ 0`. -/
-theorem invE_bounded : invEPolyPIVP.toPIVP.IsBounded invESolution := by
+theorem invE_bounded : invEPolyPIVP.toRealIVP.IsBounded invESolution := by
   refine ⟨2, by norm_num, ?_⟩
   intro t ht
   rw [pi_norm_le_iff_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]
@@ -237,15 +237,15 @@ theorem invESolution_continuous : Continuous invESolution := by
     exact Real.continuous_exp.comp
       ((Real.continuous_exp.comp continuous_neg).sub continuous_const)
 
-/-- `invESolution` is a semantic solution of `invEPolyPIVP.toPIVP`. -/
-noncomputable def invEPolySolution : PIVP.Solution invEPolyPIVP.toPIVP where
+/-- `invESolution` is a semantic solution of `invEPolyPIVP.toRealIVP`. -/
+noncomputable def invEPolySolution : RealIVP.Solution invEPolyPIVP.toRealIVP where
   trajectory := invESolution
   init_cond := by
     funext i
     exact (invEPolyPIVP_init_eq i).symm
   is_solution := fun t _ => by
     -- Rewrite the syntactic field to the explicit form.
-    have hfield : invEPolyPIVP.toPIVP.field (invESolution t) =
+    have hfield : invEPolyPIVP.toRealIVP.field (invESolution t) =
         ![- exp (-t), - (exp (-t) * exp (exp (-t) - 1))] := by
       ext i
       rw [invEPolyPIVP_evalField_eq]

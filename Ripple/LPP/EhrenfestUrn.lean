@@ -271,7 +271,7 @@ theorem driftFn_complement (y : ℝ) :
 /-! ## PIVP constructions -/
 
 /-- Semantic 1D PIVP: dx/dt = b(x), x(0) = x₀, output = x. -/
-noncomputable def toPIVP (x₀ : ℚ) : PIVP 1 where
+noncomputable def toRealIVP (x₀ : ℚ) : RealIVP 1 where
   field := fun x => fun _ => rule.driftFn (x 0)
   init := fun _ => (x₀ : ℝ)
   output := 0
@@ -285,16 +285,16 @@ noncomputable def driftMvPoly : MvPolynomial (Fin 1) ℚ :=
     (Nat.choose rule.k j.val : ℚ) • (Y ^ j.val * (1 - Y) ^ (rule.k - j.val)) -
   (rule.k : ℚ) • Y
 
-/-- Syntactic PolyPIVP with rational initial data. -/
-noncomputable def toPolyPIVP (x₀ : ℚ) : PolyPIVP 1 where
+/-- Syntactic RationalPIVP with rational initial data. -/
+noncomputable def toRationalPIVP (x₀ : ℚ) : RationalPIVP 1 where
   field := fun _ => rule.driftMvPoly
   init := fun _ => x₀
   output := 0
 
 /-- The syntactic PIVP evaluates to the semantic drift function. -/
-theorem toPolyPIVP_eval (x₀ : ℚ) (x : Fin 1 → ℝ) :
-    (rule.toPolyPIVP x₀).evalField x 0 = rule.driftFn (x 0) := by
-  simp only [PolyPIVP.evalField, toPolyPIVP, driftMvPoly, driftFn]
+theorem toRationalPIVP_eval (x₀ : ℚ) (x : Fin 1 → ℝ) :
+    (rule.toRationalPIVP x₀).evalField x 0 = rule.driftFn (x 0) := by
+  simp only [RationalPIVP.evalField, toRationalPIVP, driftMvPoly, driftFn]
   -- Rewrite eval₂ as eval₂Hom application so ring hom lemmas apply
   rw [show MvPolynomial.eval₂ (Rat.castHom ℝ) x = ⇑(MvPolynomial.eval₂Hom (Rat.castHom ℝ) x)
     from (MvPolynomial.coe_eval₂Hom (Rat.castHom ℝ) x).symm]

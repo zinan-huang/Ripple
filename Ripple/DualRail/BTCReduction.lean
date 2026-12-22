@@ -22,7 +22,7 @@
 
   * `dualRail_semantic_solution` (residual axiom): At the semantic
     `SemanticBTC` level, the 2d-dimensional dual-rail PIVP has
-    a full `PIVP.Solution` (with `HasDerivAt` on each coordinate) whose
+    a full `RealIVP.Solution` (with `HasDerivAt` on each coordinate) whose
     trajectories are non-negative on `[0, ∞)` and whose differences
     `u_i(t) − v_i(t)` reproduce the original trajectory `y_i(t)`. This is
     the content of [RTCRN2]/DNA 25 at the Solution level — a strengthening
@@ -113,12 +113,12 @@ theorem dualRailJ_of_v {d : ℕ} (j : Fin d) :
 /-- [RTCRN2]/DNA 25 dual-rail Solution, semantic layer. **Theorem** proved
 by the exponential-shift construction. Every zero-init
 `SemanticBTC d α` admits a 2d-dimensional dual-rail
-`PIVP.Solution` with non-negative, bounded trajectories whose pairwise
+`RealIVP.Solution` with non-negative, bounded trajectories whose pairwise
 differences reproduce the original trajectory. -/
 theorem dualRail_semantic_solution {d : ℕ} {α : ℝ}
     (btc : SemanticBTC d α)
     (h_zero : ∀ j, btc.pivp.init j = 0) :
-    ∃ (P : PIVP (2 * d)) (sol : PIVP.Solution P) (B : ℝ), 0 < B ∧
+    ∃ (P : RealIVP (2 * d)) (sol : RealIVP.Solution P) (B : ℝ), 0 < B ∧
       (∀ k : Fin (2 * d), P.init k = 0) ∧
       (∀ t : ℝ, 0 ≤ t → ∀ k : Fin (2 * d), 0 ≤ sol.trajectory t k) ∧
       (∀ t : ℝ, 0 ≤ t → ∀ k : Fin (2 * d), sol.trajectory t k ≤ B) ∧
@@ -183,13 +183,13 @@ theorem dualRail_semantic_solution {d : ℕ} {α : ℝ}
   · -- Main case: d ≥ 1.
     have hd_pos : 0 < d := Nat.pos_of_ne_zero hd0
     have h2d_pos : 0 < 2 * d := by omega
-    let P : PIVP (2 * d) :=
+    let P : RealIVP (2 * d) :=
       { field := field
         init := fun _ => 0
         output := ⟨0, h2d_pos⟩ }
     -- Build the Solution.
     refine ⟨P, ?_, B, hB_pos, ?_, ?_, ?_, ?_⟩
-    · -- sol : PIVP.Solution P
+    · -- sol : RealIVP.Solution P
       refine
         { trajectory := traj
           init_cond := ?_

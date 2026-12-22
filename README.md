@@ -1,8 +1,10 @@
 # Ripple
 
-An open, AI-formalized **Lean 4 framework for the mathematics of computing with chemical reaction networks** — from CRN-computable real numbers and their compilation down to large-population protocols, through the stochastic-to-deterministic bridge (Kurtz's mean-field theorem), to two classical Turing-completeness constructions and four population-protocol majority analyses. Everything builds with **zero `sorry`**, **zero named `axiom` declarations** and **no `native_decide`**: every finite computation is checked by the Lean kernel, and `#print axioms` on every headline theorem reports only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Ripple is a Lean 4 library for the mathematics of computing with chemical reaction networks. Its two libraries connect real numbers and polynomial dynamics with population protocols, stochastic processes, universal simulation and majority.
 
-This README describes release **r2026.11.11** (2026-11-27). The Technical Report (`arXiv:2607.13531v2`, 21 July 2026) is a historical snapshot of an earlier tree, and part of what it says about LPP computability was corrected in release r2026.11; see [Publications](#publications) and the [erratum](paper/ERRATA.md). Changes since the report are in [`CHANGELOG.md`](CHANGELOG.md), [`RELEASE_NOTES.md`](RELEASE_NOTES.md) and the [GitHub Releases](https://github.com/zinan-huang/Ripple/releases).
+Start with the [paper and theorem index](PAPERS.md). It groups 198 selected results by source and links to their Lean declarations, including corrections, hypotheses and extensions.
+
+This README describes release **r2026.12** (2026-12-21), which renames the core [initial value problems](docs/INITIAL_VALUE_PROBLEMS.md). The Technical Report (`arXiv:2607.13531v2`, 21 July 2026) is a historical snapshot of an earlier tree, and part of what it says about LPP computability was corrected in release r2026.11; see [Publications](#publications) and the [erratum](paper/ERRATA.md). Changes since the report are in [`CHANGELOG.md`](CHANGELOG.md), [`RELEASE_NOTES.md`](RELEASE_NOTES.md) and the [GitHub Releases](https://github.com/zinan-huang/Ripple/releases).
 
 ## Where the name comes from
 
@@ -13,6 +15,8 @@ It began as a homework exercise in Jack Lutz's class at Iowa State: *can you com
 This repository is the Lean 4 counterpart to that trajectory.
 
 ## Scope
+
+The list below highlights the main strands. The [index](PAPERS.md) also covers background results, supporting papers, books and developments specific to Ripple.
 
 **The CRN-computability line** — the repository's spine:
 
@@ -37,21 +41,34 @@ This repository is the Lean 4 counterpart to that trajectory.
 **The probabilistic foundation** — the mean-field limit connecting stochastic CRN dynamics (CTMCs) to their deterministic ODE approximations (GPACs):
 
 12. Kurtz — *Solutions of ordinary differential equations as limits of pure jump Markov processes*, J. Appl. Probab. 1970 (convergence in probability).
-13. Kurtz — *The relationship between stochastic and deterministic models for chemical reactions*, J. Chem. Phys. 1972 (Chebyshev deviation bound and CLT).
-14. Kurtz — *Strong approximation theorems for density dependent Markov chains*, Stochastic Process. Appl. 1978 (a.s. O(log N/√N) rate).
-15. Ethier, Kurtz — *Markov Processes: Characterization and Convergence*, Wiley 1986.
+13. Kurtz — *Limit theorems for sequences of jump Markov processes approximating ordinary differential processes*, J. Appl. Probab. 1971 (finite-dimensional central limit theorem).
+14. Kurtz — *The relationship between stochastic and deterministic models for chemical reactions*, J. Chem. Phys. 1972 (Chebyshev estimate under the stated hypotheses).
+15. Kurtz — *Strong approximation theorems for density dependent Markov chains*, Stochastic Process. Appl. 1978 (a.s. O(log N/√N) rate).
+16. Ethier, Kurtz — *Markov Processes: Characterization and Convergence*, Wiley 1986.
 
-**Classical mathematics in service of the number constructions:** van der Poorten's account (1979) of Apéry's ζ(3) recurrences, formalized via an explicit Zeilberger witness; Cassels' elementary descent (1960) for the Catalan equation; Ramanujan's 1914 modular 1/π series, with the surrounding reduction machine-checked (Clausen, Picard–Fuchs, Chowla–Selberg) and the CM evaluation `j((1+√−163)/2) = −640320³` fully verified through the level-41 modular polynomial Φ₄₁. On that evaluation rests the **Chudnovsky formula** for 1/π, proved without hypotheses (`chudnovsky_one_over_pi`): Milla's proof of the main identity, formalized by Xuanji Li in Lean Pool and ported under `Ripple/Number/Milla/` (see [`NOTICE`](NOTICE)), is evaluated at `τ₁₆₃ = (1+√−163)/2`, where the value `s₂(τ₁₆₃) = 77265280/90856689` is derived from Φ₄₁ by a third-order expansion at its node (`s2_heegnerTau163`; notes in [`docs/audit/CHUD-PAPER.md`](docs/audit/CHUD-PAPER.md)). **Ramanujan's 1914 series** for 1/π is likewise proved without hypotheses (`ramanujan_one_over_pi`): its CM evaluation at level 58 (`ramanujanCM58_evaluation`) comes from the degree-29 modular equation of the `Γ₀(2)+` Hauptmodul, certified by the kernel on `Γ₀(58)`, a second-order expansion at the fixed point `i√58/2`, and a level-2 Kummer identity derived from Milla's `E₄` formula and two hypergeometric transformations (notes in [`docs/audit/CHUD-PAPER.md`](docs/audit/CHUD-PAPER.md) §4).
+**Classical mathematics in service of the number constructions:** van der Poorten's account (1979) of Apéry's ζ(3) recurrences, formalized via an explicit Zeilberger witness; Cassels' elementary descent (1960) for the Catalan equation; Ramanujan's 1914 modular 1/π series, with work on the Clausen identity and Picard–Fuchs equations, and the CM evaluation `j((1+√−163)/2) = −640320³` fully verified through the level-41 modular polynomial Φ₄₁. On that evaluation rests the **Chudnovsky formula** for 1/π, proved without hypotheses (`chudnovsky_one_over_pi`): Milla's proof of the main identity, formalized by Xuanji Li in Lean Pool and ported under `Ripple/Number/Milla/` (see [`NOTICE`](NOTICE)), is evaluated at `τ₁₆₃ = (1+√−163)/2`, where the value `s₂(τ₁₆₃) = 77265280/90856689` is derived from Φ₄₁ by a third-order expansion at its node (`s2_heegnerTau163`; notes in [`docs/audit/CHUD-PAPER.md`](docs/audit/CHUD-PAPER.md)). **Ramanujan's 1914 series** for 1/π is likewise proved without hypotheses (`ramanujan_one_over_pi`): its CM evaluation at level 58 (`ramanujanCM58_evaluation`) comes from the degree-29 modular equation of the `Γ₀(2)+` Hauptmodul, certified by the kernel on `Γ₀(58)`, a second-order expansion at the fixed point `i√58/2`, and a level-2 Kummer identity derived from Milla's `E₄` formula and two hypergeometric transformations (notes in [`docs/audit/CHUD-PAPER.md`](docs/audit/CHUD-PAPER.md) §4).
 
-The goal is to treat all of this as one unified, extensible pipeline: a CRN in its mass-action limit is a polynomial ODE system, a population protocol is its finite-N stochastic shadow, and Kurtz's theorem is the verified bridge between them.
+The separate [Chowla–Selberg period lemmas](Ripple/Number/Hypergeometric/GaussPeriods.lean#L3391) take algebraicity of the respective normalized periods as hypotheses. The two final series identities have no such hypothesis.
 
-## What is formalized (release r2026.11.11)
+The common link is the evolution of a population. A CRN in its mass-action limit is a polynomial ODE system, a population protocol is its finite-N stochastic shadow, and Kurtz's theorem is the verified bridge between them.
+
+## What is formalized
 
 A prose tour of the current tree follows. The Technical Report documents the older 21 July snapshot and does not cover the `Tri` library, the faithful computability predicates, the LPP compiler in its current form, bounded compilation, Kurtz's strong approximation theorems, the stochastic-calculus library, the time bound of Doty et al., or the construction from population protocols to non-autocatalytic protocols.
 
+### Which initial value problem?
+
+Use [`RealIVP`](Ripple/Core/PIVP.lean) for an arbitrary real vector field and initial state.
+Use [`RationalPIVP`](Ripple/Core/PIVP.lean) for a polynomial vector field over ℚ
+with rational initial values. Both describe dynamics on real states.
+`P.toRealIVP` evaluates the polynomials and casts the initial values.
+A bounded computation also needs a solution, a bound and a rate of convergence.
+The [short guide](docs/INITIAL_VALUE_PROBLEMS.md) gives a Lean example and explains
+the input-dependent family and the separate coefficient-parametric GPAC model.
+
 ### The model ladder
 
-The core is one Lean notion of what it means for a bounded CRN/GPAC to *compute* a real number, `CertifiedBoundedTimeComputable` (`Ripple/Core/BoundedTime.lean`): a PIVP whose vector field is a tuple of polynomials with rational coefficients, with a rational initial value, a bounded trajectory and a time modulus. The class predicates follow the papers: `IsCRNComputable` and `IsPolyTimeComputable` are Definitions 2.1 and 2.3 of the bounded analog complexity paper, and `IsRealTimeComputable` (linear modulus) equals the real-time GPAC class of the DNA 25 paper (`isRealTimeComputable_iff_rtgpac`); the real-time class is closed under the field operations (`realtime_field_add`, `_mul`, `_neg`, `_sub`, `_inv`, `_div`).
+The record [`CertifiedBoundedTimeComputable`](Ripple/Core/BoundedTime.lean) contains a `RationalPIVP`, a continuous solution, a uniform bound on nonnegative times and a time modulus. At every time $t>μ(r)$ the output error is strictly below $e^{-r}$. The predicate `IsCRNComputable` asks for a certificate. The predicates `IsRealTimeComputable` and `IsPolyTimeComputable` bound its modulus by a linear and a polynomial function, respectively. The real-time class equals the real-time GPAC class of the 2019 paper (`isRealTimeComputable_iff_rtgpac`) and is a subfield of ℝ (`realtime_subfield`, Theorem 4.9 of the 2019 *Natural Computing* paper).
 
 Around this notion sits the machinery that moves computations along the ladder of models:
 
@@ -59,10 +76,12 @@ Around this notion sits the machinery that moves computations along the ladder o
 - **Closure under powers** (bounded analog complexity, Theorem 6.1): `α^β` is computable for computable `α > 0` and `β` (`isCRNComputable_rpow`), and polynomial time is preserved (`isPolyTimeComputable_rpow`), with the construction of [`docs/refactor/BAC2-PAPER.md`](docs/refactor/BAC2-PAPER.md) §6.
 - **CRN readout** (bounded analog complexity, Section 7): a bounded ℚ-PIVP computing `α > 0` gives a mass-action CRN with zero initial values whose modulus is at most `max(μ(r + k), 0) + (4/α + 4α) r + C` (`crn_of_certified`); polynomial-time GPAC and CRN computation agree for `α > 0` (`isPolyTimeCRNComputable_iff`).
 - **The dual-rail compiler** for polynomial dynamics.
-- **Large-population protocols** (DNA 28), with the paper's definitions of deterministic and probabilistic LPPs (`IsLPPComputable`, `IsPLPPComputable`, equal by Theorem 17). The main theorem in the GPAC-to-LPP direction, `bounded_crn_is_lpp_computable`, compiles every `α ∈ [0, 1]` computed by a certified PIVP with a CRN decomposition into a deterministic LPP, and with the CRN readout every `IsCRNComputable` number in `[0, 1]` is LPP-computable (`IsCRNComputable.isLPPComputable`); the converse is `lpp_to_gpac`. Unimolecular protocols compute exactly the rationals (`isLPUPComputable_iff_rat`), LPP numbers are closed under products (`lpp_product`), and every algebraic number in `[0, 1]` is LPP-computable (`algebraic_lpp_computable`).
-- **From population protocols to non-autocatalytic protocols** (`Ripple/LPP/NAP*.lean`). A non-autocatalytic protocol (NAP) is one in which no reaction net-produces one of its own reactants. For every syntactic quadratic population protocol, a slack species, the r²-trick and cubing (the degree-3 Veronese lift) give a NAP whose unique solution, from the lifted initial point, is the Veronese image of a time-changed trajectory of the original protocol, with the same readout limit and, when the slack has a positive limit, the exponential rate transferred (`pp_to_nap_ode_of_init`). The reactions are routed by a transportation (supply/demand) construction; for an arbitrary quartic protocol two sign conditions on its coefficients suffice for the cubed field to be NAP-realisable (`exists_nap_realizing_of_C1C2`), and any non-negative NAP realisation forces the corresponding sign at every monomial all of whose splittings contain a given species (`realizes_nonpos_of_unique_pair`). Adding exchange reactions makes the lifted image normally attracting at every equilibrium, interior or on the boundary (`normal_stability_interior`, `normal_stability_boundary`); a cheaper squaring variant is characterized exactly (`squaring_iff`); `{0, 1}` readouts are obtained by three layer copies (`LayerCopy.pp_to_nap_layer_copy_of_init`). The statements are at the level of the mean-field ODE.
+- **Large-population protocols** (DNA 28). Deterministic and probabilistic LPPs compute the same numbers (`IsLPPComputable`, `IsPLPPComputable`, Theorem 17). The theorem `bounded_crn_is_lpp_computable` compiles a certified rational polynomial system with a CRN decomposition and output $α∈[0,1]$ into a deterministic LPP. Combining this with the chemical readout gives `IsCRNComputable.isLPPComputable` on the same interval. The converse is `lpp_to_gpac`. Unimolecular protocols compute exactly the rationals in $[0,1]$ (`isLPUPComputable_iff_rat`). LPP numbers are closed under products (`lpp_product`), and every algebraic number in $[0,1]$ is LPP-computable (`algebraic_lpp_computable`).
+- **From population protocols to non-autocatalytic protocols** ([theorems](PAPERS.md#source-22)). A non-autocatalytic protocol (NAP) has no reaction with a net increase in one of its reactants. The degree-three Veronese lift, with a slack species and a change of time, simulates a syntactic quadratic population protocol at the level of the mean-field equation (`pp_to_nap_ode_of_init`). The three-layer construction gives a marked readout (`LayerCopy.pp_to_nap_layer_copy_of_init`). Given an exponential bound on the original readout, `LayerCopy.pp_to_nap_layer_copy_exact` supplies an explicit exponent for the new error bound. It can be zero when the limiting slack mass is zero.
+  - Two coefficient sign conditions suffice for a quartic field to admit a non-autocatalytic cubic lift (`exists_nap_realizing_of_C1C2`). The necessary sign for a monomial whose every splitting contains a given species is recorded in `realizes_nonpos_of_unique_pair`. The quadratic lift has its own criterion (`squaring_iff`).
+  - For a realization at an interior equilibrium, sufficiently large rational exchange rates give the lifted Jacobian the original spectrum plus eigenvalues with strictly negative real parts, counted with multiplicity (`normal_stability_interior`). For a nonnegative realization this spectral conclusion extends to every simplex equilibrium, including the boundary (`normal_stability_boundary`).
 
-Adding a new number is a plug-in: supply a ℚ-polynomial PIVP, prove boundedness and a convergence modulus, and the pipeline does the rest.
+To certify a new number, give a `RationalPIVP`, a continuous solution, a bound and a time modulus for the output error.
 
 ### Computable numbers
 
@@ -123,7 +142,7 @@ lake exe cache get    # pull Mathlib oleans
 lake build
 ```
 
-The default target checks the `Ripple.lean` import closure (1520 modules) and all of `Tri`. The exhaustive target, `lake build Ripple`, compiles all 1961 Ripple modules; it is needed for the modules outside the default closure, among them the kernel-checked Φ₄₁ Sturm certificate and the CM-163 evaluation (`Number/Modular/`), the Turing-completeness developments (`BoundedUniversality/`, `sCRNUniversality/`), and `Number/Euler.lean`, `EulerGamma.lean`, `EulerGammaLPP.lean` and `DottieCertified.lean`. A library user who imports one module builds only its dependencies.
+The default import closures contain 1,521 Ripple modules and all 452 Tri modules, counting each root. The exhaustive target `lake build Ripple` also checks the 441 Ripple modules outside those closures. These include the level-41 Sturm certificate, the discriminant −163 computation, the two universal simulation developments and several constants. With the roots there are 1,962 Ripple modules and 452 Tri modules in all.
 
 Measured for r2026.11 on Lean v4.30.0 (all Ripple and `Tri` modules, Mathlib from the cache, one CPU node with a 16 GB memory limit): 49.9 minutes with 8 compile threads and 29.2 minutes with 16, with no module more than 3.87 GiB above its import floor and a largest peak of 7.15 GiB.
 
@@ -137,7 +156,7 @@ Mathlib v4.30.0.
 
 | Release | Lean | Mathlib |
 |---|---|---|
-| `r2026.11.9` to `r2026.11.11` | v4.33.0 | v4.33.0 |
+| `r2026.11.9` to `r2026.12` | v4.33.0 | v4.33.0 |
 | `r2026.11` to `r2026.11.8` | v4.30.0 | v4.30.0 |
 | `r2026.08` | v4.30.0 | v4.30.0 |
 | `v1.0` | v4.29.0 | v4.29.0 |
@@ -147,16 +166,16 @@ commits on those toolchains. `MAINTENANCE.md` gives the support policy.
 
 ## Using Ripple
 
-**To check a claim instead of trusting it.** Every headline result is an ordinary Lean theorem; the kernel will tell you exactly what it rests on:
+**Inspect a theorem.** Check its statement and ask the kernel for its dependencies. For example, the following theorem asserts real-time computability of ζ(3).
 
 ```lean
 import Ripple.Number.AperyFermi
 
-#print axioms apery_fermi_is_crn_computable
--- 'apery_fermi_is_crn_computable' depends on axioms: [propext, Classical.choice, Quot.sound]
+#check Ripple.Number.apery_is_realtime
+#print axioms Ripple.Number.apery_is_realtime
 ```
 
-Three standard axioms, nothing else — that check is the whole point of the repository, and it works the same way for any theorem here.
+In the same file, `Ripple.Number.apery_fermi_is_crn_computable` states convergence for a specified real trajectory. The rational polynomial certificate and time bound are separate steps.
 
 **To use it as a library.** Ripple builds on Mathlib `v4.33.0` (Lean `v4.33.0`); from a project on the same toolchain, add to your `lakefile.toml`:
 
@@ -168,9 +187,9 @@ rev  = "main"
 ```
 
 The package exposes `Ripple` for the CRN framework and `Tri` for the
-tri-molecular approximate-majority formalization. Release `r2026.11` renames
-many declarations and modules; [`docs/refactor/RENAMES.tsv`](docs/refactor/RENAMES.tsv)
-maps the `r2026.08` names to the new ones, and
+tri-molecular approximate-majority formalization. Releases `r2026.11` and
+`r2026.12` rename declarations and modules; [`docs/refactor/RENAMES.tsv`](docs/refactor/RENAMES.tsv)
+records the historical and current name changes, and
 [`docs/refactor/STATEMENT-CHANGES.tsv`](docs/refactor/STATEMENT-CHANGES.tsv)
 lists the statements that changed with the computability predicates.
 
@@ -184,7 +203,7 @@ lists the statements that changed with the computability predicates.
 
 ```
 Ripple/
-├── Core/                  GPAC/PIVP, computability predicates, bounded surrogate compilation,
+├── Core/                  RealIVP, RationalPIVP, time bounds, bounded surrogate compilation,
 │                          real-time GPAC class, CRN pipeline, zero-init non-collapse
 ├── DualRail/              dual-rail encoding of polynomial dynamics
 ├── LPP/                   large-population protocols: definitions, compiler, main theorem, Thm 17;
@@ -219,11 +238,11 @@ Kirkpatrick–Mañuch tri-molecular approximate-majority analysis;
 
 **Erratum.** At the v2 snapshot the Lean predicates `IsCRNComputable`, `IsRealTimeComputable` and `IsPolyTimeComputable` held for every real number, and `IsLPPComputable` for every number in `[0, 1]`, so the report's statements about LPP compilation (§3.3, §3.4, §6.1, §8) were not established by the declarations it cites. The report also overstates Kurtz's theorem, the stochastic simulation of Soloveichik et al., the state count of the Doty et al. protocol and the time and space bounds of the Kanaya et al. protocol. [`paper/ERRATA.md`](paper/ERRATA.md) gives the details, the corrected declarations, and which of these claims later releases establish.
 
-**Other documentation.** [`docs/refactor/`](docs/refactor/) holds the rename maps and the paper proofs cited from the Lean source, and [`docs/audit/`](docs/audit/) further paper notes cited from the source (the CF'24 readout, the Chudnovsky and Ramanujan CM values, SCWB Theorems 3.1 and 3.2, the Burman and Kanaya time-bound proofs); [`docs/tri/`](docs/tri/) holds the tri-molecular paper's formalization notes. `WORK_LOG.md`, `CHECKPOINT.md` and `TODO.md` are historical development logs, last updated in May 2026; they are not maintained and do not record later changes.
+**Other documentation.** The [experiment archive](experiments/README.md) links older calculations to their current statements. [`docs/refactor/`](docs/refactor/) holds the rename maps and the paper proofs cited from the Lean source, and [`docs/audit/`](docs/audit/) further paper notes cited from the source (the CF'24 readout, the Chudnovsky and Ramanujan CM values, SCWB Theorems 3.1 and 3.2, the Burman and Kanaya time-bound proofs); [`docs/tri/`](docs/tri/) holds the tri-molecular paper's formalization notes. `WORK_LOG.md`, `CHECKPOINT.md` and `TODO.md` are historical development logs, last updated in May 2026; they are not maintained and do not record later changes.
 
 ## References
 
-The full bibliography is in the [technical report (v2)](https://arxiv.org/abs/2607.13531v2). BibTeX for the repository's spine:
+The [paper and theorem index](PAPERS.md) includes a [cross-reference](PAPERS.md#report-references) to the older bibliography and covers later additions. The following BibTeX entries identify the main computability papers.
 
 ```bibtex
 @article{HKLLM18,
@@ -248,14 +267,14 @@ The full bibliography is in the [technical report (v2)](https://arxiv.org/abs/26
 }
 
 @inproceedings{HH22,
-  author    = {Huang, Xiang and Huls, Rachel},
-  title     = {Computing real numbers with large-population protocols having a continuum of equilibria},
-  booktitle = {DNA Computing and Molecular Programming (DNA 28)},
-  series    = {LNCS},
-  volume    = {13467},
-  pages     = {55--71},
+  author    = {Huang, Xiang and Huls, Rachel N.},
+  title     = {Computing Real Numbers with Large-Population Protocols Having a Continuum of Equilibria},
+  booktitle = {28th International Conference on DNA Computing and Molecular Programming (DNA 28)},
+  series    = {Leibniz International Proceedings in Informatics (LIPIcs)},
+  volume    = {238},
+  pages     = {7:1--7:22},
   year      = {2022},
-  doi       = {10.1007/978-3-031-13502-6_4}
+  doi       = {10.4230/LIPIcs.DNA.28.7}
 }
 
 @inproceedings{CH26,
@@ -284,6 +303,17 @@ Mean-field limit (Kurtz theorem):
   doi     = {10.2307/3212147}
 }
 
+@article{Kurtz71,
+  author  = {Kurtz, Thomas G.},
+  title   = {Limit theorems for sequences of jump {M}arkov processes approximating ordinary differential processes},
+  journal = {Journal of Applied Probability},
+  volume  = {8},
+  number  = {2},
+  pages   = {344--356},
+  year    = {1971},
+  doi     = {10.2307/3211904}
+}
+
 @article{Kurtz72,
   author  = {Kurtz, Thomas G.},
   title   = {The relationship between stochastic and deterministic models for chemical reactions},
@@ -291,7 +321,8 @@ Mean-field limit (Kurtz theorem):
   volume  = {57},
   number  = {7},
   pages   = {2976--2978},
-  year    = {1972}
+  year    = {1972},
+  doi     = {10.1063/1.1678692}
 }
 
 @article{Kurtz78,
@@ -301,7 +332,8 @@ Mean-field limit (Kurtz theorem):
   volume  = {6},
   number  = {3},
   pages   = {223--240},
-  year    = {1978}
+  year    = {1978},
+  doi     = {10.1016/0304-4149(78)90020-0}
 }
 
 @book{EthierKurtz86,
@@ -309,7 +341,6 @@ Mean-field limit (Kurtz theorem):
   title     = {Markov Processes: Characterization and Convergence},
   publisher = {Wiley},
   year      = {1986},
-  edition   = {2nd ed., 2005},
   doi       = {10.1002/9780470316658}
 }
 ```
@@ -320,7 +351,7 @@ If this formalization is useful in your work, cite the revised technical report:
 
 > Ho-Lin Chen and Xiang Huang. *Ripple: An Open, AI-Formalized Lean 4 Framework for Computing with CRNs*. [arXiv:2607.13531v2](https://arxiv.org/abs/2607.13531v2), 2026.
 
-Please cite v2 rather than v1, and note its [erratum](paper/ERRATA.md) on LPP computability. For results developed from the papers above, cite the relevant source paper as well. The repository itself is a living artifact: cite a release tag (for example `r2026.11.11`) or a commit hash alongside the report.
+Please cite v2 rather than v1, and note its [erratum](paper/ERRATA.md) on LPP computability. For results developed from the papers above, cite the relevant source paper as well. The repository itself is a living artifact: cite a release tag (for example `r2026.12`) or a commit hash alongside the report.
 
 ## License
 
