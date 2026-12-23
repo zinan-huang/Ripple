@@ -26,7 +26,7 @@ The design distinguishes a *safety* engine from a *progress* engine, following
 the paper's own Lemma 3, whose proof produces a ruin term and a Chernoff term
 separately. Trying to serve both with a single potential base is a mistake: the
 bracket-minimising base makes the Markov threshold factor cancel the contraction
-at leading order (see `design/08-cancellation.md`).
+at leading order.
 
 * **Safety** uses the harmonic base `ρ_F = p / (1 - p)`, for which
   `bracket_harmonic` shows the bracket is *exactly* `1`. The potential is then a

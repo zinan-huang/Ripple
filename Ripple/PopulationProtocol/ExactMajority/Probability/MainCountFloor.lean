@@ -18,7 +18,7 @@ probabilistic content (`MainFloorSurvival`) is reduced to a single `MainFloorBen
 NEW file; no existing file edited; no sorry/admit/axiom/native_decide.
 Checked against `0f7a9c4`
 (`mainCount_lower_of_RoleSplitGood`, `WindowConcentration.windowDrift_tail`, `ck_bad_extend` confirmed).
-Reference: `AUDIT_HEADLINE_THEOREMS.md` (core C5c); Doty et al. (arXiv:2106.10201v2) §7.
+Reference: Doty et al. (arXiv:2106.10201v2) §7.
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.ChapmanKolmogorovChain

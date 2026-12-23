@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 # Band localization — the per-level B/C localizations as deterministic band bookkeeping
 
-Per `HANDOFF_PERLEVEL.md`, the residual B and C are NOT
+The residual B and C are NOT
 counting questions — the global `4n/15` majority-eliminator budget is already proved deterministically
 in `MarginLedgers.majorityProfileMass_floor`.  What is missing is a **band-position / Phase-6 Post**
 fact: the majority eliminators must sit at the specific gap-1 predecessor level of each live minority

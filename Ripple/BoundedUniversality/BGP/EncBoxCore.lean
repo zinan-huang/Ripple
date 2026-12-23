@@ -8,9 +8,6 @@ estimate: once an independent `u`-tube `|u − enc(c_j)| ≤ D` is available, th
 renamed target `contractRenameU (PU i)` is bounded by its coefficient box-bound.
 This is NON-circular as long as the u-tube is supplied independently of the
 finite-horizon existence proof.
-
-Design + proofs cross-checked with the repo-connected channel (pbook R-ENCBOX);
-verified here by build.
 -/
 
 import Ripple.BoundedUniversality.BGP.FieldPackageMU

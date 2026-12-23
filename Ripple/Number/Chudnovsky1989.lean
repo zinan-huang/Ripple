@@ -11,7 +11,7 @@
     A   := 13 591 409,
     B   := 545 140 134.
 
-  The 化除法为减法 inverter against the prefactor 640320^{3/2} runs at rate
+  The inverter (division replaced by subtraction) against the prefactor 640320^{3/2} runs at rate
   12 · M_∞ = 640320^{3/2}/π ≈ 1.63 · 10^8, the natural ceiling for the
   AvSZ family of CY-modular ₃F₂ identities.
 
@@ -27,8 +27,8 @@
 
   The Apéry "two same-recurrence companions" mechanism cannot transfer
   to Chudnovsky for the same reason it does not transfer to Ramanujan
-  (§3.3 of `projects/Next/guidance/ratio-readout.md`). What survives
-  is the §3.5 化除法为减法 mechanism with the d=163 Heegner-CM prefactor.
+  (`Ramanujan1914.lean`). What survives
+  is the mechanism that replaces division by subtraction, with the d=163 Heegner-CM prefactor.
 
   Downstream (deferred): Frobenius local solution at z = 0 (MUM
   triple-root), explicit ratio-readout PIVP construction, BAC

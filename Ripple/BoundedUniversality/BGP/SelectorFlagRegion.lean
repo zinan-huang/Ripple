@@ -4,7 +4,7 @@ import Ripple.BoundedUniversality.BGP.SelectorZRead
 /-!
 Ripple.BoundedUniversality.BGP.SelectorFlagRegion
 -----------------------------
-Avenue (c) of DOCTRINE-allcycle: the FLAG-coordinate route to the eventual-threshold regions.
+The FLAG-coordinate route to the eventual-threshold regions.
 
 The readout regions constrain ONLY the halt-flag coordinate (`HaltRegion = {y | 3/4 ≤ y[h] ≤ 1}`,
 `NonhaltRegion = {y | 0 ≤ y[h] ≤ 1/4}`).  The halt is control-only (`finHalted = fc.1.isNone`) and

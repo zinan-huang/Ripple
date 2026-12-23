@@ -4,7 +4,7 @@ Ripple is a Lean 4 library for the mathematics of computing with chemical reacti
 
 Start with the [paper and theorem index](PAPERS.md). It groups 198 selected results by source and links to their Lean declarations, including corrections, hypotheses and extensions.
 
-This README describes release **r2026.12** (2026-12-21), which renames the core [initial value problems](docs/INITIAL_VALUE_PROBLEMS.md). The Technical Report (`arXiv:2607.13531v2`, 21 July 2026) is a historical snapshot of an earlier tree, and part of what it says about LPP computability was corrected in release r2026.11; see [Publications](#publications) and the [erratum](paper/ERRATA.md). Changes since the report are in [`CHANGELOG.md`](CHANGELOG.md), [`RELEASE_NOTES.md`](RELEASE_NOTES.md) and the [GitHub Releases](https://github.com/zinan-huang/Ripple/releases).
+This README describes release **r2026.12.1** (2026-12-23), a maintenance release that changes no theorem statement. Release r2026.12 renamed the core [initial value problems](docs/INITIAL_VALUE_PROBLEMS.md). The Technical Report (`arXiv:2607.13531v2`, 21 July 2026) is a historical snapshot of an earlier tree, and part of what it says about LPP computability was corrected in release r2026.11; see [Publications](#publications) and the [erratum](paper/ERRATA.md). Changes since the report are in [`CHANGELOG.md`](CHANGELOG.md), [`RELEASE_NOTES.md`](RELEASE_NOTES.md) and the [GitHub Releases](https://github.com/zinan-huang/Ripple/releases).
 
 ## Where the name comes from
 
@@ -129,6 +129,16 @@ Zero `sorry`, zero named `axiom` declarations, and no `native_decide`. `#print a
 
 `SturmPacked.lean` proves that the packed integers are the Kronecker images of `1728 E₄³`, `1728 Δ`, their `q ↦ q⁴¹` pullbacks and the cleared expansion, and with the coefficient bound `phi41_final_coeff_bound` obtains `phi41Level41FrickeCoefficientCertificate_proof`, the vanishing of the first 1765 coefficients. Half of the 3529 coefficients that the Sturm bound asks for suffice because of the Fricke involution (`Phi41Fricke.lean`, argument in [`docs/refactor/FRICKE.md`](docs/refactor/FRICKE.md)); `Phi41FrickeSturm.lean` concludes that the form vanishes, and the 3529-coefficient statement `phi41Level41SturmCoefficientCertificate_proof` is a corollary.
 
+### Independent check on Prove2Me
+
+A selection of the library was also checked on [Prove2Me](https://prove2.me), which compiles every submission on its own servers with Lean v4.33.1 and a later Mathlib commit. All 196 theorems of the mission *Ripple — Computing with Chemical Reaction Networks* are proved there, and the theorem pages are public. The mission page itself is in moderator review. The five goals are
+
+- [`Ripple.isRealTimeComputable_iff_rtgpac`](https://prove2.me/theorems/8db61cea-b2da-5a02-b9e6-2a988e71b4b5): the real-time class is the real-time GPAC class;
+- [`Ripple.IsCRNComputable.isLPPComputable`](https://prove2.me/theorems/9560712b-e2ef-531c-8e8f-44c5c1f0062d): a CRN-computable number in $[0,1]$ is LPP-computable;
+- [`Ripple.Kurtz.StrongApprox.kurtz_theorem_four_four`](https://prove2.me/theorems/2d4bc16e-8a28-5131-8323-7c2acdbb38b2): Kurtz's 1978 Theorem 4.4;
+- [`ClockedCTM.Unbounded.scwb_theorem_4_1`](https://prove2.me/theorems/27961dbd-1901-5e0f-9a47-1e659c97a51a): simulation of Turing machines by stochastic networks (Soloveichik et al., Theorem 4.1);
+- [`TheoremThreeOne.exact_majority_theorem_three_one`](https://prove2.me/theorems/13bc41a1-e678-5ba3-ab5e-0ced475089d8): Theorem 3.1 of Doty et al.
+
 ## What remains open
 
 `OPEN_PROBLEMS.md` tracks the research frontier: the cited-paper results that are not formalized (§6: Kurtz's process-level CLT; the CF'24 phase portrait, proved on paper, needs planar topology absent from Mathlib), the 1/π fixed-point obstruction and the second-floor (regular-singular arrival) question for series encodings; the [technical report's](https://arxiv.org/abs/2607.13531v2) open-problem sections state the last two precisely.
@@ -156,7 +166,7 @@ Mathlib v4.30.0.
 
 | Release | Lean | Mathlib |
 |---|---|---|
-| `r2026.11.9` to `r2026.12` | v4.33.0 | v4.33.0 |
+| `r2026.11.9` to `r2026.12.1` | v4.33.0 | v4.33.0 |
 | `r2026.11` to `r2026.11.8` | v4.30.0 | v4.30.0 |
 | `r2026.08` | v4.30.0 | v4.30.0 |
 | `v1.0` | v4.29.0 | v4.29.0 |
@@ -221,7 +231,7 @@ Ripple/
 ├── PopulationProtocol/    majority: approximate (AAE), exact (Doty et al.),
 │                          self-stabilizing (Kanaya et al.) + Burman ranking subprotocol
 ├── sCRNUniversality/      stochastic CRNs (SCWB 2008): Theorems 3.1, 3.2 and 4.1 (register and Turing machines, bounded and unbounded space), coverability decidable
-├── BoundedUniversality/   GPAC Turing completeness (BGP 2017); bounded extensions in preparation
+├── BoundedUniversality/   Turing completeness of bounded polynomial ODEs (after BGP 2017)
 ├── ODE/                   scalar convergence barriers
 └── Analysis/              stable Grönwall lemma, linear Volterra equations, BV integration by parts
 ```
@@ -238,7 +248,7 @@ Kirkpatrick–Mañuch tri-molecular approximate-majority analysis;
 
 **Erratum.** At the v2 snapshot the Lean predicates `IsCRNComputable`, `IsRealTimeComputable` and `IsPolyTimeComputable` held for every real number, and `IsLPPComputable` for every number in `[0, 1]`, so the report's statements about LPP compilation (§3.3, §3.4, §6.1, §8) were not established by the declarations it cites. The report also overstates Kurtz's theorem, the stochastic simulation of Soloveichik et al., the state count of the Doty et al. protocol and the time and space bounds of the Kanaya et al. protocol. [`paper/ERRATA.md`](paper/ERRATA.md) gives the details, the corrected declarations, and which of these claims later releases establish.
 
-**Other documentation.** The [experiment archive](experiments/README.md) links older calculations to their current statements. [`docs/refactor/`](docs/refactor/) holds the rename maps and the paper proofs cited from the Lean source, and [`docs/audit/`](docs/audit/) further paper notes cited from the source (the CF'24 readout, the Chudnovsky and Ramanujan CM values, SCWB Theorems 3.1 and 3.2, the Burman and Kanaya time-bound proofs); [`docs/tri/`](docs/tri/) holds the tri-molecular paper's formalization notes. `WORK_LOG.md`, `CHECKPOINT.md` and `TODO.md` are historical development logs, last updated in May 2026; they are not maintained and do not record later changes.
+**Other documentation.** The [experiment archive](experiments/README.md) links older calculations to their current statements. [`docs/refactor/`](docs/refactor/) holds the rename maps and the paper proofs cited from the Lean source, and [`docs/audit/`](docs/audit/) further paper notes cited from the source (the CF'24 readout, the Chudnovsky and Ramanujan CM values, SCWB Theorems 3.1, 3.2 and 4.1, the Burman and Kanaya time-bound proofs); [`docs/tri/`](docs/tri/) holds the tri-molecular paper's formalization notes. `WORK_LOG.md`, `CHECKPOINT.md` and `TODO.md` are historical development logs, last updated in May 2026; they are not maintained and do not record later changes.
 
 ## References
 
@@ -351,7 +361,7 @@ If this formalization is useful in your work, cite the revised technical report:
 
 > Ho-Lin Chen and Xiang Huang. *Ripple: An Open, AI-Formalized Lean 4 Framework for Computing with CRNs*. [arXiv:2607.13531v2](https://arxiv.org/abs/2607.13531v2), 2026.
 
-Please cite v2 rather than v1, and note its [erratum](paper/ERRATA.md) on LPP computability. For results developed from the papers above, cite the relevant source paper as well. The repository itself is a living artifact: cite a release tag (for example `r2026.12`) or a commit hash alongside the report.
+Please cite v2 rather than v1, and note its [erratum](paper/ERRATA.md) on LPP computability. For results developed from the papers above, cite the relevant source paper as well. The repository itself is a living artifact: cite a release tag (for example `r2026.12.1`) or a commit hash alongside the report. [`CITATION.cff`](CITATION.cff) carries both in machine-readable form.
 
 ## License
 

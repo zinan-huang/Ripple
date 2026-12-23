@@ -12,7 +12,7 @@ timing-separation half of the `≥`-window-to-exact-window reconciliation
 `Pre` (`allPhaseEq (p+1)`) is recovered from the seam's `≥ (p+1)`-`Post` exactly
 when no overshoot occurred.
 
-## The mechanism (mirrors `Phase0Window`, blueprint `HANDOFF_SEAM_NOOVERSHOOT.md`)
+## The mechanism (mirrors `Phase0Window`)
 
 Phase advance out of a COUNTER-TIMED work phase `p+1` happens ONLY via a clock's
 counter hitting `0` (`Transition.stdCounterSubroutine`, the `counter = 0` branch
@@ -70,7 +70,7 @@ counter).
   that ACTUALLY consumes `εovershoot` (Stage 5; fixes the `SeamEpidemics` integration
   bug where `advanceEpidemicW`'s `εovershoot` is never used).
 
-Reference: Doty et al. §6 (time window); blueprint = `HANDOFF_SEAM_NOOVERSHOOT.md`;
+Reference: Doty et al. §6 (time window);
 pattern = `Probability/Phase0Window.lean`; consumer = `SeamEpidemics`.
 -/
 

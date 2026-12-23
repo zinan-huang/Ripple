@@ -26,7 +26,7 @@ state is in the checkpoint regime at that slot's phase, so the `TimedBigClockDat
 `TimedTinyClockData` witness is constructible from the chain floors (the seeds + `hfinal` are the
 chain-end objects already landed by `BackupEntry` / `ChainEndRecut`).  The on-chain coverage is
 documented in Part 3; the OFF-event genuine story (the paper's reachable-relative answer) is
-documented in Part 4, faithful to `HANDOFF_HLADDER`.
+documented in Part 4.
 
 ## 2. Survival budget genuine re-cut — slot-8 at the provable `α₈' = 14/75`.
 
@@ -243,8 +243,8 @@ So `hBranch` is DISCHARGED for every reachable state on the good event — given
 regime data, the branch is a one-step constructor application (`branch_of_phaseData` /
 `branch_of_phase10_*`).
 
-**The genuinely-open remainder (OFF the good event), faithfully.**  Per `HANDOFF_HLADDER`
-(the paper's answer): the all-backup route ("every not-stable state forces phase 10") is FALSE
+**The genuinely-open remainder (OFF the good event), faithfully.**  As in
+the paper, the all-backup route ("every not-stable state forces phase 10") is FALSE
 in the frozen protocol — a state can have no clocks, fewer than two clocks, or be in a non-backup
 phase with no enabled counter progress; there is NO universal force-to-10 rule.  So the
 UNCONDITIONAL classifier of arbitrary reachable not-done states is NOT a deterministic theorem.
@@ -256,7 +256,7 @@ headline).  A CRUDE recovery bound on off-event states therefore suffices — th
 answer is NO uniform deterministic one: the `tinyClock` branch needs `2 ≤ mC` clocks, which a failed
 role split need not supply, and the phase-10 branches need the all-phase-10 backup regime, which an
 arbitrary state need not be in.  So the off-event states have NO deterministic recovery cap; the
-paper's resolution (per `HANDOFF_HLADDER` §6/§7) is the REACHABLE-RELATIVE ladder: change the E4
+paper's resolution is the REACHABLE-RELATIVE ladder: change the E4
 surface from a universal `StableDoneᶜ` ladder to a reachable/invariant-relative one (already done —
 `ReachableLadder.expected_time_reachable`), and condition the classification on the whp
 role-split checkpoint event.  The off-event mass is charged to the whp bad-event probability in the

@@ -5,11 +5,11 @@
   global *uniqueness* (`ODE_solution_unique…`), but not the classical
   "bounded + locally Lipschitz ⇒ global solution" extension theorem.
 
-  This file isolates that Mathlib gap in one narrow axiom
-  (`locally_lipschitz_bounded_global_ode`). The CRN-specific corollary
-  `crn_simplex_global_ode_solution'` will be derived from it plus the
-  forward-invariance of the simplex (pending: needs a local version of
-  `crn_nonneg_invariance` + conservation).
+  This file proves that extension theorem
+  (`locally_lipschitz_bounded_global_ode_proved`). The CRN-specific corollary
+  `crn_simplex_global_ode_solution'` is derived from it and the
+  forward-invariance of the simplex (non-negativity and
+  conservation).
 -/
 
 import Ripple.Core.PIVP
@@ -33,8 +33,8 @@ The hypothesis `h_invariant` says: every putative local solution starting at
 Combined with local Picard-Lindelöf on closed balls this yields a global
 solution by iterated Picard + ODE uniqueness (Grönwall).
 
-Proved as `locally_lipschitz_bounded_global_ode_proved` below — this was
-previously a narrow Mathlib-gap axiom and is now closed.
+Proved as `locally_lipschitz_bounded_global_ode_proved` below.
+
 -/
 
 /-!
@@ -1394,7 +1394,7 @@ lemma crn_local_nonneg {d : ℕ} {field : (Fin d → ℝ) → Fin d → ℝ}
 ## Main theorem: CRN systems on the simplex have global ODE solutions.
 
 Proof: local-simplex invariance (non-negativity + conservation ⇒ sup-norm ≤ 1)
-feeds the narrow `locally_lipschitz_bounded_global_ode` axiom.
+feeds the global existence theorem above.
 -/
 noncomputable def crn_simplex_global_ode_solution' {d : ℕ} (P : RealIVP d)
     (h_crn : IsCRNImplementable d P.field)

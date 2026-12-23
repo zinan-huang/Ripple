@@ -35,7 +35,7 @@ yields `holdErr(j) ≤ C·exp(-2j)` with `lam = 2 > log B_U = log 6`.
 
 **Transport.**  The hold-error decay is transported to the write-start
 endpoints consumed by `Paper3F1EndpointGeometricInputs`
-(`HeadlineUnconditional`, sorry 3426):
+(`HeadlineUnconditional`):
 
 * `hzerr_geo`: `|z(ws(j+1)) - enc(cfg(j+1))| ≤ (C + Cw + Cf)·exp(-2j)` via the
   settled read endpoint plus a *fine* (geometric) inter-read displacement;
@@ -98,7 +98,7 @@ bound is `selectorEarlyWriteIntLower (j+1) = (π/4)·exp(s(j+1) + c₀)` with
 This double exponential dominates the singly-exponential inter-read growth
 exponent `50·writeStart(j+1) = 100π(j+1) + 25π/3` with a `2j` margin. -/
 
-/-- **The rate inequality (review Q4070).**  The early-write contraction
+/-- **The rate inequality.**  The early-write contraction
 integral of cycle `j+1` dominates the inter-read half-phase growth exponent
 with a full geometric margin:
 `50·writeStart(j+1) + 2j ≤ earlyWriteIntLower(j+1)`. -/

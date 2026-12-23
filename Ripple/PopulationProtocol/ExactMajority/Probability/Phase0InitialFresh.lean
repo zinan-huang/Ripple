@@ -29,7 +29,7 @@ Three load-bearing facts:
   concrete demonstration that the strengthening does its job.
 
 No existing file edited; purely additive; no sorry/admit/axiom/native_decide.
-Reference: `AUDIT_HEADLINE_THEOREMS.md` ⚠️ FORMAL-STATEMENT BUG section.
+
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.FaithfulDeterministicFacts

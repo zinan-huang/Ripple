@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: >-
+  If you use this formalization, please cite the revised technical report, and give the
+  release tag or commit of the repository that you used.
+type: software
+title: "Ripple"
+abstract: >-
+  A Lean 4 and Mathlib library for the mathematics of computing with chemical reaction
+  networks: computable real numbers and polynomial initial value problems, large-population
+  protocols, Kurtz's limit theorems, universal simulation, and exact and approximate majority.
+authors:
+  - given-names: Xiang
+    family-names: Huang
+    affiliation: University of Illinois Springfield
+repository-code: https://github.com/zinan-huang/Ripple
+license: Apache-2.0
+version: r2026.12.1
+date-released: 2026-12-23
+keywords:
+  - Lean 4
+  - Mathlib
+  - formal verification
+  - chemical reaction networks
+  - population protocols
+  - analog computation
+  - computable numbers
+preferred-citation:
+  type: article
+  title: "Ripple: An Open, AI-Formalized Lean 4 Framework for Computing with CRNs"
+  authors:
+    - given-names: Ho-Lin
+      family-names: Chen
+    - given-names: Xiang
+      family-names: Huang
+  year: 2026
+  journal: arXiv
+  number: 2607.13531v2
+  url: https://arxiv.org/abs/2607.13531v2

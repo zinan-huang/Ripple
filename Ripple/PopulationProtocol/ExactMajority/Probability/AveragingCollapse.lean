@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 # Phase-1 averaging collapse — the saturated-side floor (the last of the four floors)
 
-`HANDOFF_FOUR_FLOORS.md` §1: the Phase-1 saturated-side floor.  Whp over the Phase-1 window,
+The Phase-1 saturated-side floor.  Whp over the Phase-1 window,
 the saturated-positive Mains (`smallBias.val ≥ 5`) stay `≤ n/3 − P`, so `pullPosSet ≥ P` via the
 landed Main decomposition `PhaseFloors.mainCount_eq_pullPos_add_saturatedPos` and the wrapper
 `EliminatorMargins.phase1_pullPos_floor_of_mainCount_and_saturated_bound`.

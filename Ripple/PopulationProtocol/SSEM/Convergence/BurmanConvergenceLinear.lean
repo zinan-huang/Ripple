@@ -11049,7 +11049,7 @@ and an *already-correct median*.  It carries **no** epidemic /
 `BurmanConvergence` / `BurmanMacroDecision` / `BurmanRankingCorrect` /
 answer-stability / "∃ schedule reaching consensus for the goal" content
 (it never refers to `C₁`, the epidemic goal, or this theorem); it is the
-precise, minimal, non-circular shape isolated by `EPIDEMIC_STRATEGY.md`
+precise, minimal, non-circular shape isolated here
 (discharged by `trigger_correct_reset_from_InSrank` /
 `all_resetting_from_seed_answer_aux` /
 `all_resetting_uniform_to_InSswap_ResAns` once the answer-and-timer
@@ -15917,8 +15917,8 @@ theorem burmanConvergence_concrete
       -- `hMedCorrectExit` (it never mentions `C₀`, the epidemic goal, or this
       -- theorem; it asserts no consensus reachability *for the goal*).  This
       -- leaf is the documented answer-and-timer overlay re-derivation of the
-      -- recruit/swap kernel (EPIDEMIC_STRATEGY.md): the single remaining
-      -- mathematical gap, now isolated to its minimal non-circular shape with
+      -- recruit/swap kernel, the last step of
+      -- the argument, isolated to its minimal non-circular shape with
       -- every surrounding layer proven.
       set E₁ : Config (AgentState n) Opinion n := execution P C₀ γ₁ t₁
         with hE₁def

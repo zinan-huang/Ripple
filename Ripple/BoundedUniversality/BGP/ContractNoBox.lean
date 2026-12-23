@@ -1,7 +1,7 @@
 /-
 Ripple.BoundedUniversality.BGP.ContractNoBox
 --------------------------------
-R-REFACTOR (pbook): break the supply↔box circularity (Option B).
+Break the supply↔box circularity.
 
 The supplier's `ContractPerCycleBox` input was NOT an a-priori analytic fact — it
 was the same z/u tracking invariant `contract_all_time_tracking` proves.  So:

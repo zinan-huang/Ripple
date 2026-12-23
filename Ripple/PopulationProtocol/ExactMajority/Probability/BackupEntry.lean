@@ -21,7 +21,7 @@ The FROZEN `Protocol.Transition` enters Phase 10 by exactly two genuine routes, 
   `phaseInit 2`/`phaseInit 9` for `biasMagGT1` (lines 143/176), and `phaseInit 10` itself
   (line 184: the canonical Phase-10 Init = `output ← input, full ← true`);
 * there is NO universal force-to-phase-10 and NO phase-9 timed counter — the "all-backup"
-  route was REJECTED as misleading (`DOTY_POST63_CAMPAIGN.md` §SeamPairBound finding 2):
+  route was REJECTED as misleading:
   clock-less states have no counter-drain route, and `phaseInit 1` errors an `mcr` to phase
   10 only on the seam.  So the chain end is NOT a timed counter-drain rung.
 

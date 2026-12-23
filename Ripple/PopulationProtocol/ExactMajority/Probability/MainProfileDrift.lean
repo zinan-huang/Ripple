@@ -22,7 +22,7 @@ NEW file; no existing file edited; no sorry/admit/axiom/native_decide.
 C5c hdrift, checked against `844b1db` — field names
 matched; the flagged `Real.log_mul` step replaced by the robust `Real.exp_add` rewrite; `λ` (the Lean 4
 lambda keyword) renamed to `lam`.
-Reference: `AUDIT_HEADLINE_THEOREMS.md` (core C5c-A); Doty et al. (arXiv:2106.10201v2) Theorem 6.2.
+Reference: Doty et al. (arXiv:2106.10201v2) Theorem 6.2.
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.MainConfinementHours

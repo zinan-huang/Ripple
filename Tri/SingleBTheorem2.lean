@@ -3030,25 +3030,31 @@ theorem singleCoefficient_clear
         norm_num
       _ = _ := one_mul _)
 
-theorem theorem2_singleB : Theorem2_singleB_statement := by
-  refine ⟨290000000, 2 ^ 12800000000000000,
-    (1 / 200000000000000 : ℝ),
+/-- Construct the Single-B bound at a threshold exponent with a coefficient estimate. -/
+private theorem theorem2_singleB_of_exponent
+    (k : ℕ) (hk : 100000000 ≤ k)
+    (hclear : ∀ {n γ : ℕ} (_hn : 2 ^ k ≤ n) (_hγ : 1 ≤ γ),
+      1000000 * (n : ℝ≥0∞)⁻¹ ^
+            ((1 / 100000000000000 : ℝ) * (γ : ℝ)) ≤
+        (n : ℝ≥0∞)⁻¹ ^
+            ((1 / 200000000000000 : ℝ) * (γ : ℝ))) :
+    Theorem2_singleB_statement := by
+  have htwo : 0 < (2 : ℕ) := by norm_num
+  refine ⟨290000000, 2 ^ k, (1 / 200000000000000 : ℝ),
     (by norm_num), (by norm_num), ?_, ?_⟩
-  · have hpow : 2 ^ 2 ≤ 2 ^ 12800000000000000 :=
-      pow_le_pow_right₀ (by decide : (1 : ℕ) ≤ 2)
-        (by decide : 2 ≤ 12800000000000000)
+  · have hpow : 2 ^ 2 ≤ 2 ^ k :=
+      Nat.pow_le_pow_right htwo ((by decide : 2 ≤ 100000000).trans hk)
     exact (by decide : 3 ≤ 2 ^ 2).trans hpow
   · intro n γ hn0 hγ hsize s₀ hinv hpaper
     have hn : 2 ≤ n := by
-      have hpow : 2 ^ 1 ≤ 2 ^ 12800000000000000 :=
-        pow_le_pow_right₀ (by decide : (1 : ℕ) ≤ 2)
-          (by decide : 1 ≤ 12800000000000000)
+      have hpow : 2 ^ 1 ≤ 2 ^ k :=
+        Nat.pow_le_pow_right htwo ((by decide : 1 ≤ 100000000).trans hk)
       exact (by norm_num : 2 ≤ 2 ^ 1).trans (hpow.trans hn0)
     have hlog : 100000000 ≤ Nat.log 2 n := by
-      have hlogN0 : 12800000000000000 ≤ Nat.log 2 n := by
+      have hlogN0 : k ≤ Nat.log 2 n := by
         apply Nat.le_log_of_pow_le (by norm_num)
         exact hn0
-      exact (by decide : 100000000 ≤ 12800000000000000).trans hlogN0
+      exact hk.trans hlogN0
     have hlog1024 : 1024 ≤ Nat.log 2 n := hlog.trans' (by norm_num)
     let s : SingleState n := ⟨s₀, hinv⟩
     have hr :=
@@ -3067,14 +3073,16 @@ theorem theorem2_singleB : Theorem2_singleB_statement := by
             (targetT - singleConsensusHorizon n γ) = targetT := by
       exact Nat.add_sub_of_le hH
     rw [htime] at hpad
-    have hreachHeadline :=
-      hpad.mono_error (singleCoefficient_clear hn0 hγ)
+    have hreachHeadline := hpad.mono_error (hclear hn0 hγ)
     have hs : SingleBEarlyInitial n γ s := by
       rcases hpaper with ⟨_, gap, hgap, hgapSq⟩
       exact ⟨gap, by simpa only [s] using hgap, hgapSq⟩
     have hmass := hreachHeadline s hs
     rw [singleState_nonconsensus_mass_eq n hn targetT s] at hmass
     simpa only [targetT, s] using hmass
+
+theorem theorem2_singleB : Theorem2_singleB_statement :=
+  theorem2_singleB_of_exponent 12800000000000000 (by decide) (@singleCoefficient_clear)
 
 end Tri
 

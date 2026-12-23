@@ -300,9 +300,9 @@ simultaneously). Proof: `IsLocalization.integerNormalization` scales
 real roots are preserved because `P.aeval β = b · p.aeval β` and
 `b ≠ 0`.
 
-This is the "clearing denominators" lemma per Xiang's 2026-04-18
-guidance — factored as a standalone theorem so the algebraic-shift
-axiom below reduces to pure root geometry without polynomial-
+This is the "clearing denominators" lemma,
+factored as a standalone theorem so the algebraic-shift
+theorem below reduces to pure root geometry without polynomial-
 arithmetic clutter.
 
 Strengthened form: the resulting `P : ℤ[X]` also preserves
@@ -478,7 +478,7 @@ theorem algebraic_shift_to_smallest_positive_root {α : ℝ}
 /-- Strengthened variant of `algebraic_shift_to_smallest_positive_root`:
 if the witness polynomial `p₀` additionally has `p₀'(α) ≠ 0` (α is a
 simple root), then the shifted/normalized `P : ℤ[X]` satisfies
-`P'(α - q) ≠ 0`. This lets the min-poly convergence axiom's
+`P'(α - q) ≠ 0`. This lets the min-poly convergence theorem's
 `hα_simple` hypothesis be discharged from the minimal polynomial of α
 (which is separable in char 0). -/
 theorem algebraic_shift_to_smallest_positive_root_simple {α : ℝ}
@@ -867,7 +867,6 @@ noncomputable def trivialZeroPCD :
 
 /-- RTCRN1 Theorem 5.2 assembled: every non-negative algebraic α admits a
 CRN certificate via min-polynomial shift + Lemma 5.1 + additive closure.
-This is now a theorem, not an axiom.
 
 Case-splits on `α = 0` vs `0 < α`:
 * `α = 0`: direct trivial construction (`trivialZeroCBTC`, `trivialZeroPCD`),
@@ -894,11 +893,9 @@ theorem algebraic_reduction_to_minpoly {α : ℝ}
     rw [← hback]
     exact certified_add_rational_nonneg q (le_of_lt hqpos) cbtc pcd
 
-/-! ## Glue: replaces the monolithic `algebraic_is_certified_crn` axiom
+/-! ## Glue: `algebraic_is_certified_crn`
 
-The old `Ripple.algebraic_is_certified_crn` is kept in `LPP.Stages` for
-backward compatibility; this theorem reproduces it constructively from
-the focused axioms above. -/
+The theorem is assembled from the results above. -/
 
 theorem algebraic_is_certified_crn {α : ℝ}
     (hα_nn : 0 ≤ α)

@@ -33,7 +33,7 @@ Lemma-6.3 endpoint bound into:
   `windowCleanGood_of_immigration_amplification` — the union-bound shells; the analytic
   Bennett/MGF content is carried as the `hBennett`/`hMGF` hypotheses.
 
-Reference: Doty et al. (arXiv:2106.10201v2) §6, Lemma 6.3; `DOCTRINE_THM69_CA.md`.
+Reference: Doty et al. (arXiv:2106.10201v2) §6, Lemma 6.3.
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.ClockTaintMixed

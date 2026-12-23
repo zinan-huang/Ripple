@@ -20,7 +20,7 @@ NEW file; no existing file edited; no sorry/admit/axiom/native_decide.
 Checked against `0f7a9c4`
 (`main_profile_hour_squaring` field shapes confirmed; the CK iteration extracted to the verified
 `ChapmanKolmogorovChain.ck_chain_bad_bound_lt`).
-Reference: `AUDIT_HEADLINE_THEOREMS.md` (core C5c); Doty et al. (arXiv:2106.10201v2) Theorem 6.2.
+Reference: Doty et al. (arXiv:2106.10201v2) Theorem 6.2.
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.ChapmanKolmogorovChain

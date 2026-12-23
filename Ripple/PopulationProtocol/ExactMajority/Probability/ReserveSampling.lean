@@ -33,7 +33,7 @@ hour to `L`).  So the unsampled-Reserve count `Φ = unsampledReserveU` is a non-
 potential whose `{Φ = 0}` is exactly `ReserveSampled` — precisely the
 `OneSidedCancel.crude_PhaseConvergenceW` shape.
 
-## Genuine predicate choices (vs the HANDOFF sketch placeholders)
+## Genuine predicate choices (vs the design sketch)
 
 The sketch named `Phase5Pre`, `ReserveSampled`, `RoleCountsGoodConst`,
 `Phase3StructuredNonTiePost`, `Sample.none` — of which only the *idea* maps to the repo.

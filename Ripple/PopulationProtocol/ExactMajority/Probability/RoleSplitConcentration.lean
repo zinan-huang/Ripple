@@ -536,8 +536,8 @@ theorem phase0MilestonePhase_pMin_le_two_div
 
 /-! ## Phase C-1 (relay 2) — the one-sided MCR-conversion building blocks.
 
-RESOLUTION of the pinned obstruction (see `DOTY_POST63_CAMPAIGN.md`, "Phase C-1
-(relay 2)").  The `pMin = Θ(1/n²)` obstruction above is an artifact of the
+RESOLUTION of the pinned obstruction (Phase C-1).
+The `pMin = Θ(1/n²)` obstruction above is an artifact of the
 predecessor's milestone phase counting **only** `RoleMCR,RoleMCR → Main,RoleCR`
 pairs (`Phase0Transition` Rule 1).  The protocol ALSO has the one-sided
 conversion reactions of paper Lemma 5.1 — `S_f,U → S_t,M_f` and `M_f,U → M_t,S_f`

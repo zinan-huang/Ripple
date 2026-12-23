@@ -7,9 +7,9 @@
 \newcommand{\Q}{\mathbb{Q}}
 \newcommand{\Z}{\mathbb{Z}}
 
-\title{Ap\'ery $\zeta(3)$: the Zeilberger certificate we need for the last Lean sorry}
-\author{Zinan --- internal note for Xiang}
-\date{2026-04-21}
+\title{Ap\'ery $\zeta(3)$: the Zeilberger certificate for the second solution}
+\author{Ripple notes}
+\date{April 2026, updated December 2026}
 
 \begin{document}
 \maketitle
@@ -47,7 +47,7 @@ $b_n = H_3(n) \, a_n + d_n$ where $d_n := \sum_{k=0}^{n} P(n,k) \, e(n,k)$. Form
 \paragraph{Harmonic correction (proved):}
 $F_1(H_3 \cdot a)(n) = a_{n+1} - a_{n-1}$ for $n \geq 1$. Formalized as \texttt{aperyHA\_recurrence}. (Derivation: shift identities $H_3(n+1) = H_3(n) + 1/(n+1)^3$ and $H_3(n-1) = H_3(n) - 1/n^3$ plus $F_1(a) = 0$.)
 
-\paragraph{Target (sorry'd, this document's subject):}
+\paragraph{Recurrence for $d_n$ (proved, \texttt{aperyD\_recurrence}):}
 \begin{equation}
 \label{eq:target}
 F_1(d)(n) \;=\; a_{n-1} - a_{n+1} \qquad (n \geq 1).
@@ -56,11 +56,11 @@ Equivalently, $F_1(b)(n) = 0$: since $F_1$ is linear,
 \[
 F_1(b) = F_1(H_3 \cdot a) + F_1(d) = (a_{n+1} - a_{n-1}) + F_1(d),
 \]
-so \eqref{eq:target} holds iff $F_1(b) = 0$. The file states both: \texttt{aperyD\_recurrence} (sorry) and \texttt{aperyB\_recurrence} (currently derived from \texttt{aperyD\_recurrence} via \texttt{linarith}).
+so \eqref{eq:target} holds iff $F_1(b) = 0$, which is \texttt{aperyB\_recurrence}. The proof uses the pointwise witness below (\texttt{aperyW\_pointwise}).
 
-\section{The exact question for external research / ChatGPT}
+\section{The witness}
 
-\textbf{Question.} Find a (rational in $n$, $k$) witness $W(n,k)$, defined for $n \geq 1$ and $k \in \Z$, with $W(n,-1) = 0$ and $W(n,k) = 0$ for $k$ sufficiently large, such that
+The proof needs a (rational in $n$, $k$) witness $W(n,k)$, defined for $n \geq 1$ and $k \in \Z$, with $W(n,-1) = 0$ and $W(n,k) = 0$ for $k$ sufficiently large, such that
 \begin{equation}
 \label{eq:WZ}
 (n+1)^3 P(n+1,k)\, c(n+1,k) \;-\; (2n+1)(17n^2+17n+5)\, P(n,k)\, c(n,k) \;+\; n^3\, P(n-1,k)\, c(n-1,k)
@@ -68,13 +68,13 @@ so \eqref{eq:target} holds iff $F_1(b) = 0$. The file states both: \texttt{apery
 \end{equation}
 Summing \eqref{eq:WZ} over $k \geq 0$ telescopes to $W(n, \infty) - W(n, -1) = 0$, giving $F_1(b)(n) = 0$.
 
-\section{Answer from vdPoorten (1979), \S 8 p.\,201}
+\section{The certificate of van der Poorten (1979), \S 8 p.\,201}
 
-\emph{I had skipped this; the explicit certificate IS in the paper.} After expanding \eqref{eq:WZ} as
+After expanding \eqref{eq:WZ} as
 \[
 (B_{n,k} - B_{n,k-1})\, c_{n,k} + (n+1)^3 P(n+1,k)\bigl(c_{n+1,k} - c_{n,k}\bigr) - n^3 P(n-1,k)\bigl(c_{n,k} - c_{n-1,k}\bigr)
 \]
-(the standard decomposition combining the $a_n$ Zeilberger telescope with the $c$-shifts) and \emph{massive reorganization}, the witness is
+(the standard decomposition combining the $a_n$ Zeilberger telescope with the $c$-shifts) and reorganization, the witness is
 \begin{equation}
 \label{eq:W}
 \boxed{\;W(n,k) \;=\; B(n,k) \, c(n,k) \;+\; \frac{5(2n+1)(-1)^{k-1}\, k}{n(n+1)} \binom{n}{k} \binom{n+k}{k}.\;}
@@ -83,7 +83,7 @@ That is: the standard $B \cdot c$ piece (the ``naive'' telescope from the $a_n$ 
 
 \section{Numerical verification of the witness (passed)}
 
-I wrote a Python check (\texttt{/tmp/verify\_witness.py}) using exact rationals (\texttt{fractions.Fraction}) over $\mathbb{Q}$. For each $n \in \{1,2,3,4\}$ and each $k \in \{-1, 0, 1, \ldots, n+2\}$ it compared
+The identity was also checked in exact rational arithmetic. For each $n \in \{1,2,3,4\}$ and each $k \in \{-1, 0, 1, \ldots, n+2\}$ the check compared
 \[
 L(n,k) := (n+1)^3 P(n+1,k) c(n+1,k) - (2n+1)(17n^2+17n+5) P(n,k) c(n,k) + n^3 P(n-1,k) c(n-1,k)
 \]
@@ -93,22 +93,19 @@ Also $\sum_k L(n,k) = 0 = F_1(b)(n)$ for $n \in \{1, \ldots, 5\}$.
 \section{Boundary behavior (both zero)}
 
 \begin{itemize}
-  \item $W(n,-1) = 0$: the main piece $B(n,-1) \cdot c(n,-1) = 0$ because $B(n,-1) = 0$ (by the Zeilberger convention: $P(n,k) = 0$ for $k < 0$), and the correction is $0$ because of the factor $k = -1 \cdot \ldots$ wait, the factor is $k = -1 \not= 0$. Actually: $\binom{n}{-1} = 0$, killing the correction. Good.
+  \item $W(n,-1) = 0$: the main piece $B(n,-1) \cdot c(n,-1) = 0$ because $B(n,-1) = 0$ (by the Zeilberger convention: $P(n,k) = 0$ for $k < 0$), and the correction is $0$ because $\binom{n}{-1} = 0$.
   \item For $k \geq n+2$: $B(n,k) = 0$ (since $P(n,k) = 0$ for $k > n$) and $\binom{n}{k} = 0$, so $W(n,k) = 0$. Hence $\sum_{k=0}^{N} \bigl(W(n,k) - W(n,k-1)\bigr) = W(n,N) - W(n,-1) = 0 - 0 = 0$ for $N \geq n+1$.
 \end{itemize}
 
-\section{What this means for the Lean formalization}
+\section{The Lean proof}
 
-Previously the sorry was ``prove vdPoorten's massive reorganization identity.'' With \eqref{eq:W} verified numerically, the remaining Lean work is \emph{mechanical}:
 \begin{enumerate}
-  \item State \eqref{eq:WZ} as a \texttt{have} lemma (pointwise polynomial-in-$\Q$ identity). Prove by \texttt{field\_simp; ring} after unfolding $B$, $P$, $c = H_3 + e$, and expanding the $e$-differences via \texttt{aperyE\_diff\_right\_closed} (already proved).
-  \item Sum both sides over $k \in \texttt{range (n+2)}$. RHS telescopes via \texttt{Finset.sum\_range\_succ} and \texttt{sum\_sub\_distrib}; the $W(n, n+1)$ endpoint vanishes by $P(n,n+1) = 0$.
-  \item Recognize LHS of \eqref{eq:WZ} summed as $F_1(b)(n) = 0$, hence \texttt{aperyB\_recurrence} (the genuinely-proved direction, not the current circular derivation).
-  \item \texttt{aperyD\_recurrence} then follows in one \texttt{linarith} from \texttt{aperyB\_eq\_decomp}, \texttt{aperyHA\_recurrence}, and \texttt{aperyB\_recurrence}.
+  \item \texttt{aperyW\_pointwise} proves \eqref{eq:WZ} with the witness \eqref{eq:W}.
+  \item Summing over $k$ telescopes the right side, and both endpoints vanish; this gives $F_1(b)(n) = 0$ (\texttt{aperyB\_F1\_zero}).
+  \item \texttt{aperyD\_recurrence} follows from this, \texttt{aperyB\_eq\_decomp} and \texttt{aperyHA\_recurrence}; \texttt{aperyB\_recurrence} restates the recurrence for $b_n$.
 \end{enumerate}
-Estimated effort: 100--200 lines of Lean. Much smaller risk now that the witness is verified.
 
-\section{Follow-up: Section 9 gives the $\zeta(2)$ analogue for free}
+\section{The $\zeta(2)$ analogue}
 
 vdPoorten \S 9 notes that for $b'_n = \sum \binom{n}{k}^2 \binom{n+k}{k} c'_{n,k}$ (the $\zeta(2)$ case), the analogous witness is
 \[
@@ -116,6 +113,6 @@ B'(n,k) = \bigl(k^2 + 3(2n+1)k - 11n^2 - 9n - 2\bigr) \binom{n}{k}^2 \binom{n+k}
 \quad
 A'(n,k) = B'(n,k) c'_{n,k} + 3(-1)^{n+k-1} \frac{(n-1)!}{(k-1)!}.
 \]
-So once we have the $\zeta(3)$ certificate formalized, the $\zeta(2)$ version costs only substitution and re-verification.
+The $\zeta(2)$ case is not formalized through this certificate here.
 
 \end{document}

@@ -3138,7 +3138,7 @@ Proofs unfold and rely on `advancePhase_phase_nondec` /
 `stdCounterSubroutine_phase_nondec` for the phases that advance.
 
 These templates were discharged phase by phase after the bottleneck called out
-in HANDOFF/inbox/20260428-2030.
+in the design notes.
 -/
 
 lemma advancePhase_input_eq (a : AgentState L K) : (advancePhase L K a).input = a.input := by

@@ -9008,7 +9008,7 @@ def DecisionProgress (C : Config (AgentState n) Opinion n) : Prop :=
 
 Step 1: E[T from InSswap to DecisionProgress] ≤ n(n-1)
   Use expectedHittingTime_mono_goal on PEM_expected_Tswap_..._or_exit_le
-  (needs exit_target_subset_DecisionProgress — protocol-specific sorry)
+  (needs exit_target_subset_DecisionProgress, a protocol-specific inclusion)
 
 Step 2: E[T from DecisionProgress to IsConsensusConfig]
   Case MedianAnswerCorrect:

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 # Eliminator margins — the Phase-7/8 floor package (deterministic adapters + margin structures)
 
-This file (Phase 7/8 floor package, per `HANDOFF_FOUR_FLOORS.md` §3/§4) delivers the
+This file (Phase 7/8 floor package) delivers the
 remaining structural inputs that `PhaseFloors.phase7_hdrop_of_struct` / `phase8_hdrop_of_struct`
 consume, classified by the blueprint into three genuine pieces:
 

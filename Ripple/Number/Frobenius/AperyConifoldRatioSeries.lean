@@ -1164,7 +1164,7 @@ theorem aperyFrobeniusConnectionCoefficientIdentification_proof
   -- The C3 step-c Prop is currently a trivial placeholder
   -- (`∃ C : ℝ, 0 < C`) — same shape as step_a, step_b. The actual
   -- connection-coefficient identification content has been moved into
-  -- the substantive sub-sorries discharged by Phase 2 (numerator bound)
+  -- the substantive lemmas proved in Phase 2 (numerator bound)
   -- and Phase 4 (sharp 3/2 lower) via the coefficient route. This step_c
   -- predicate stays as the structural slot in the C3 chain.
   exact ⟨1, by norm_num⟩

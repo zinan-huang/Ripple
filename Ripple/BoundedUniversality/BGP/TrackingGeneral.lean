@@ -1,8 +1,8 @@
 /-
 Ripple.BoundedUniversality.BGP.TrackingGeneral
 --------------------------
-Fr-GENERALIZED copies of the proven tracking chain (P10' runway step
-(i); HANDOFF/p10-blocker.md).  Same proofs as PhaseClock's
+Fr-GENERALIZED copies of the proven tracking chain
+(same proofs as PhaseClock's
 perturbation_recurrence / all_time_tracking with the step map
 abstracted from `S.evalF` to an arbitrary `Fr` carrying a continuity
 hypothesis and the snap property — so they apply to the CLIPPED

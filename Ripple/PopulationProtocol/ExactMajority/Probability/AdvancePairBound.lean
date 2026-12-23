@@ -31,7 +31,7 @@ controlled by:
   `p+1 ∈ {1,5,6,7,8}`) through the proven per-phase `Phase{1,5,6,7,8}Transition_left_clock`
   reductions to deliver the no-advance per-side contraction `≤ eˢ · summand(ep.1)`.
 
-## TWO FINDINGS (after genuine attack; see `HANDOFF_SEAM_NOOVERSHOOT.md`)
+## TWO FINDINGS
 
 1. **The consumer's `hpair` immigration constant `2·freshVal` is TOO TIGHT for
    `s > 0`.**  A fresh epidemic-dragged clock enters `p+1` at the FULL counter and is
@@ -53,7 +53,7 @@ controlled by:
    `{1,5,6,7,8}` ∩ counter-advance-reset set `{1,6,7,8}`).
 
 Reference: Doty et al. §6; consumer = `Probability/AdvanceNoOvershoot.lean`; pattern =
-`Probability/Phase0Window.lean`; blueprint = `HANDOFF_SEAM_NOOVERSHOOT.md`.
+`Probability/Phase0Window.lean`.
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.AdvanceNoOvershoot

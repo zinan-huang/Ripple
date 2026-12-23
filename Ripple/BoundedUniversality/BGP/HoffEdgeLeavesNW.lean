@@ -1031,7 +1031,7 @@ theorem bgpHoffLeftEdge_qssDerivMass_le_NW (w j : ℕ) :
 The S4b analytic leaves are the `j → j+1` twins of the S4a leaves, with the
 winner center on the *new* configuration `solMUReplStaticCfg w (j+1)` and the
 window shifted to the right edge `[zOffEnd j, nextWriteStart j] =
-[2π(j+1), 2π(j+1)+π/2]`.  Q4175 verified that the entire twin family reduces to
+[2π(j+1), 2π(j+1)+π/2]`.  The entire twin family reduces to
 the single bridge tube below; once it lands, every S4b leaf is the S4a proof
 with `k := j+1`. -/
 

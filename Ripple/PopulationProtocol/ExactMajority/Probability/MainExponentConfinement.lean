@@ -42,7 +42,7 @@ potential-drift contraction on an absorbing window lifts to the kernel-level mul
 `(Kᵗ) c₀ {¬Post} ≤ rᵗ·Φ(c₀)/θ`.  We instantiate it per hour with the squared rate, and union over
 the `O(L)` hours for the budget `≤ η`.
 
-## Faithfulness (per `HANDOFF_THREE_CORES.md` §1)
+## Faithfulness
 
 The hour-boundary synchronisation (the §6 clock front) is NOT re-proved here: it is consumed as
 explicit hypotheses (`MainProfileHourHypotheses`, bundling the landed

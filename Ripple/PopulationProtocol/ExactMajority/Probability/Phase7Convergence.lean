@@ -28,7 +28,7 @@ exponent levels `i ∈ {l, l+1, l+2}` (Theorem 6.2 / Phase-6 output).  Each canc
 reaction strictly removes one minority agent OR keeps the minority count fixed and
 never creates a new minority agent.
 
-## Genuine predicate / potential choices (vs the HANDOFF sketch placeholders)
+## Genuine predicate / potential choices (vs the design sketch)
 
 The sketch named `Phase6PostCore`, `NoMinorityAtOrAboveL2`, `IsMinority`,
 `initialMainCount` — none of which exist in the repo.  We read genuine in-file
@@ -909,7 +909,7 @@ noncomputable def phase7Convergence (σ : Sign) (n : ℕ)
 /-! ## Part H — the CONSERVED SIGNED-SUM invariant (Doty et al. §6's actual `|B|` mechanism).
 
 The carried `MinorityHiIdx σ` ordering of Part D is **genuinely not closed** under
-`cancelSplit` (relay-5 finding, see `DOTY_POST63_CAMPAIGN.md`): a gap-1 fire RAISES a
+`cancelSplit`: a gap-1 fire RAISES a
 majority agent's exponent index, which can then exceed a coexisting same-sign-as-σ
 agent's index, breaking the ordering.  Doty et al.'s §6 mechanism for `|B|` control is NOT an
 index ordering but the **conserved signed dyadic mass**

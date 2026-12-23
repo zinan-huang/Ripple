@@ -1181,7 +1181,7 @@ private theorem HaltIndicator_evalH_continuous_along
 
 /-- Primed splice theorem for P11.  This is the `LatchAssembly`
 statement with the extra smallness hypothesis needed by
-`tracking_feasibility`; see `HANDOFF/p11-mismatches.md`. -/
+`tracking_feasibility`. -/
 theorem assembled_euclidean_simulation
     {Conf : Type} [Primcodable Conf]
     (Mch : DiscreteMachine Conf) (d : ℕ) (E : LatticeEncoding Mch d)

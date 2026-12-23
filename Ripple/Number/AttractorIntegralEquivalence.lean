@@ -1,12 +1,12 @@
 /-
   Ripple.Number.AttractorIntegralEquivalence
 
-  Xiang's question (2026-04-20, msg 1746–1747): among CRN-computable
+  A question of X. Huang: among CRN-computable
   numbers, are there really two distinct computational styles —
   "integral" and "attractor" — or is every integral-style computation
   equivalent to an attractor-style one?
 
-  Precise distinction (Xiang's framing):
+  Precise distinction:
 
   * **Integral-style.** The output coordinate `x_k(t)` of a bounded
     polynomial ODE converges to `α` because the time-integral
@@ -27,7 +27,7 @@
   the attractor limit admits an integral representation.
 
   **Reverse direction (integral ⇒ attractor).** Non-trivial at first
-  glance, but Xiang's clean observation (msg 1747) is that a single
+  glance, but a single
   adaptation coordinate suffices: given integral-style `x` with
   `x_k(t) → α`, adjoin `y` with
   `        y' = x_k − y  .                                          `
@@ -78,7 +78,7 @@ theorem attractor_to_integral {α : ℝ} (h : IsAttractorClass α) :
   obtain ⟨d, -, c, -, -⟩ := h
   exact ⟨d + 1, ⟨c⟩⟩
 
-/-- **Reverse direction (Xiang's adaptation trick, msg 1747).** Every certified computation of
+/-- **Reverse direction (adaptation trick).** Every certified computation of
 `α` is converted to an attractor-style one by adjoining one coordinate `y` with
 `y' = x_out − y`, `y(0) = 0`: the relaxation tracker `Algebraic.relaxationPIVP c.pivp 0`. Its
 field is polynomial with rational coefficients, and `y(t) → α` by the Duhamel estimate

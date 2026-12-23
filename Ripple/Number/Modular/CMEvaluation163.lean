@@ -14,7 +14,7 @@ import Mathlib.NumberTheory.ModularForms.Petersson
 # CM evaluation at discriminant `-163`
 
 This file is the discriminant `-163` endpoint for the Chudnovsky CM
-calculation.  The route is the theta-lambda route from the round-16 handoff:
+calculation.  The route is the theta-lambda route as follows:
 
 1. specialize the theta quartic identity at
    `τ₁₆₃ = (1 + i sqrt 163) / 2`;

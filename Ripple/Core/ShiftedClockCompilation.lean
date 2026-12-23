@@ -143,7 +143,8 @@ theorem abs_sub_init_le_arcLength (S : RationalPIVPFamily n d m) {x : Fin n → 
 
 /-- A system over a finite index type, reindexed to `Fin` by `Fintype.equivFin`. -/
 noncomputable def ofIndexed {ι : Type*} [Fintype ι] (G : ι → MvPolynomial ι ℚ)
-    (y₀ : ι → MvPolynomial (Fin n) ℚ) (o : Fin m → ι) : RationalPIVPFamily n (Fintype.card ι) m where
+    (y₀ : ι → MvPolynomial (Fin n) ℚ) (o : Fin m → ι) :
+    RationalPIVPFamily n (Fintype.card ι) m where
   field j := rename (Fintype.equivFin ι) (G ((Fintype.equivFin ι).symm j))
   init j := y₀ ((Fintype.equivFin ι).symm j)
   output j := Fintype.equivFin ι (o j)

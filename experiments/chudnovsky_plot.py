@@ -7,6 +7,7 @@ Three panels:
   (c) The series-sum module: log10|M_K − M_∞| vs K — geometric decay
       with ratio 1/640320^3 per term.
 """
+import os
 import numpy as np
 import matplotlib.pyplot as plt
 from mpmath import mpf, mp, log10, sqrt
@@ -122,7 +123,7 @@ def main():
     ax.grid(alpha=0.3)
 
     plt.tight_layout()
-    out = '/Users/huangx/.openclaw/workspace/zinan/infsup-site/static/img/chudnovsky-convergence.png'
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'chudnovsky-convergence.png')
     plt.savefig(out, dpi=140, bbox_inches='tight')
     print(f"Saved {out}")
 

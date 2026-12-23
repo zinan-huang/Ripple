@@ -2,7 +2,7 @@
 Copyright (c) 2026. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
-# SmallSweep — the atom campaign small-items sweep (roster `DOTY_POST63_CAMPAIGN.md`)
+# Seed step and sign threading
 
 New **append-only** file: it edits NO existing file.  It discharges (or faithfully adjudicates)
 four small roster items, each by wiring landed machinery — no new mathematics.

@@ -17,7 +17,7 @@
   The key theorem (NAP Splitting Feasibility) is purely combinatorial:
   it concerns exponent vectors of monomials and their factorizations.
 
-  Reference: Note 14 (working_notes/14_cubing_NAP_feasibility.tex)
+  Reference: working note 14 on cubing (not in the repository)
 -/
 
 import Ripple.LPP.Syntactic

@@ -3,7 +3,7 @@ Ripple.BoundedUniversality.BGP.WarmHoldMU
 ---------------------
 The **budget-absorbed** warm-start certificate for the warmed headline (Option A).
 
-§3.3 correction (pbook1 R-WARMHOLD; supersedes the exact path in `WarmPhaseMU`):
+§3.3 correction (supersedes an earlier exact version):
 the dynamic gates `bGateZ/U = exp(...)` are strictly positive — NEVER exactly
 zero — so the warm prefix cannot freeze `z/u` EXACTLY at `enc (init w)`.
 Therefore `ContractWarmPrefixExact` (exact equality) is unsatisfiable for the real

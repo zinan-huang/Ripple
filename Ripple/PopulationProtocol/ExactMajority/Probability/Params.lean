@@ -5,7 +5,7 @@ This file fixes, ONCE, the concrete parameters of the §6 windowed-front engine
 (`EarlyDripMarked.windowedFrontProfile_whp_packaged` / `goodFrontWidth_whp` / `climbBound_whp` /
 `perWindowBad_le_lockedDelta`) at the paper scales, and discharges the carried scale hypotheses at those parameters.
 
-The locked constants (from `DOTY_LEMMA63_DOCTRINE.md`): wp = 3/200, cc = 9/10, ε = 1/200,
+The locked constants: wp = 3/200, cc = 9/10, ε = 1/200,
 g = 5123/5000, G = 201/200, sg = σg = 1/10.
 
 The paper scales: θ = n^{−0.4} (so the pre-bulk feeder threshold `θn = ⌊n^{3/5}⌋`), the taint

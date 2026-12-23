@@ -129,8 +129,8 @@ operator restricted to formal power series at `z = 0` is 1-dimensional,
 and the Apéry-style "two same-recurrence companions" mechanism
 **cannot** be ported to the Ramanujan setting at `z = 0`.
 
-This is the Lean counterpart of the analytic obstruction recorded in
-`projects/Next/guidance/ratio-readout.md` §3.3.
+This is the Lean counterpart of the analytic obstruction of the ratio
+readout.
 -/
 
 /-- The recurrence rule extracted: any sequence satisfying the Ramanujan

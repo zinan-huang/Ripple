@@ -24,7 +24,7 @@ prefix-union exit forms routing `εExit` to Layer-C gate-failure events.
 Checked against `d1f2805` (all cited GatedDrift
 lemmas confirmed present + used across ClockKilledMinute/ClockWeakAssembly/Gap2Reachability).
 NEW file; no existing file edited; no sorry/admit/axiom/native_decide.
-Reference: `DOCTRINE_THM69_CA.md` Layer D; Doty et al. (arXiv:2106.10201v2) §6.
+Reference: Doty et al. (arXiv:2106.10201v2) §6.
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.ClockLayerBAmplification

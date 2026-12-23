@@ -740,122 +740,15 @@ The Layer D real-branch scaffold, with a CRUCIAL ARCHITECTURAL CORRECTION:
   gives post-clearing exponent **`pN + p − q + 1`**.  All downstream
   Layer D/F assembly uses this exponent.
 
-REMAINING Layer D research targets (documented, NOT committed as sorry):
-  - `cassels_actualCoeff_hasSum_branch` : the actual-coeff stream is
-    the real branch's series on `[0,1/32]` (generalized binomial).
-  - `cassels_runge_error_hasSum_formal_coeff` /
-    `cassels_contact_implies_error_factor` : error series →
-    `X^(2N+1)·G` via the formal contact (Layer D.1, now closed).
-  - `cassels_error_factor_bound` : `|G| ≤ M` plus the growth
-    inequality `M·C_N < u^(pN+p−q+1)`, consuming
-    `casselsActualCoeff_global_geometric_bound` (a global tail
-    majorant; the `≤2N` bound `casselsActualCoeff_abs_le` does NOT
-    control the infinite tail).
-
-**T1 ROUTE RESOLVED (2026-05-15, Mathlib source search — the pipe
-could not deliver this; found directly).  Mathlib v4.29 HAS the
-turnkey generalized binomial series, so Target 1 is a tractable
-concrete task, NOT a from-scratch multi-week analytic build:**
-  - `Real.one_add_rpow_hasFPowerSeriesOnBall_zero {a:ℝ} :
-     HasFPowerSeriesOnBall (fun x ↦ (1+x)^a) (binomialSeries ℝ a) 0 1`
-     — `(1+x)^a = Σ Ring.choose a n · xⁿ` on the unit ball.
-  - `binomialSeries ℝ a = .ofScalars ℝ (Ring.choose a ·)`;
-    `Ring.choose : ℝ → ℕ → ℝ` (ℝ is a `BinomialRing`).
-  - coeff identity (concrete algebra, hard-writable):
-    `(casselsRootCoeff p q k : ℝ) = (-1)^k · Ring.choose (q/p) k`,
-    via `descPochhammer_eq_factorial_smul_choose`
-    (`(descPochhammer ℤ n).smeval r = n! • Ring.choose r n`) and
-    `descPochhammer_eval_eq_prod_range`
-    (`(descPochhammer R n).eval r = ∏_{j<n}(r-j)`); plus the product
-    factoring `∏(q-jp) = pᵏ·∏(q/p-j)` (needs `p ≠ 0`).
-  - then `HasFPowerSeriesOnBall.hasSum` at `X∈[0,1/32]⊂` ball, and
-    compose `F = (1-X)^(q/p)·(1+Z)^(1/p)`, `Z=(X/(1-X))^q`, matching
-    the `casselsActualRootCoeff` Cauchy-product structure (Layer D.1
-    contact already realizes the convolution).
-
-**FINAL FUBINI-COLLAPSE ROUTE RESOLVED (2026-05-15, Mathlib search —
-again the pipe could not deliver; resolved by source investigation,
-the compose-prompt Q1/Q3 answered).  Status: every building block is
-PROVEN (`cassels_branch_hasSum_a`, `cassels_oneMinus_hasSum`,
-`cassels_onePlus_hasSum`, all coeff identities, `cassels_compose_term_eq`).
-Only the sigma-collapse remains, and it is a concrete hard-write (NOT
-needing a from-scratch global majorant, NOT needing `…comp`):**
-SHARP REDUCTION (2026-05-15, corrected — supersedes the over-optimistic
-"summability is free" note): `HasSum.of_sigma`
-(Mathlib.Topology.Algebra.InfiniteSum.Constructions, complete-space)
-reduces ALL remaining T1 to ONE hypothesis.  With
-`f : (Σ _:ℕ, ℕ) → ℝ`, `f ⟨a,m⟩ = c⁺_a·c⁻_{q-qap,m}·X^(qa+m)`:
-  - `hf a := cassels_branch_term_hasSum_m a` (PROVEN: per-`a` inner
-    `m`-HasSum to the `a`-th branch term);
-  - `hg := cassels_branch_hasSum_a` (PROVEN: outer `a`-HasSum to
-    `casselsBranch`);
-  - `h := CauchySeq (partial sums of f)` ⟺ `Summable f`.
-`HasSum.of_sigma hf hg h : HasSum f casselsBranch`; then a mechanical
-`(a,m)↦k=q·a+m` fiber reindex (`HasSum.sigma` over the partition,
-fibers `{a:qa≤k}` finite) collapses — BY DEFINITION — to
-`casselsActualRootCoeff p q k` (`a=0`→root, `a≥1,qa≤k`→`Icc 1 (k/q)`
-corrections).
-
-`Summable f` — RESOLVED STRUCTURE (2026-05-16, worked out; the
-"a-uniform divergence" worry is DISSOLVED by a closed form):
-  • for `a ≥ 1`, `r_a := (q−q·a·p)/p < 0`, so every factor of
-    `Ring.choose r_a m` is negative ⇒ `|Ring.choose r_a m| =
-    (−1)^m · Ring.choose r_a m`, hence the abs inner sum is a
-    *negative-binomial* series in closed form:
-      `∑_m ‖c⁻_{q−qap,m}‖·X^m = (1−X)^{r_a}`
-    (i.e. `∑_m Ring.choose r_a m·(−X)^m = (1+(−X))^{r_a}`).
-  • then `∑_a ‖c⁺_a‖·X^{qa}·(1−X)^{r_a}`
-      `= (1−X)^{q/p} · ∑_a ‖Ring.choose(1/p) a‖·(X/(1−X))^{qa}`
-    using `(1−X)^{r_a} = (1−X)^{q/p}·(1−X)^{−qa}` and
-    `X^{qa}·(1−X)^{−qa} = (X/(1−X))^{qa}`.
-  • `(X/(1−X))^q ≤ (1/31)^q < 1` on `[0,1/32]`, and
-    `∑_a ‖Ring.choose(1/p) a‖·wᵃ` (w<1) converges (binomialSeries
-    radius 1, `summable_norm_mul_pow`).  ⇒ the double sum is FINITE.
-So `Summable f` is TRUE; it is NOT an `a`-uniform-divergence
-obstruction — the `X^{qa}` decay exactly cancels the `(1−X)^{−qa}`
-growth into `wᵃ`, `w<1`.  Remaining work is the LEAN formalization of
-this (the general-`r` `|Ring.choose r m|`-abs-sum step + the product/
-`Summable.sigma` assembly), NOT a research unknown.  The Fubini
-PLUMBING is already PROVEN
-(`cassels_actualCoeff_hasSum_branch_of_summable`,
-hypothesis-parameterized on `Summable f`).
-
-FINAL-REINDEX SPEC + FRICTION MAP (2026-05-15, attempted; reverted to
-keep the clean foundation — these gotchas are mapped so the next
-session lands it directly).  After `cassels_branch_hasSum_sigma`
-(PROVEN, parameterized on `Summable f`) gives `HasSum Ff casselsBranch`
-over `Σ _:ℕ, ℕ`, the collapse is:
-  `(Equiv.sigmaFiberEquiv e).hasSum_iff.mpr` (e ⟨a,m⟩ = q·a+m) →
-  `HasSum.sigma` → per-`k` inner over the fiber
-  `{x // e x = k}` ≃ `Fin (k/q+1)` (needs `q>0`; q=0 ⇒ infinite
-  fiber) via `casselsFiberEquiv` (a ↦ (a, k−q·a)); `hasSum_fintype`;
-  `Fin.sum_univ_eq_sum_range`; per-term `q·a+(k−q·a)=k` (a≤k/q);
-  `Finset.sum_mul`; `← Rat.cast_sum`; `cassels_fiber_sum_eq` (PROVEN);
-  `casselsActualCoeff = casselsActualRootCoeff` (rfl).
-DISCOVERED FRICTION (3 attempts — `where`-pattern-match,
-`refine ⟨…⟩`+`have hx:=x.2`, and `obtain ⟨⟨a,m⟩,hx⟩:=x`+`Sigma.mk.injEq`
-— ALL failed the same way: building `casselsFiberEquiv` as an `Equiv`
-entangles the `toFun` `Fin`-bound proof term into `left_inv`'s goal,
-so `omega` cannot see `hx : q·a+m=k` through it.  RECOMMENDED for the
-fresh pass: do NOT build a bespoke `Equiv`.  Instead make the fiber a
-`Fintype`/`Set.Finite` via
-`Set.Finite.subset (Set.finite_Icc …)` or
-`(Finset.range (k/q+1)).image (fun a => (⟨a, k−q·a⟩ : Σ_:ℕ,ℕ))`, then
-do the inner sum with `Finset.sum`/`hasSum_subtype` lemmas — keeping
-all `omega` goals as plain `ℕ` equations free of `Equiv` proof terms.):
-  • (superseded) `where`-pattern-match / `refine`+`have` / `obtain`
-    Equiv constructions all leak the `Fin`-bound proof into `omega`.
-  • `q·(k/q) ≤ k` is `Nat.mul_div_le k q` (NOT
-    `Nat.div_mul_le_self`, which gives `k/q·q ≤ k`).
-  • `a ≤ k/q ↔ a·q ≤ k` is `Nat.le_div_iff_mul_le hq`;
-    `a < k/q+1 ↔ a ≤ k/q` is `Nat.lt_succ_iff`.
-  • ℚ→ℝ sum: `← Rat.cast_sum`; the final step is `rfl`
-    (`casselsActualCoeff := casselsActualRootCoeff`).
-  • `sigmaFiberEquiv e ⟨k,x⟩ = x.1`; the inner-HasSum function is
-    `fun x => Ff x.1`, reindex by `casselsFiberEquiv` to
-    `fun i:Fin _ => Ff ⟨i.1, k−q·i.1⟩`.
-This is a fully-specified mechanical proof (no unknowns); only
-`Summable f` (above) is a genuine analytic obligation.
+The identification of the actual coefficient stream with the Taylor series
+of the real branch on `[0, 1/32]` is `cassels_actualCoeff_hasSum_branch`
+below.  Its proof composes `F = (1-X)^(q/p)·(1+Z)^(1/p)`, `Z = (X/(1-X))^q`,
+using the generalized binomial series
+`Real.one_add_rpow_hasFPowerSeriesOnBall_zero`, and collapses the double sum
+over `(a, m)` along `k = q·a + m`.  The double sum converges absolutely:
+for `a ≥ 1` the exponent `(q - q·a·p)/p` is negative, so the inner sum of
+absolute values is `(1-X)^((q-qap)/p)`, and the factor `X^(qa)` turns the
+outer sum into a binomial series at `(X/(1-X))^q ≤ (1/31)^q < 1`.
 
 Fully proved below (0 sorry): the real branch and its elementary
 two-sided base bounds on `[0, 1/32]`. -/
@@ -911,16 +804,8 @@ because `b_j = det⁻¹ · cramer_j`, the genuine clearing factor must
 include `(casselsPadeDet p q N).num.natAbs` (the determinant
 NUMERATOR), captured later as `casselsRungeCoeffClearDenSafe`.
 
-REMAINING Layer C keystone targets (documented, NOT committed as sorry;
-each has a concrete proof plan):
-  - `casselsActualCorrectionTerm_den_dvd` : `a ≤ k/q ⟹ q·a ≤ k`,
-    then `p^a·a!·p^(k−qa)·(k−qa)! ∣ p^k·k!` via
-    `Nat.mul_le_of_le_div` + `Nat.factorial_dvd_factorial` +
-    `pow_dvd_pow`.  This single lemma closes
-    `casselsActualCoeff_den_dvd` immediately.
-  - `casselsPadeDet_den_dvd` : `Matrix.det_apply` Finset bookkeeping.
-  - `casselsRungeDenCoeff_den_dvd_safe` : needs the det-numerator
-    factor (the second architectural correction). -/
+The consequences proved below are `casselsActualCorrectionTerm_den_dvd`,
+`casselsActualCoeff_den_dvd` and `casselsPadeDet_den_dvd`. -/
 
 /-- Bound `p^k · k!` for binomial-type coefficient denominators. -/
 def casselsCoeffDenBound (p k : ℕ) : ℕ :=
@@ -1081,8 +966,8 @@ Immediate from the now-closed Layer C base (L5): every Padé matrix
 entry index is `≤ 2N`, so its denominator divides `p^(2N)·(2N)!`.
 The proof depends on `casselsActualCoeff_den_dvd`, now proven.
 
-NEXT (documented, NOT committed as sorry): `casselsPadeDet_den_dvd`
-— `(casselsPadeDet p q N).den ∣ (p^(2N)·(2N)!)^N` via
+It is used in `casselsPadeDet_den_dvd`:
+`(casselsPadeDet p q N).den ∣ (p^(2N)·(2N)!)^N` via
 `Matrix.det_apply` Finset bookkeeping (each of the N! signed terms is
 a product of N entries; sign den = 1; product den ∣ D^N via
 `Finset.prod` + `rat_mul_den_dvd_of_den_dvd`). -/

@@ -964,7 +964,7 @@ word-coupled clock scale `bgpScaleW wg = bgpScale·6^(inputLenU 1 wg + 220)`
 start" fix for the F1 (4/5)/(5/5) falsity (see the design verdict in
 `BGPParamsN.lean`):
 
-* `μ(0) = μ₀(w) > 0` (RUN_LOG option (a) literally) is IMPOSSIBLE — the gate
+* `μ(0) = μ₀(w) > 0` taken literally is IMPOSSIBLE — the gate
   coordinates would need transcendental initial values `e^{−μ₀/2}`, breaking
   the rational-PIVP `encoder_presented` obligation;
 * per-word rates as FIELD coefficients (option (b) literally) are ILLEGAL —
@@ -1055,7 +1055,7 @@ noncomputable abbrev bgpSolFamNW (wg : ℕ) :
     (bgpHFinNW wg)
 
 /-- **Seg C seam: the per-word diagonal full write-window u-tube record**
-(Q4136 §3 minimal quarantine version).  Exactly what the headline analytic
+(minimal quarantine version).  Exactly what the headline analytic
 discharge consumes: prefix and settled-tail tubes around the cycle-`j`
 static configuration (`solMUReplStaticCfg w j`, NOT `j+1`), single word
 index throughout. -/
@@ -8076,8 +8076,8 @@ theorem bgpBoundary_uniform_budget_reserve_of_global_zu
 
 /-! ### F1-N layer: the `bgpParamsN` clone of the F1 private chain
 
-The `bgpParamsBase` F1 chain above is quantitatively dead (STOP-SHIP,
-`RUN_LOG_automode.md` "N₀-opacity obstruction"): every hull/budget numeral
+The `bgpParamsBase` F1 chain above is quantitatively dead (the
+"N₀-opacity obstruction"): every hull/budget numeral
 (`e^{198}`, `e^{199}`, `r_LE_U/4`, …) is compared against coordinate boxes of
 size `O(D_U)` with `D_U = max 8 (2·N₀+2)` and `N₀` opaque.  This layer clones
 the family-dependent F1 surface at the N-parametric solution family
@@ -8091,12 +8091,12 @@ Family-independent machinery is REUSED, not cloned: `bgpStaticCfg`,
 induction engines (they take the coordinate function `u` as an argument).
 
 ⚠️ SOUNDNESS TRIAGE OF THE FIVE F1 ANALYTIC INPUTS AT THE N FAMILY
-(2026-07-10 falsity sweep; numeric sketches in `RUN_LOG_automode.md`):
+(numerical falsity check):
 
 * (1/5) window bootstrap, (2/5) cycle-0 endpoint: TRUE at the scaled hulls —
   PROVED below (first-exit bootstraps at the `1/3` branch-eval tube).
 * (3/5) inter-read source cap: FALSE at the original `ws (j+1)` endpoint
-  (the prewrite-tail ctrl-jump telescope of the STOP-SHIP sweep), RETIMED
+  (the prewrite-tail ctrl-jump telescope), RETIMED
   to `zOffEnd j = 2π(j+1)` and PROVED below under the explicit inter-read
   mixture box (`BoundaryInterReadMixBoxN`, a named hypothesis discharged by
   the future one-cycle settled machinery); the exiled prewrite tail is
@@ -8126,7 +8126,7 @@ induction engines (they take the coordinate function `u` as an argument).
   break the one-field headline; constant-coordinate rates with `w`-dependent
   rational inits give this exact params family).  The carrier is
   `bgpSolFamNW`; on it the two inputs are TRUE and are stated as
-  the sorried theorems `bgpBoundary_src_geo_quantitative_NW` /
+  the theorems `bgpBoundary_src_geo_quantitative_NW` /
   `bgpBoundary_W0_quarter_NW` (end of this layer), with the budget arithmetic
   already PROVED (`bgpScaleW_beats_depth_weight`).  At the plain N family
   (4/5)/(5/5) remain FALSE, so they stay named hypotheses
@@ -10101,8 +10101,8 @@ theorem bgpN_prewrite_zu_hold (wg w j : ℕ) {E B : ℝ}
 /-- **F1-N DECOMPOSED ANALYTIC INPUT (3/5), RETIMED AND PROVED: the weighted
 inter-read z-source cap at N rates, measured at `zOffEnd j = 2π(j+1)`.**
 
-RETIMING (2026-07-10, this pass).  The original endpoint `ws (j+1)` was
-UNPROVABLE (STOP-SHIP "ctrl-jump telescope"): on the prewrite tail
+RETIMING.  The original endpoint `ws (j+1)` was
+UNPROVABLE (the ctrl-jump telescope): on the prewrite tail
 `[2π(j+1), ws (j+1)]` the z-gate reopens (`sin > 2/5` near the end makes the
 z-rate exponent `(500·sin − 200)·bgpScale·τ` positive) while the u-kernel
 weight is `≈ 1`, so the true source integral contains the full ctrl-jump
@@ -11077,7 +11077,7 @@ mix/trapping toolbox and the NW warm-prefix block it consumes. -/
 the UTube chain) attaches here once the headline consumer flips to
 `bgpSolFamNW` (the word-coupled head-start family).  The
 (4/5)/(5/5) design block is RESOLVED: the NW statements above are TRUE
-(sorried with routes; budget arithmetic proved).  Remaining migration: clone
+(and proved later in this file).  Remaining migration: clone
 the N toolbox (δu envelopes, kernel masses, `EzuDefN` recurrence, transport)
 at `bgpParamsNW` rates and re-point the joint-core assembly at the NW family,
 which retires the two N named hypotheses. -/
@@ -15341,14 +15341,14 @@ case): the budget is
   middle window works at `zOffEnd` (`≥ 525π ≫ 200π`); note `cg·gain`
   vanishes at `2πj + 3π/2`, so the Duhamel window must not cross that dead
   zone.
-* ROUTE CORRECTION (vs review Q4071): bounds frozen at
+* ROUTE CORRECTION: bounds frozen at
   `writeStart j = 2πj + π/6` — the `epsLam` of
   `bgpHeadlineShiftedConcentrationAt` and hence `Bz_read` — are NOT
   sufficient: `300·(π/6) = 50π < 200π`, so they lose to the budget at
   `j = 0` by `≈ e^{470}`.  The read-time cores below must be produced by
   `selectorMU_old_new_badMass_duhamel_bound_of_initial_source_on_Icc` on a
   late window, not by the shifted concentration bundle.
-* ROUTE CORRECTION (vs review Q4071): the edge TV integrands are NOT
+* ROUTE CORRECTION: the edge TV integrands are NOT
   term-wise loser-mass small — the reset inflow `cr·κ₀/card` alone
   integrates to a `j`-independent constant (`≈ 10⁻²⁵` on the left window,
   `≈ 10⁻¹` on the right window), far above the decaying budget.  The TV
@@ -21322,7 +21322,7 @@ theorem bgpBoundary_W0_quarter_NW (w : ℕ) :
   exact le_trans hW0 hfinal
 
 /-- **Sharp head-start W0 budget** (`r_LE_U/120` sibling of
-`bgpBoundary_W0_quarter_NW`, per Q4163 §2.2/§3.2): identical dynamic suppliers,
+`bgpBoundary_W0_quarter_NW`): identical dynamic suppliers,
 only the final currency row switches to `bgpScaleW_beats_depth_weight_sharp`
 (`BGPParamsN.lean`).  Feeds the sharp F1 write-start export. -/
 theorem bgpBoundary_W0_sharp_NW (w : ℕ) :
@@ -25757,7 +25757,7 @@ theorem bgpNW4_budget_master (w : ℕ) :
     _ = Real.exp (20 * (bgpScaleW w : ℝ)) := hsplit20.symm
 
 /-- Sharp master budget arithmetic: `4320000·6^L ≤ e^{20·S w}` (30× sibling
-of `bgpNW4_budget_master`, per Q4163 §2.1: `160000 ≤ e^{12}` becomes
+of `bgpNW4_budget_master`: `160000 ≤ e^{12}` becomes
 `5000000 ≤ e^{18}` and `2L+12 ≤ 20S` becomes `2L+18 ≤ 20S`, both loose
 against `4(L+1) ≤ S`). -/
 theorem bgpNW4_budget_master_sharp (w : ℕ) :
@@ -25981,7 +25981,7 @@ theorem bgpBoundary_src_geo_quantitative_NW (w : ℕ) :
 
 
 /-- **Sharp tube-conditional source decay** (`r_LE_U/120` GeomCap sibling of
-`bgpBoundary_src_geo_quantitative_NW`, per Q4163 §3.3): same coefficient
+`bgpBoundary_src_geo_quantitative_NW`): same coefficient
 `Csrc = 6·e^{−20·S w}`, budget via `bgpNW4_budget_master_sharp`
 (`36·120000 = 4320000`); the per-cycle conditional branch is verbatim. -/
 theorem bgpBoundary_src_geo_quantitative_sharp_NW (w : ℕ) :
@@ -28073,8 +28073,8 @@ theorem bgpNW_prewrite_zu_hold (w j : ℕ) {E B : ℝ}
 /-- **F1-N DECOMPOSED ANALYTIC INPUT (3/5), RETIMED AND PROVED: the weighted
 inter-read z-source cap at N rates, measured at `zOffEnd j = 2π(j+1)`.**
 
-RETIMING (2026-07-10, this pass).  The original endpoint `ws (j+1)` was
-UNPROVABLE (STOP-SHIP "ctrl-jump telescope"): on the prewrite tail
+RETIMING.  The original endpoint `ws (j+1)` was
+UNPROVABLE (the ctrl-jump telescope): on the prewrite tail
 `[2π(j+1), ws (j+1)]` the z-gate reopens (`sin > 2/5` near the end makes the
 z-rate exponent `(500·sin − 200)·bgpScale·τ` positive) while the u-kernel
 weight is `≈ 1`, so the true source integral contains the full ctrl-jump
@@ -28905,8 +28905,8 @@ theorem bgpBoundaryNW_weightedDefect_summable (w : ℕ)
     (Cη := Csrc) (lamη := 2) log_B_U_lt_two (fun j => ?_)
   exact le_trans (bgpBoundaryEtaNW_le_srcCoreNW w j i) (hsrc_all j i)
 
-/-- **The sharp weighted-budget projection at radius `r_LE_U/60`** (Q4163
-§3.5): the same generic engine as `bgpBoundary_joint_tube_and_endpoint_NW`, run
+/-- **The sharp weighted-budget projection at radius `r_LE_U/60`**:
+the same generic engine as `bgpBoundary_joint_tube_and_endpoint_NW`, run
 with `r := r_LE_U/60` and `W0 := r_LE_U/60 − GeomCap` (unconditional source
 and W0 caps supplied as hypotheses; the endpoint invariant is threaded
 through the SAME core, whose conditional fields are unlocked by weakening
@@ -29031,9 +29031,9 @@ theorem bgpBoundary_joint_writeStart_sharp_NW (w : ℕ)
   rw [bgpBoundaryErrNW_eq_trackingErr]
   exact htube i
 
-/-- **THE SHARP F1 WRITE-START EXPORT** (Q4163): every cycle's write-start
+/-- **THE SHARP F1 WRITE-START EXPORT**: every cycle's write-start
 boundary error is within `r_LE_U/60` — the S2 `M₁` `epsIn` interface, no S2
-induction (Q4161).  The coarse joint unconditionalizes the sharp source
+induction.  The coarse joint unconditionalizes the sharp source
 caps; the sharp weighted-budget projection reruns the SAME engine at
 `r_LE_U/60`. -/
 theorem bgpBoundary_writeStart_sharp_NW (w : ℕ) :
@@ -29082,7 +29082,7 @@ theorem bgpBoundary_writeStart_sharp_NW_six (w j : ℕ) :
 /-! ### Seg C: the diagonal full write-window u-tube (minimal quarantine seam)
 
 `BoundaryFullUTubeEstimateNW w` is the per-word DIAGONAL full write-window
-u-tube demanded by the headline analytic discharge (design: Q4136 §3 minimal
+u-tube demanded by the headline analytic discharge (design: minimal
 version): prefix (`Ico ws→hold`) + tail (`Icc hold→read`) around the static
 configuration orbit `solMUReplStaticCfg w j`, radius `r_LE_U`, at the
 word-coupled family `bgpSolFamNW w`.  It carries a SINGLE word
@@ -29373,13 +29373,13 @@ theorem bgpBoundaryFullUTubeEstimateNW_all :
       ⟨le_trans (selectorMUWriteStart_le_hold j) ht.1, ht.2⟩
 
 /-- **The NW instantiation of the parameter-generic analytic discharge
-record** (Q4149 Step 2): warm-gain family with word-coupled parameters
+record**: warm-gain family with word-coupled parameters
 `bgpParamsNW wg`, solution family `bgpSolFamNW`. -/
 abbrev DiagonalAnalyticEstimatesNW :=
   DiagonalAnalyticEstimatesP (fun wg => bgpParamsNW wg)
     (fun wg => bgpWarmGainQNW wg) (fun wg => bgpSolFamNW wg)
 
-/-- **Direct diagonal constructor for the NW discharge** (Q4149 Step 2):
+/-- **Direct diagonal constructor for the NW discharge**:
 the `hutube_win` field is CLOSED by the Seg C seam
 (`bgpBoundaryFullUTubeEstimateNW_all`); the Hoff and NextWrite fields stay
 explicit arguments until the Seg E / Seg D producers land.  This
@@ -29412,7 +29412,7 @@ def bgpDiagonalAnalyticEstimatesNW_of_diagonal
   hδnext_nonneg := hδnext_nonneg
   hnextWrite := hnextWrite
 
-/-! ### S2-NW: the post-handoff crude guard box (design: Q4148)
+/-! ### S2-NW: the post-handoff crude guard box
 
 Origin-centered ASYMMETRIC guard on the post-handoff lower-half window
 `[2πj+7π/6, 2πj+2π]`: `|z_i| ≤ 2·D_U+1`, `|u_i| ≤ 2·D_U+2` (levels shifted
@@ -29437,7 +29437,7 @@ noncomputable def bgpNewTubeGuardCz : ℝ := 2 * D_U + 1
 
 noncomputable def bgpNewTubeGuardCu : ℝ := 2 * D_U + 2
 
-/-- **The Q4148 window-box record**: origin-centered asymmetric guard on
+/-- **The window-box record**: origin-centered asymmetric guard on
 the post-handoff window `[2πj+7π/6, 2πj+2π]`. -/
 structure NewTubeWindowBoxNW (w j : ℕ) : Prop where
   hz : ∀ t ∈ Icc (2 * Real.pi * (j : ℝ) + 7 * Real.pi / 6)
@@ -29612,7 +29612,7 @@ theorem bgpNewTube_firstExit_z_drift_cap_NW (w j : ℕ) :
     _ ≤ Real.exp (-(200 : ℝ)) := hkill
     _ ≤ r_LE_U / 4 := hfinal
 
-/-- **S2-NW crude guard box by z-side first exit** (Q4148, the last of the
+/-- **S2-NW crude guard box by z-side first exit** (the last of the
 three "genuinely new math" items of the corrected S2 ledger).  Entry data
 comes from the landed handoff pair at `2πj+7π/6`. -/
 theorem bgpNewTube_window_firstExit_box_NW (w j : ℕ) {δh : ℝ}
@@ -30100,12 +30100,12 @@ theorem bgpS4_edge_zu_envelope_NW (w j : ℕ) (i : Fin d_U) :
   unfold bgpHoffEdgeZUBoundNW
   linarith
 
-/-! ### S2-NW final assembly glue (design: Q4151)
+/-! ### S2-NW final assembly glue
 
 One global lower-half z-displacement allowance (`Hlower`, spent once) feeds
 BOTH the copy contraction's target tube and the post-copy trapping; the
 ledger is `δ_handoff (≤ 9r/20) + Hlower (≤ r/4) + Gcopy (≤ r/4) = 19r/20 < r`.
-The handoff radius stays an explicit hypothesis until the Q4150 M₁ producer
+The handoff radius stays an explicit hypothesis until the M₁ producer
 and the handoff-guard supplier land (Glue 1). -/
 
 /-- The global lower-half z displacement allowance (row H, spent once). -/
@@ -30125,7 +30125,7 @@ theorem bgpNewTubeLowerHalfZDriftNW_nonneg (w j : ℕ) :
     mul_nonneg bgpNewTubeMixZGuard_nonneg (Real.exp_pos _).le
   exact div_nonneg h1 (by linarith)
 
-/-- **Glue 2 (Q4151): one global z tube on the lower half**
+/-- **Glue 2: one global z tube on the lower half**
 `[2πj+7π/6, 2πj+2π]` — entry error + the single displacement allowance. -/
 theorem bgpNewTube_z_tube_lower_half_NW (w j : ℕ)
     (box : NewTubeWindowBoxNW w j) {δh : ℝ}
@@ -30173,8 +30173,8 @@ theorem bgpNewTube_z_tube_lower_half_NW (w j : ℕ)
   unfold bgpNewTubeLowerHalfZDriftNW
   linarith
 
-/-- **Glue 3 (Q4151): the S2-NW core** — the post-copy NEW-configuration
-only on the handoff entry (Glue 1 / Q4150).  Route: crude box → global
+/-- **Glue 3: the S2-NW core** — the post-copy NEW-configuration
+only on the handoff entry (Glue 1).  Route: crude box → global
 lower-half z tube (row H) → copy entry `4D+2` → copy contraction (row G)
 → post-copy trapping toward the tubed z → ledger `19r/20 < r`. -/
 theorem bgpInterRead_new_tube_NW (w j : ℕ) {δh : ℝ}
@@ -30283,7 +30283,7 @@ theorem bgpInterRead_new_tube_NW (w j : ℕ) {δh : ℝ}
         rw [hr]
         norm_num
 
-/-! ### Q4149 Step 4: the NW settled analytic package (session 5)
+/-! ### The NW settled analytic package
 
 The four mechanical suppliers for `MUReplicatorSettledAnalyticP` at
 `p := bgpParamsNW w` on the diagonal word-coupled family, plus the record
@@ -30488,7 +30488,7 @@ theorem bgpNewTubeHoldMassLowerNW_tendsto_atTop (wg : ℕ) :
   unfold bgpNewTubeHoldMassLowerNW
   ring
 
-/-- **Q4149 Step 4**: the NW settled analytic package at the word-coupled
+/-- The NW settled analytic package at the word-coupled
 family — `MUReplicatorSettledAnalyticP` at `p := bgpParamsNW w`, diagonal.
 All four analytic fields are discharged by the landed NW producers above. -/
 noncomputable def bgpSettledAnalyticNW (w : ℕ) :
@@ -30998,7 +30998,7 @@ theorem bgpHoffLeftEdge_loser_mass_timelocal_NW (w j : ℕ) :
       unfold bgpHoffLeftEdgeLoserCoeffNW
       ring
 
-/-! ### Q4158/S2 Glue 1 input: the M₁ mix-concentration producer
+/-! ### S2 Glue 1 input: the M₁ mix-concentration producer
 
 Anchored at WRITE START (not at the read time): the landed
 `bgpNW4_mix_radius` already pins the mixture target to the NEXT encoding
@@ -31007,8 +31007,8 @@ on `[wh j, zOffStart j]` with radius
 numeric legs `bgpNW4_leg_drift` / `bgpNW4_leg_eps` are landed.  So the
 M₁ producer is pure assembly; the ONLY analytic premise is the sharp
 write-start read error `epsIn`, which the S2 cycle induction supplies
-(cf. Q4151 §4: S2 must export its exact radius for the next cycle).  This
-obsoletes the Q4158 `drift1`-at-`wr` route (would duplicate the landed
+(S2 must export its exact radius for the next cycle).  This
+replaces the `drift1`-at-`wr` route (would duplicate the landed
 `bgpNW4Drift` legs). -/
 
 /-- The S2 piece-1 M₁ radius, anchored at write start. -/
@@ -31024,7 +31024,7 @@ theorem bgpNewTubeM1NW_nonneg (wg j : ℕ) {epsIn : ℝ}
     nlinarith [D_U_nonneg]
   linarith
 
-/-- **The M₁ producer** (Q4142 handoff row, Q4158 corrected): on the whole
+/-- **The M₁ producer**: on the whole
 `[wr j, zOffStart j]` piece the mixture target is `M₁`-close to the NEXT
 encoding, conditional only on the sharp write-start read error. -/
 theorem bgpNewTube_M1_mix_conc_NW (w j : ℕ) {epsIn : ℝ}
@@ -31127,7 +31127,7 @@ theorem bgpNewTube_M1_legs_le_tenth_NW (wg j : ℕ) :
   rw [hr]
   linarith
 
-/-- M₁ closes its Q4142 ledger share `r/5` from the sharp-entry row. -/
+/-- M₁ closes its ledger share `r/5` from the sharp-entry row. -/
 theorem bgpNewTube_M1_le_fifth_NW (wg j : ℕ) {epsIn : ℝ}
     (hentry : 6 * epsIn ≤ r_LE_U / 10) :
     bgpNewTubeM1NW wg j epsIn ≤ r_LE_U / 5 := by
@@ -31246,7 +31246,7 @@ theorem bgpNewTube_M1_legs_le_twentieth_NW (wg j : ℕ) :
   have h2P : 2 * P ≤ 2 * Real.exp (-(80 : ℝ)) := by linarith [hPcap]
   linarith [hlegs, h2P, h2cap]
 
-/-! ### S2-NW handoff-window guard producers (Q4151 Glue 1) -/
+/-! ### S2-NW handoff-window guard producers (Glue 1) -/
 
 noncomputable def bgpNewTubeHandoffCz : ℝ := 2 * D_U + 1
 
@@ -33963,7 +33963,7 @@ theorem bgp_simulates_undecidable_of_late_start
     init_presented init_zero init_succ bgpBoxHypotheses late
 
 
-/-! ### S2 Glue-1 δs producer (Q4168) -/
+/-! ### S2 Glue-1 δs producer -/
 
 /-- Crude but explicit entry error for the hold-window settled-z contraction. -/
 noncomputable def bgpNewTubeSettledEntryD0NW : ℝ :=
@@ -34248,7 +34248,7 @@ theorem bgpNewTube_settled_z_at_wr_NW (w j : ℕ) :
   linarith
 
 
-/-! ### S2 Glue-1 handoff entry + unconditional S2 core (Q4170; unblocks S4b) -/
+/-! ### S2 Glue-1 handoff entry + unconditional S2 core -/
 
 theorem bgpNewTube_handoff_entry_NW (w j : ℕ) :
     (∀ i : Fin d_U,

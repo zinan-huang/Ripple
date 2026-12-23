@@ -6,9 +6,7 @@ import Ripple.BoundedUniversality.BGP.SelectorReplicatorAvgGap
 /-!
 # Per-cycle invariant for the shifted `M_U` selector route
 
-This file is the Stage 2 framework from `CODEX_SPEC_CYCLE_INVARIANT.md`.
-The hard phase estimates are left as explicit `sorry` sub-steps, with the
-analytic obligation recorded next to each placeholder.
+This file sets up the per-cycle invariant and its phase estimates.
 -/
 
 noncomputable section

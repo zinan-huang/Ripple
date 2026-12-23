@@ -12,7 +12,7 @@ wrong-config).  Mirrors `SelectorMURecur`'s sampling scheme:
   `enc (c (j+1))` (NEXT config — the `SelectorZRead` correction);
 * the weighted boundary error is sampled at the strong-window START `2πj+π/6`.
 
-Design cross-checked with the repo-connected channel (pbook Q57); the new defs
+The definitions here
 use only real `RobustStepContract` primitives (`localExtract`/`localView` +
 `local_extract_correct`, `epsF`, `D`).  These connect to the banked window-aligned
 tubes in `ContractWindowAssembly` (`contract_u_hold_via_integral`,

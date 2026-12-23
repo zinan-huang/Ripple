@@ -12,11 +12,10 @@ Structure mirrors `SelectorStackGrowthOne.lean` (which proves ≤ 1 growth).
 Each per-clause lemma proves EQUALITY `length(step) = length - coordDelta`.
 
 Verified correct for ALL clauses by:
-- pbook2 Q1080 (succ clause: net push when [cons, L] → [bit1, cons, L])
-- Python analysis (all 9 clauses)
-- pbook1 Q1081 (structural proof audit)
+- the succ clause: net push when [cons, L] → [bit1, cons, L]
+- a separate check of all 9 clauses
 
-DEAXIOM_CHECKLIST claim "FALSE" is STALE. The semantics IS correct for M_U
+The semantics is correct for M_U
 because each TM2.step handles one recursion level, and stackMoveForListsU
 correctly identifies the net before→after list transformation as push/pop/stay.
 

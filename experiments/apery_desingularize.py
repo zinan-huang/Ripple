@@ -225,6 +225,7 @@ with rational ICs}, but whether it's IN the set (rather than just a limit
 point) depends on the regularization question.
 """
 
+import os
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.special import zeta, comb
@@ -356,7 +357,7 @@ def run():
     ax.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    outpath = '/Users/huangx/.openclaw/workspace/projects/Ripple/experiments/apery_desingularize.png'
+    outpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'apery_desingularize.png')
     plt.savefig(outpath, dpi=150, bbox_inches='tight')
     print(f"\nPlot saved to {outpath}")
 

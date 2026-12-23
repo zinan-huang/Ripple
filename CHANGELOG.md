@@ -13,6 +13,50 @@ procedure.
 ### Verification
 ### Documentation
 
+## [r2026.12.1] — 2026-12-23
+
+A maintenance release. No theorem statement changes; `Tri` also builds on Lean v4.33.1, and
+comments and documents that described finished work as open are corrected.
+
+### Changed
+
+- `Tri/SingleBTheorem2.lean`, `Tri/HeavyBTheorem2.lean` and `Tri/MultiTheorem5.lean` keep the
+  large numeric exponents of their proofs symbolic. Lean v4.33.1 limits the exponents that the
+  kernel evaluates, and the earlier proofs exceeded that limit. The statements
+  `Tri.theorem2_singleB`, `Tri.theorem2_heavyB` and `Tri.Multi.theorem5` are unchanged.
+
+### Fixed
+
+- About 150 Lean files had comments that cited files absent from this repository, or that
+  called a proved result open. The comments now describe the code as it is. Four over-long
+  lines are reflowed.
+- The plotting scripts in `experiments/` write next to the script instead of to an absolute
+  path.
+
+### Removed
+
+- LaTeX build products and a working note of April 2026 under `notes/`.
+
+### Verification
+
+- Build of the release sources from scratch on one NERSC Perlmutter CPU node (job
+  63733925): `Ripple`, `RippleDefault` and `Tri` on Lean v4.33.0 with Mathlib from the
+  cache, 11122 jobs, completed in 60 minutes, no error, no `sorry`; all 1962 Ripple and
+  452 `Tri` modules built. No `sorry`, no named `axiom` and no `native_decide` in the
+  source.
+- In the same job `Tri` was built from scratch on Lean v4.33.1 with Mathlib commit
+  `0df444a3`, without error.
+- `#print axioms` of 246 declarations, including every declaration linked in `PAPERS.md`,
+  prints only `propext`, `Classical.choice` and `Quot.sound`.
+- Outside the three `Tri` files above, the Lean sources differ from r2026.12 only in
+  comments and white space.
+
+### Documentation
+
+- Add `CITATION.cff`.
+- The README lists five main theorems that were also checked on Prove2Me, with links.
+- `notes/apery-zeilberger-witness.tex` describes the finished Lean proof.
+
 ## [r2026.12] — 2026-12-21
 
 The two core initial value problem types have new names, the real-time computable numbers are

@@ -12,8 +12,8 @@
     Z(source,p) + Z(ctx1,ctx2) -> Z(target,p) + Z(ctx1,ctx2).
 
   The factor `2 / (pairScale(source,p) * pairScale(ctx1,ctx2))` is exactly
-  the coefficient used by the senior-author Python implementation in
-  `LPP-Journal/work/St3_Fns.py`.
+  the coefficient used by the Python implementation for
+  the journal version of the LPP paper.
 -/
 
 import Ripple.LPP.SynPPKurtz

@@ -6,21 +6,19 @@ The rational phase-clock iterator and the all-time tracking theorem
 lem:full-period-reach, lem:active-half, lem:inactive-leakage,
 lem:perturbation-recurrence, thm:all-time-tracking).
 
-Revision 2 after adversarial review round 1:
-* R1#4/#5: `perturbation_recurrence` and `all_time_tracking` now carry
+Notes on the statements:
+* `perturbation_recurrence` and `all_time_tracking` now carry
   the paper's constants verbatim (factor 2 from the two-channel
   composition; cascade `2κ < 1`, `2κD + 2χD + ηstep ≤ η(1−2κ)`,
   `η + χD ≤ r₀` per main.tex:879).
-* R1#6: the moving-box hypothesis now covers `x_{j+1}` and `F(u(t))`,
+* The moving-box hypothesis now covers `x_{j+1}` and `F(u(t))`,
   not only `z, u` (per main.tex:872-875).
-* P1 `targeting_bound` and P2 `hold_bound` are PROVED (transplanted
-  from ProofsDraft, built EXIT_0 on uisai2 2026-06-11); statement
-  delta vs scaffold v1: `Continuous φ/w` global (applications are
-  qPulse and F∘u, both globally continuous), unused `φ ≤ 1` dropped,
-  `0 ≤ δ` derived.
+* `targeting_bound` and `hold_bound` take `φ` and `w` globally
+  continuous; the applications are `qPulse` and `F ∘ u`, both globally
+  continuous.
 
-Remaining obligations: P3 (integral bounds), P4 (recurrence),
-P5 (all-time tracking), P6 (feasibility).  No new axioms.
+The integral bounds, the recurrence, the all-time tracking theorem and
+its feasibility (`tracking_feasibility`) are all proved in this file.
 -/
 
 import Ripple.BoundedUniversality.BGP.Interfaces
@@ -181,8 +179,8 @@ structure IteratorSol (d : ℕ) (Fr : (Fin d → ℝ) → Fin d → ℝ)
   u : ℝ → Fin d → ℝ
   init_z : z 0 = x₀
   init_u : u 0 = x₀
-  -- FORWARD-ONLY ode fields (see
-  -- HANDOFF/p10-blocker.md): a two-sided `∀ t : ℝ` requirement is
+  -- FORWARD-ONLY ode fields (a
+  -- two-sided `∀ t : ℝ` requirement is
   -- unsupplyable — the polynomial feedback can blow up backward in
   -- time.  Continuity is carried as explicit fields instead of being
   -- derived from global differentiability.
@@ -505,8 +503,8 @@ R2#2 rebuttal — RADIUS normalisation, not diameter: pairwise gaps
 like `|F(u) - z|` are then `≤ 2 D_K`, and the recurrence constants
 still close because `trackingChi` carries the full-period factor
 `2π` while each hold phase has length `π`: hold drift
-`≤ A·2^{-M}·(2 D_K)·π = trackingChi·D_K`.  Full closure arithmetic:
-HANDOFF-BGP.md, "P4 proof plan" (both channels end at
+`≤ A·2^{-M}·(2 D_K)·π = trackingChi·D_K`.  Closure arithmetic:
+(both channels end at
 `≤ 2κe + 2κD_K + (κχ+χ)D_K + ηstep ≤` the stated bound via `κ ≤ 1`). -/
 def MovingBox {Conf : Type} [Primcodable Conf]
     {Mch : DiscreteMachine Conf} {d : ℕ} {E : LatticeEncoding Mch d}

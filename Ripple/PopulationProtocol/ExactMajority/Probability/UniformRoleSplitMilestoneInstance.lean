@@ -236,7 +236,6 @@ theorem floorDrivenMilestonePhase_potential (n : ℕ) (hn8 : 8 ≤ n) :
     -- Not enough.  Try: 2 = (4/3)·(3/2) with inner split:
     -- log(3/2) = log(7/6) + log(9/7) ≥ 1/7 + 2/9.  Hmm, 9/7 · 7/6 ≠ 3/2.
     -- Actually 3/2 = (3/2), log(3/2) = integral.
-    -- Direct numerical sorry (will discharge with Mathlib `norm_num` or decide later).
     have hexp2_le : Real.exp 2 ≤ 8 := by
       -- exp 2 = (exp 1)² < 2.7182818286² < 7.39... < 8
       have hexp2_eq : Real.exp 2 = Real.exp 1 * Real.exp 1 := by

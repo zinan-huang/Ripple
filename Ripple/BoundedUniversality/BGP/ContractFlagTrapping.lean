@@ -4,7 +4,7 @@ Ripple.BoundedUniversality.BGP.ContractFlagTrapping
 The [lo,hi] trapping invariant for the z-coordinate at a single coordinate,
 via the banked `contract_z_hold_le` (ContractDuhamelHold).
 
-**Key idea (pbook2 Q358):**  Center at M = (lo+hi)/2 with radius δ = (hi-lo)/2.
+**Key idea.**  Center at M = (lo+hi)/2 with radius δ = (hi-lo)/2.
 If z(a) ∈ [lo,hi] and w(τ) ∈ [lo,hi] for τ ∈ [a,b], then
   |z(a) - M| ≤ δ  and  |w(τ) - M| ≤ δ  for all τ ∈ [a,b],
 so `contract_z_hold_le` gives |z(b) - M| ≤ δ, hence z(b) ∈ [lo,hi].

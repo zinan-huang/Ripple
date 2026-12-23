@@ -33,9 +33,9 @@
   computation.) We therefore set `scalarQuinticThreshold = 22`.
 
   References:
-  - `notes/constant-annihilation-UCNC25.tex` (research note).
+  - a research note (not in the repository).
   - `Ripple/DualRail/ScalarCubic.lean` (cubic analogue, 0 sorry, 0 axiom).
-  - UCNC25: `../../ref/selective-dual-railing-UCNC2025.pdf`.
+  - UCNC25: selective dual-railing (UCNC 2025).
 -/
 
 import Ripple.Core.PIVP

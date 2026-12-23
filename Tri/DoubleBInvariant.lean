@@ -13,7 +13,7 @@ Theorem 2's Double-B analysis is cleanest on the invariant subtype
 `doubleLevel = 2x + b` and its co-level `2y + b` partition `2n`.  This file
 lifts the `doubleBStep` kernel to `DoubleState n`, records that every supported
 reaction preserves the invariant, and proves the projection back to
-`doubleBChain`.  Following the design in `data/theorem2_design_Q319.md`.
+`doubleBChain`.
 -/
 
 namespace Tri

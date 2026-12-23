@@ -23,7 +23,7 @@ the `Phase8OutcomeThread` import chain, which this core file deliberately
 avoids so the ledger defs and the absorb closure verify independently of the
 phase-8 drain-engine repair.
 
-Design: `working_notes/verdict_thread_design.md`.
+
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Analysis.Invariants

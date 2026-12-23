@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 # Phase E4 — reachable-relative recovery ladder (`ReachableLadder`)
 
-This append-only file makes the E4 recovery surface **reachability/invariant-relative**,
-discharging the doctrine verdict recorded in `HANDOFF_HLADDER.md`:
+This append-only file makes the E4 recovery surface **reachability/invariant-relative**:
+
 
 > The all-backup route is MISLEADING (the protocol has no universal force-to-phase-10;
 > states without clocks have no counter-drain route).  The paper-faithful route stands,
@@ -68,8 +68,8 @@ prove the two closure facts the invariant-relative engines consume:
   (the `Engine.InvClosed` / `expectedHitting_seqcomp_on` closure hypothesis `hClosed`),
   derived from the support closure via the generic preservation template at `t = 1`. -/
 
-/-- **Reachable-from-`init`.**  The kernel reachability predicate of
-`HANDOFF_HLADDER.md` §0: `c` is reachable from `init` under the deterministic step
+/-- **Reachable-from-`init`.**  The kernel reachability predicate:
+`c` is reachable from `init` under the deterministic step
 relation (equivalently, a.e.-reachable under the stochastic kernel by
 `transitionKernel_pow_not_reachable_eq_zero`). -/
 def ReachableFrom (L K : ℕ) (init c : Config (AgentState L K)) : Prop :=
@@ -236,8 +236,8 @@ theorem block_half_from_recovery_expected_on
 
 /-- **Expected time from the whp horizon plus a `J`-relative recovery cap (E1, `_on`).**
 
-The invariant-relative analogue of `expected_time_from_whp_and_recovery` (blueprint §4.2,
-the version `HANDOFF_HLADDER.md` §4 asks for): from a `J`-start `c₀` with `J` one-step
+The invariant-relative analogue of `expected_time_from_whp_and_recovery`
+(restricted to `J`): from a `J`-start `c₀` with `J` one-step
 closed and `Done` `J`-absorbing, the whp failure mass `(K^Tgood) c₀ Doneᶜ ≤ δgood`, and a
 recovery cap `expectedHitting K b Done ≤ B` for every *not-done `J`-state* `b` (block
 `sRecover`, `B·2 ≤ sRecover`), gives
@@ -273,7 +273,7 @@ end InvariantRelativeSplit
 
 /-! ## Deliverable 3 — reachable-relative recovery cap + the `reachable_hLadder` skeleton
 
-### The reachable-relative recovery bound (`HANDOFF_HLADDER.md` §4 verbatim shape)
+### The reachable-relative recovery bound
 
 `RecoveryBridges.recovery_bound_via_ladder` requires a `LadderData` for *every*
 `b ∈ StableDoneᶜ`, including unreachable synthetic `AgentState` configs.  We restate it
@@ -315,7 +315,7 @@ theorem recovery_bound_via_ladder_on_reachable {L K n : ℕ}
   exact (recoveryClass_of_ladderData (n := n) init b Brecover hDone hAbs
     (hLadder b hbReach hbBad)).expectedHitting_le
 
-/-! ### The two genuine protocol residuals (`HANDOFF_HLADDER.md` §6)
+/-! ### The two genuine protocol residuals
 
 The classification of a reachable not-done state into one of the four `RecoveryClass`
 regimes is the **sole remaining protocol input**.  We expose it as two named predicates

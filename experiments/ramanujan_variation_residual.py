@@ -1,7 +1,7 @@
 """
 Residual-GF + Frobenius-variation construction for Ramanujan/π.
 
-This is the third move from Xiang's ζ(3) playbook:
+This is the third move from the ζ(3) construction:
   (i)  化除法为减法            — done, see ramanujan_subtraction.py (9801× speedup)
   (ii) write tail/residual GF   — implemented here, fragment 1
   (iii) variation of parameter — implemented here, fragment 2

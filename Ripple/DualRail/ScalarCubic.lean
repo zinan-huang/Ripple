@@ -12,7 +12,7 @@
   **Theorem (target, this file).** There exists `k* > 0` such that for all
   `k > k*`, the dual-rail solution `(u, v)` is bounded for all t ≥ 0.
 
-  The (informal) proof in `notes/constant-annihilation-UCNC25.tex`:
+  The informal proof:
   - Let `σ := u + v`. Using the dual-rail identity `u - v = y`, we get
       uv = (σ² - y²) / 4.
   - The drift simplifies to
@@ -27,14 +27,14 @@
     forward-invariant. Since u, v ≥ 0 and u + v = σ ≤ σ_⁻(y) ≤ σ_⁻(1), the
     pair (u, v) stays bounded.
 
-  This file formalizes the statement. The proof is scaffolded in three
-  tiers with `sorry` placeholders; see Section 5 of the research note for
-  the full structure.
+  This file formalizes the statement and proves it in three tiers
+  (algebraic, analytic and assembly lemmas).
+
 
   References:
-  - `notes/constant-annihilation-UCNC25.tex` (research note).
+  - a research note (not in the repository).
   - `experiments/dual-rail-problem1/` (empirical corroboration).
-  - UCNC25: `../../ref/selective-dual-railing-UCNC2025.pdf`.
+  - UCNC25: selective dual-railing (UCNC 2025).
 -/
 
 import Ripple.Core.PIVP
@@ -316,7 +316,7 @@ individually — the annihilation terms cancel, and the difference
 - Apply `dualRailPos_sub_dualRailNeg_eval` to reduce to `p(w 0 − w 1)
   = 1 − (w 0 − w 1)³`.
 
-The purely mechanical `if`/Fin-index unfolding is left as `sorry` — the
+The rest is mechanical `if`/Fin-index unfolding: the
 algebraic content is carried by `dualRailPos_sub_dualRailNeg_eval`
 upstream and does not repeat here. -/
 theorem dualRailedCubic_drift_diff (k : ℚ) (w : Fin 2 → ℝ) :
@@ -441,8 +441,8 @@ lemma scalarCubicThreshold_pos : 0 < scalarCubicThreshold := by
 /-! ## Proof sub-lemmas (Tier 1)
 
 The main theorem decomposes into six analytic pieces. Each is stated
-here with `sorry` so `scalar_cubic_bounded` can consume them directly
-and so individual work fronts are visible. -/
+and proved separately, and `scalar_cubic_bounded` consumes them
+directly. -/
 
 /-- Lipschitz estimate for `(·)^3` on balls: `|x³ − y³| ≤ 3 R² |x − y|` when
 `|x|, |y| ≤ R`. Derived from the factoring
@@ -1996,7 +1996,7 @@ theorem scalar_cubic_picard (k : ℚ) (hk : scalarCubicThreshold < (k : ℝ)) :
 
   The bound `B` depends on `k` but not on `t`.
 
-  **Proof structure** (see `notes/constant-annihilation-UCNC25.tex`,
+  **Proof structure** (research note,
   Section 3):
   1. Local existence via Picard–Lindelöf (polynomial RHS is locally
      Lipschitz).

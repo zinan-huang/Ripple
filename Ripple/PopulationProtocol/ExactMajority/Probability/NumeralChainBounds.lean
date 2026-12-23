@@ -1,8 +1,8 @@
 /-
 # Atoms — the F4/F5/F6 faithfulness re-cut of the Doty et al. Theorem 3.1 residual atom list.
 
-This file is the *atoms-v2* deliverable answering the final adversarial audit (`/tmp/codex_final_audit.md`,
-findings F4/F5/F6).  It is **append-only**: it edits NO existing file (in particular it does NOT touch
+This file answers an audit of the chain hypotheses (three
+findings).  It is **append-only**: it edits NO existing file (in particular it does NOT touch
 `PhaseChain.lean`; the concurrent `LevelsWhpBound.lean` owns the disjoint assembly side).  This
 file owns the *atoms / expected* side and defines only names prefixed `…V2` / `…_v2` / `…_numeral`.
 
@@ -13,7 +13,7 @@ file owns the *atoms / expected* side and defines only names prefixed `…V2` / 
 
     hBranch : ∀ b, Reachable init b → b ∈ StableDoneᶜ → ChainEndBranch n init b Brecover (βfinal b)
 
-as a **global oracle**.  The genuine state (`BranchAndBudget` Part 4, `HANDOFF_HLADDER`): on the GOOD
+as a **global oracle**.  The genuine state (`BranchAndBudget` Part 4): on the GOOD
 trajectory the on-chain builders (`branch_of_phaseData` / `branch_of_phase10_*`) DISCHARGE the branch from
 the per-slot pinned regime data; there is no deterministic off-event discharge.
 

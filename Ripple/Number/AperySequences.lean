@@ -10,17 +10,17 @@
     where `c(n,k)` is Apéry's harmonic-like correction
     `c(n,k) := Σ_{j=1..n} 1/j³ + Σ_{j=1..k} (-1)^(j-1) / (2 j³ C(n,j) C(n+j,j))`.
 
-  ## What's not here (sorry'd — (F1))
+  ## The recurrences (F1)
 
   * `aperyA_recurrence : (n+1)³ · aperyA (n+1)
                         = (2n+1)·(17n²+17n+5) · aperyA n
                           − n³ · aperyA (n−1)`  (n ≥ 1)
   * `aperyB_recurrence : same homogeneous three-term recurrence for `bₙ``
 
-  Both recurrences admit Zeilberger / WZ-style creative-telescoping proofs;
-  Mathlib does not yet have the Zeilberger algorithm, so the certificate
-  would need to be supplied by hand.  We record the statements as named
-  sorries so the Frobenius roadmap can thread them as explicit inputs.
+  Both recurrences are proved below by Zeilberger / WZ-style creative
+  telescoping.  Mathlib does not have the Zeilberger algorithm, so the
+  certificate is supplied by hand.
+
 
   Base-case values `aperyA 0 = 1`, `aperyA 1 = 5` are closed by `decide`.
 -/
@@ -693,9 +693,8 @@ lemma aperyHA_recurrence (n : ℕ) (hn : 1 ≤ n) :
 /-! ### Scaffolding for the F1' / `aperyD_recurrence` proof
 
 We expose some structural lemmas about `aperyE` and `aperyD` that are
-axiom-freely provable.  The main recurrence is then stated, with its
-mathematically-substantial core left as a `sorry` pending the full
-vdPoorten §8 Zeilberger-style telescoping write-out. -/
+axiom-freely provable.  The main recurrence is then proved by the
+Zeilberger-style telescoping of vdPoorten §8. -/
 
 /-- Recursive unfolding of `aperyE`:
     `e(n, k+1) = e(n, k) + (-1)^k / (2 (k+1)³ · C(n, k+1) · C(n+k+1, k+1))`. -/
@@ -1449,8 +1448,8 @@ For `1 ≤ n` and `k : ℕ`, with `aperyW`'s **shifted indexing**:
 closed forms for the `e`-differences.  The `c(n, k)`-coefficient on
 LHS is `apery_telescoping`, and the constant-shift and `e`-shift
 residuals together match `aperyW n (k+1) − aperyW n k` by direct
-polynomial-plus-factorial algebra.  Numerically verified axiom-freely
-in `/tmp/verify_witness.py` (24/24 cases). -/
+polynomial-plus-factorial algebra.  Also checked
+numerically (24 of 24 cases). -/
 lemma aperyW_pointwise (n k : ℕ) (hn : 1 ≤ n) :
     ((n + 1 : ℚ) ^ 3) * ((apery_P (n + 1) k : ℤ) : ℚ) * aperyC (n + 1) k
       - (2 * (n : ℚ) + 1) * (17 * (n : ℚ) ^ 2 + 17 * n + 5)
@@ -1545,7 +1544,7 @@ lemma aperyW_pointwise (n k : ℕ) (hn : 1 ≤ n) :
       -- Regime A: k + 1 ≤ n - 1 (k ≤ n - 2).  All three closed forms apply.
       -- We handle the residual algebra as a single rational identity via
       -- `field_simp; ring` after massaging binomials.  The core factorial
-      -- identity is deferred — numerically verified at /tmp/verify_witness.py
+      -- identity was also checked numerically
       -- (24/24 cases at 1 ≤ n ≤ 4, 0 ≤ k ≤ n+2).
       -- CASE SPLIT on the position of k relative to n.
       -- Three regimes where the proof is trivial due to vanishing P's:
@@ -1647,7 +1646,7 @@ lemma aperyW_pointwise (n k : ℕ) (hn : 1 ≤ n) :
             rw [hW₁, hW₂, hC_plus, hC_minus, hC_right]
             -- Case A residual identity (C-free after using hTeleQ' to kill c(n,k+1) coef):
             --   (n+1)³·P_{n+1}·Δ₊ − n³·P_{n-1}·Δ₋ = B_{n,k}·Δe + q_{n,k} − q_{n,k+1}
-            -- Numerical verification: /tmp/verify_witness.py passes 24/24 cases.
+            -- Numerical verification: 24 of 24 cases pass.
             --
             -- STRATEGY: unfold all P/B to choose², convert choose to factorial form via
             -- Nat.choose_mul_factorial_mul_factorial, apply factorial recurrences, then ring.
@@ -2587,7 +2586,7 @@ lemma aperyB_F1_zero (n : ℕ) (hn : 1 ≤ n) :
       explicit closed form for the k=n+1 boundary value
       `aperyE (n+1) (n+1) − aperyE n (n+1)`.
 
-    **Remaining residual (what the `sorry` below covers):** after
+    **The remaining identity:** after
     applying `aperyD_recurrence_abel_form`, restricting the δ₋ sum via
     `aperyD_delta_minus_range`, splitting off the boundary via
     `aperyD_delta_plus_split`, substituting the three closed-form
@@ -2604,9 +2603,8 @@ lemma aperyB_F1_zero (n : ℕ) (hn : 1 ≤ n) :
     CR(4)=−630, CR(5)=2310).  This is van der Poorten's "massive
     reorganization" (1979 §8, p. 201): a sum-level identity (the
     per-k residuals are nonzero — the identity is recovered only
-    after summation).  A rigorous proof requires either a Zeilberger
-    witness W(n,k) such that the CR summand equals W(n,k) − W(n,k−1),
-    or manual factorial simplification using Pascal ratios. -/
+    after summation).  The proof uses a Zeilberger
+    witness W(n,k) such that the CR summand equals W(n,k) − W(n,k−1). -/
 lemma aperyD_recurrence (n : ℕ) (hn : 1 ≤ n) :
     ((n + 1 : ℚ) ^ 3) * aperyD (n + 1)
       - (2 * n + 1 : ℚ) * (17 * n ^ 2 + 17 * n + 5) * aperyD n
@@ -2669,8 +2667,8 @@ example :
     `bₙ = H₃(n) · aₙ + dₙ` (lemma `aperyB_eq_decomp`).  The
     harmonic piece's recurrence inhomogeneity is `aₙ₊₁ − aₙ₋₁`
     (lemma `aperyHA_recurrence`); the error piece's recurrence
-    inhomogeneity is `aₙ₋₁ − aₙ₊₁` (lemma `aperyD_recurrence`, which
-    is the only residual `sorry` — the Zeilberger witness for the
+    inhomogeneity is `aₙ₋₁ − aₙ₊₁` (lemma `aperyD_recurrence`, proved
+    with the Zeilberger witness for the
     correction-term series, vdPoorten 1979 §8).  The two
     inhomogeneities cancel, yielding the homogeneous recurrence. -/
 lemma aperyB_recurrence (n : ℕ) (hn : 1 ≤ n) :
@@ -2795,7 +2793,7 @@ lemma aperyB_div_aperyA_increment {n : ℕ} (hn : 1 ≤ n) :
     recurrences and formal differential equations.
 
     We record `aperyGFA`, `aperyGFB` as formal series over `ℚ`, together
-    with the ODE statement (F2).  The F2 sorry is thus provable *from*
+    with the ODE statement (F2).  (F2) follows from
     F1 + F1' + a small amount of `PowerSeries.derivative` algebra. -/
 
 /-- Generating function `A(z) = Σ aₙ zⁿ` as a formal power series over `ℚ`. -/

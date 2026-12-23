@@ -1,7 +1,7 @@
 /-
-  Ripple.Core.ZeroInitPositivity — Zero-Init Non-Collapse Conjecture
+  Ripple.Core.ZeroInitPositivity — Zero-Init Non-Collapse Theorem
 
-  Formalizes Xiang's structural conjecture: a species in a bounded, zero-init
+  Proves the structural conjecture of X. Huang: a species in a bounded, zero-init
   CRN-shape PIVP that ever becomes positive cannot have limit 0.
 
   Motivation. CRN species start from 0 concentration. For `x_i` to grow, its
@@ -37,9 +37,6 @@
     `prod j` contains a feeder in `Nᶜ` by the negation of
     `RootReachable.step`), giving `S' ≤ C · S` and hence `S ≡ 0`. No
     first-positive-time continuity argument is needed.
-
-  References: conversation with Xiang, 2026-04-18 (msg 1124, 1126);
-  2026-04-19 (S-functional direct proof bypassing firstPositiveTime).
 -/
 
 import Ripple.LPP.Defs
@@ -176,7 +173,7 @@ theorem crn_trajectory_nonneg {d : ℕ} {P : RationalPIVP d}
 
 /-! ## No-collapse proof scaffolding
 
-Xiang's conjecture is that under zero init + CRN shape + boundedness, any
+The non-collapse theorem says that under zero init + CRN shape + boundedness, any
 species that ever becomes positive has a positive liminf. The proof goes
 through three structural ingredients:
 
@@ -1552,7 +1549,7 @@ theorem noCollapse_step3_scc_induction {d : ℕ} {P : RationalPIVP d}
 
 /-! ## The non-collapse conjecture (composed from Steps 1–3) -/
 
-/-- **Xiang's zero-init non-collapse conjecture.**
+/-- **Zero-init non-collapse theorem** (conjectured by X. Huang).
 
 Under zero initialization, non-negative coefficients (CRN shape), and a
 bounded trajectory, no species that has ever been positive can have liminf 0.

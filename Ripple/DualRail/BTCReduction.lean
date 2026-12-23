@@ -20,7 +20,7 @@
   Structural decomposition. Converting `SemanticBTC.toDualRail`
   to a theorem factors the argument into:
 
-  * `dualRail_semantic_solution` (residual axiom): At the semantic
+  * `dualRail_semantic_solution` (proved below): At the semantic
     `SemanticBTC` level, the 2d-dimensional dual-rail PIVP has
     a full `RealIVP.Solution` (with `HasDerivAt` on each coordinate) whose
     trajectories are non-negative on `[0, ∞)` and whose differences
@@ -36,8 +36,8 @@
     is satisfied without invoking ODE uniqueness — we use the known
     trajectory `y_o` directly.
 
-  The result: `SemanticBTC.toDualRail` is a theorem (no longer
-  an axiom), reducing to the single structural residual
+  The result: `SemanticBTC.toDualRail` is a theorem that
+  follows from the structural theorem
   `dualRail_semantic_solution`.
 
   Reference: [RTCRN2] (Huang-Klinge-Lathrop, DNA 25, 2019).
@@ -51,8 +51,8 @@ namespace Ripple
 
 /-! ## Semantic dual-rail Solution — exponential-shift construction
 
-`dualRail_semantic_solution` used to be declared as an `axiom`. It is now
-a **theorem** proved by the exponential-shift construction:
+`dualRail_semantic_solution` is a
+**theorem**, proved by the exponential-shift construction:
 
   u_j(t) := y_j(t) + β_j · (1 − e^{−t})      (u-rail, even indices 2j)
   v_j(t) :=           β_j · (1 − e^{−t})      (v-rail, odd  indices 2j+1)
@@ -70,7 +70,7 @@ Nonnegativity: `v_j ≥ 0` (since β_j ≥ 0 and 0 ≤ 1 − e^{−t}); `u_j =
 y_j + β_j(1−e^{−t}) ≥ −|y_j| + β_j(1−e^{−t}) ≥ 0` by the majorization.
 Difference: `u_j − v_j = y_j`. Boundedness: `v_j ≤ β_j` and `u_j ≤ M + β_j`.
 
-The only analytic residual axiom is
+The analytic input is the theorem
 `bounded_zero_init_exp_majorization` (in `Ripple/DualRail/ExpMajorization.lean`).
 -/
 
@@ -434,7 +434,7 @@ whose non-output species stay non-negative on `[0, ∞)`, and whose output
 (the readout z species) exactly tracks the original output trajectory.
 Time modulus is preserved.
 
-This is now a theorem, reducing to the single structural residual axiom
+This follows from the structural theorem
 `dualRail_semantic_solution`. The readout glue is handled here without
 ODE-uniqueness: we define `z(t) := btc.sol.trajectory t btc.pivp.output`
 and observe that `z(0) = 0` (by zero-init) and `z'(t) = btc.pivp.field
@@ -451,7 +451,7 @@ theorem SemanticBTC.toDualRail {d : ℕ} {α : ℝ}
       (∀ t : ℝ, 0 ≤ t →
         btc'.sol.trajectory t btc'.pivp.output
           = btc.sol.trajectory t btc.pivp.output) := by
-  -- Extract dual-rail solution from the residual structural axiom.
+  -- Extract dual-rail solution from the structural theorem.
   obtain ⟨P, sol, B, hB_pos, hP_init, h_nonneg, h_bdd, h_diff⟩ :=
     dualRail_semantic_solution btc h_zero
   obtain ⟨M, hM_pos, hM_bd⟩ := btc.bounded

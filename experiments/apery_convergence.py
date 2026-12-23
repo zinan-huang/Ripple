@@ -10,6 +10,7 @@ Three approaches:
 3. Zerolized system with IBP compensation
 """
 
+import os
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.special import zeta
@@ -537,7 +538,7 @@ def run_and_plot():
                         ha='center', fontsize=10)
 
     plt.tight_layout()
-    plt.savefig('/Users/huangx/.openclaw/workspace/projects/Ripple/experiments/apery_convergence.png',
+    plt.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'apery_convergence.png'),
                 dpi=150, bbox_inches='tight')
     print(f"Plot saved to experiments/apery_convergence.png")
 

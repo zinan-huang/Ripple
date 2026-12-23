@@ -18,7 +18,7 @@ fixed point, and the trajectory converges.
 
 ## Why this system
 
-Xiang's suggestion (2026-04-18): stress-test the constant-k conjecture
+Stress-test the constant-k conjecture
 with HIGH DEGREE rather than high coefficient. The refined hypothesis
 from experiments 06–08 says `k* = Θ(max_t M(t))` where
 `M(t) = ||p̂⁺(u(t), v(t)) + p̂⁻(u(t), v(t))||` is the total production

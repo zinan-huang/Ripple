@@ -35,7 +35,7 @@ and since `(HourSideGood)ᶜ` is an `erase`-preimage event, `markedK_pow_erase` 
 prefix mass as a REAL-kernel mass `(realκ^τ) (erase mc₀) {FrontSync fails ∨ AllClockP3 fails}`
 — the same nine-feeder side-budget family the clock chain (`ClockUnconditional`) consumes.
 
-Reference: `HANDOFF_heB_blueprint.md` (2026-06-10); `GatedEscape.kill_escape_le_prefix_union`;
+Reference: `GatedEscape.kill_escape_le_prefix_union`;
 `ClockSideGood.hstep_of_sideGood` (the real-kernel B-11 template).
 -/
 

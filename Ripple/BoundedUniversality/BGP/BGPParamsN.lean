@@ -430,7 +430,7 @@ gate suppression must be COUPLED to the word.
 ### Why the two briefed fixes are NOT implementable, and what is
 
 * **Clock head start as an initial condition `μ(0) = μ₀(w) > 0`
-  (RUN_LOG option (a)): IMPOSSIBLE in the rational-PIVP frame.**  The
+  is IMPOSSIBLE in the rational-PIVP frame.**  The
   gate values are PIVP coordinates with
   `gate(0) = e^{−μ(0)·pulse(0)}` and `pulse(0) = 1/2` at `L = 1`; any
   `μ(0) > 0` makes the initial gate value transcendental, violating
@@ -438,7 +438,7 @@ gate suppression must be COUPLED to the word.
   be presented as computable `ℤ × ℕ` rationals).  This is precisely the
   design constraint recorded in `DynamicGate.lean` ("any μ(0) > 0 start
   would give a transcendental initial gate value").
-* **Per-word params as FIELD coefficients (RUN_LOG option (b)):
+* **Per-word params as FIELD coefficients is
   ILLEGAL at the headline.**  `EventualThresholdSimulation (P : PIVP ℚ)`
   fixes ONE vector field; the input `w` enters only through `P.init w`.
   A `w`-dependent `cμ` as a polynomial coefficient would make the field

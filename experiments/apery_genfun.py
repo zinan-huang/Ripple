@@ -21,6 +21,7 @@ Via generating function machinery (θ = x d/dx):
 i.e., x²(4+x) F''' + x(10+3x) F'' + (2+x) F' = 1
 """
 
+import os
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.special import zeta, comb
@@ -249,7 +250,7 @@ def run():
     ax.legend(fontsize=8); ax.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    outpath = '/Users/huangx/.openclaw/workspace/projects/Ripple/experiments/apery_genfun.png'
+    outpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'apery_genfun.png')
     plt.savefig(outpath, dpi=150, bbox_inches='tight')
     print(f"\nPlot saved to {outpath}")
 

@@ -30,9 +30,6 @@ boundaries `τ = w * j + r`, `r < w`.  This file supplies the horizon-flexibilit
 All statements are over the RAW parameters (`θn n cc w …` as in `EarlyDripMarked`), NOT the concrete
 `Params` choices (those are owned by a separate line; the concrete-parameter prefix family is a
 follow-up there).
-
-Reference: `DOTY_POST63_CAMPAIGN.md`, sections "Phase B step 3 — ARCHITECTURE SETTLED" and
-"Phase B step 3 — horizon/start audit results".
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.EarlyDripMarked

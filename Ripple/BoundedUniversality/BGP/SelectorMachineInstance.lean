@@ -8,7 +8,7 @@ M_U (universal machine) instantiation of the clock-driven selector path.  Mirror
 `ContractSimulation.lean`'s discharge of the fixed-precision contract path, but feeds the
 generic selector machinery of `SelectorField.lean`.  This file discharges, for the
 universal machine, the two inputs of `bgp_simulates_of_selector_supply` (the field package
-and the per-input `hsupply`).  See `HANDOFF/fin3-MU-instantiation-blueprint.md`.
+and the per-input `hsupply`).
 
 First brick: the margins-from-tube fact (the `hbranch_of_window` analog) — at any
 point in the encoding tube, the universal gate atoms' Bernstein readout separates the

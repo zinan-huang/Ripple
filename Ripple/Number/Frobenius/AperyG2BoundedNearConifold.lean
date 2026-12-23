@@ -2,7 +2,7 @@
   Ripple.Number.Frobenius.AperyG2BoundedNearConifold
 
   Phase 2 final: discharge `AperyDifferentiatedNumeratorBoundedNearConifold`
-  (sub-sorry piece (1)) — `B''(z) − ζ(3)·A''(z)` is bounded near `z = z₁`.
+  (piece (1)) — `B''(z) − ζ(3)·A''(z)` is bounded near `z = z₁`.
 
   Key insight: although `B''(z)` and `A''(z)` individually blow up as `z → z₁⁻`,
   their combination `B''(z) − ζ(3)·A''(z)` is uniformly bounded on `[0, z₁]`,

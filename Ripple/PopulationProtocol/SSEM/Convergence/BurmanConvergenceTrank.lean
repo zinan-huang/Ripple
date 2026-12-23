@@ -14414,7 +14414,7 @@ and an *already-correct median*.  It carries **no** epidemic /
 `BurmanConvergence` / `BurmanMacroDecision` / `BurmanRankingCorrect` /
 answer-stability / "∃ schedule reaching consensus for the goal" content
 (it never refers to `C₁`, the epidemic goal, or this theorem); it is the
-precise, minimal, non-circular shape isolated by `EPIDEMIC_STRATEGY.md`
+precise, minimal, non-circular shape isolated here
 (discharged by `trigger_correct_reset_from_InSrank_trank (τ := τ)` /
 `all_resetting_from_seed_answer_aux_trank (τ := τ)` /
 `all_resetting_uniform_to_InSswap_ResAns_trank (τ := τ)` once the answer-and-timer

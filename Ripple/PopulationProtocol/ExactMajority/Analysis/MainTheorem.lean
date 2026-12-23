@@ -6,9 +6,9 @@ Main theorem of Doty et al. (Theorem 3.1).
   expectation and with high probability.
 
 This file formalizes the finite state-space bounds.  The stable-computation
-and stochastic stabilization-time parts of Theorem 3.1 are recorded below only
-as target propositions until the phase analysis is connected to the protocol
-Markov-chain semantics.
+and stabilization-time parts of Theorem 3.1 are proved elsewhere:
+`StabilizationTime.exact_majority_stabilization_time` and, for one protocol,
+`TheoremThreeOne.exact_majority_theorem_three_one`.
 
 Reference: Doty et al., §3 and §§5–7.
 -/
@@ -131,14 +131,10 @@ schedules. We state it abstractly as: there exists a constant `C` and a
 schedule-time random variable `S` whose expectation is bounded by
 `C · (L + 1)`.
 
-TODO: full proof depends on the §4 probability framework + §§5–7 phase
-durations. The constant `C` is implicit and depends on the `cᵢ` constants
-in each phase.
+The proof, with explicit constants, is
+`StabilizationTime.exact_majority_stabilization_time`. -/
 
-No Lean theorem is exported here yet: the current development does not have a
-typed random schedule and stopping-time API for this protocol. -/
-
-/- **Main theorem goal (Doty et al. Theorem 3.1).** Combination of state count,
+/- **Main theorem (Doty et al. Theorem 3.1).** Combination of state count,
 stable correctness, and O(log n) time.
 
   There is a (nonuniform) population protocol Nonuniform Majority on
@@ -147,10 +143,8 @@ stable correctness, and O(log n) time.
   initial configuration in expected stabilization time `O(L)`.
 
 The `O((L + 1)^4)` state bound is the looser bound we get from a flat
-record; the paper's Θ(L) bound requires per-phase state-space narrowing
-(future refinement).
-
-No combined theorem is exported until both correctness and stochastic time are
-proved from the protocol dynamics. -/
+record; the paper's Θ(L) bound is proved on a compact state type
+(`Compact.compact_state_count_clog`), and the combined statement is
+`TheoremThreeOne.exact_majority_theorem_three_one`. -/
 
 end Ripple.PopulationProtocol.ExactMajority

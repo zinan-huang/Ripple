@@ -3,8 +3,8 @@
 /-
 # SlotEngine — the F1+F2+F3-corrected end-to-end Doty et al. Theorem 3.1 whp half.
 
-This file is the re-cut of `PhaseChain.lean` answering the final adversarial audit
-(`/tmp/codex_final_audit.md`).  It fixes three findings, append-only, editing no existing file.
+This file is the re-cut of `PhaseChain.lean` after an audit of its
+hypotheses.  It fixes three findings and edits no existing file.
 
 ## F1 (CRITICAL) — `hcompFail` PRODUCED, not carried.
 

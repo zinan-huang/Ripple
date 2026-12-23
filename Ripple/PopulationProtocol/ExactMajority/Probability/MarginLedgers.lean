@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 # Margin ledgers — the shared exponent-profile finset algebra (Brick 0) and the
 # Phase-6→7 / Phase-7→8 deterministic eliminator-margin ledgers (Bricks B, C)
 
-Per `HANDOFF_THREE_CORES.md`, the §6/§7 margin floors split into:
+The §6/§7 margin floors split into:
 
 * **A** (Theorem 6.2 Main confinement) — the one genuinely-new probability brick, carried as
   `UsefulMainFloor.Theorem62EntryHypotheses.hConfine` (not in this file).

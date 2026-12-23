@@ -6,33 +6,30 @@ lem:rational-gate, lem:halt-latch), stereographic compactification
 (§6), and the assembled main-theorem target (constr:assembled,
 thm:main).
 
-Revision 3 after adversarial review round 2.  Round-2 fixes: chart readout via
-ChartThresholdReadout + stereo_chart_identity/stereo_readout_transfer
-(R2#1/#7, identity PROVED), state-coordinate margin hypothesis
-(R2#5), slab working set (R2#6), machine-parametric conditional
-main_assembled (R2#8).  Revision 2 (R1) fixes:
-* R1#7: `haltIndicator_exists` now requires the state coordinate to
+Notes on the statements.  The chart readout goes through
+`ChartThresholdReadout`, `stereo_chart_identity` and
+`stereo_readout_transfer`; `main_assembled` is conditional and
+parametric in the machine.
+* `haltIndicator_exists` requires the state coordinate to
   have FINITE range on the lattice (a nonconstant polynomial is
   unbounded over infinitely many tubes; the counterexample
-  `enc n = n` refuted the v1 statement).
-* R1#8: `HaltIndicator` carries a working set `W` with global
+  `enc n = n` refutes the statement without it).
+* `HaltIndicator` carries a working set `W` with global
   `0 ≤ H ≤ 1` on `W` (paper's pointwise bound on the working set,
   def:working-set), not only on configuration tubes; the latch lemma
   takes trajectory-in-`W` as hypothesis.
-* R1#9: the stable-window hypothesis is indexed to the POST-transition
+* The stable-window hypothesis is indexed to the POST-transition
   configuration `step^[j+1]` (paper cor:stable-window-tracking,
   main.tex:1009-1020).
-* R1#10 (⊃ self-audit S3): indicator and latch parameters `I, K, R`
+* Indicator and latch parameters `I, K, R`
   are fixed UNIFORMLY before `∀ w` in the assembled statement — one
   vector field for all inputs.
-* R1#11 (= self-audit S4): `compactification_exists` strengthened
-  from tangency-only (vacuous via `Y = 0`) to: concrete inverse
+* `compactification_exists` asserts more than tangency (which alone
+  is vacuous via `Y = 0`): concrete inverse
   stereographic embedding, tangency, AND trajectory transfer under a
-  strictly monotone unbounded time change.  `Y = 0` no longer
-  qualifies (a nonconstant Euclidean solution transfers to a
+  strictly monotone unbounded time change.  `Y = 0` does not
+  qualify (a nonconstant Euclidean solution transfers to a
   nonconstant sphere solution).
-
-Remaining obligations P7–P13; no new axioms.
 -/
 
 import Ripple.BoundedUniversality.BGP.PhaseClock
@@ -1335,8 +1332,8 @@ theorem latch_solution_exists
 /-! ## The assembled Euclidean target (constr:assembled) -/
 
 -- P11 `assembled_euclidean_simulation` now lives in BernsteinSeparator.lean
--- (proved, with the documented etastep-smallness hypothesis;
--- HANDOFF/p11-mismatches.md).
+-- (proved, with the documented etastep-smallness hypothesis).
+--
 
 /-! ## Compactification (§6) — P12 -/
 
@@ -2021,8 +2018,8 @@ Composes P11 (assembled Euclidean) + P12 (compactification) +
 `stereo_readout_transfer`.
 
 The UNCONDITIONAL thm:main then requires instantiating the package
-for a concrete universal machine.  DOCTRINE.md "DISCOVERY 2026-06-11"
-records that the paper's current §3+§4 cannot satisfy `hstepbox`
+for a concrete universal machine.  The construction notes
+record that the paper's current §3+§4 cannot satisfy `hstepbox`
 (BCGH integer encoding has unbounded per-cycle displacement) nor
 survive the leak-depth obstruction (fractional encoding); the package
 hypotheses below are therefore the precise interface the §3 redesign
@@ -2032,7 +2029,7 @@ fuel machine (`no_robust_increment_freeze`). -/
 -- `Ripple.BoundedUniversality.BGP.MainAssembled` (import direction: it composes P11 from
 -- `BernsteinSeparator`, which imports this file, so it cannot live here).
 -- Its statement is this file's original statement plus exactly two
--- documented interface deltas (`hstepSmall`, `hsupply`) — see
--- `HANDOFF/main-assembled-deltas.md`.
+-- documented interface deltas (`hstepSmall`, `hsupply`).
+--
 
 end Ripple.BoundedUniversality.BGP

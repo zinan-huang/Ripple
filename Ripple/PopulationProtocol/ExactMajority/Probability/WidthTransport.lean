@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 # WidthTransport — within-window WFP transport (Doty et al. §6, free-τ width feeder)
 
-This file implements the **within-window windowed-front-profile (WFP) transport** per the blueprint
-`HANDOFF_WFP_TRANSPORT.md`.  The verdict of that blueprint, verified
+This file implements the **within-window windowed-front-profile (WFP) transport**.
+The conclusion of the design, checked
 against the branch here:
 
 * **Deterministic transport works for the SCALAR front pointer.**  In `Phase3Transition` only the
@@ -52,8 +52,8 @@ is exactly the negation of the `GoodFrontWidth` conjunct it must contradict.
 
 Everything here is 0-sorry, axiom-clean, on the REAL `NonuniformMajority` kernel.
 
-Reference: Doty et al. (arXiv:2106.10201v2), proof of Theorem 6.5 (the "first claim"); blueprint
-`HANDOFF_WFP_TRANSPORT.md`.
+Reference: Doty et al. (arXiv:2106.10201v2), proof of Theorem 6.5 (the "first claim").
+
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.ClimbTail
@@ -384,8 +384,8 @@ This is the genuine consumer-facing shape.  **Recorded discrepancy:** the bluepr
 yields the tail integrated against the checkpoint distribution, which does not collapse to a single
 start-config climb sum.  The genuine within-window tail is per-checkpoint-state (the `hTail` shape
 here, matching `hLocal`), discharged by the transport `goodFrontWidth_transport_of_width` + the
-within-window `crossEmptyClimb_whp` at each checkpoint-good state.  See `HANDOFF_WFP_TRANSPORT.md`
-status section for the residual threshold-form bridge (`10·rBeyond < n` cardinality vs `< θn`). -/
+within-window `crossEmptyClimb_whp` at each checkpoint-good state.  What is left is
+the residual threshold-form bridge (`10·rBeyond < n` cardinality vs `< θn`). -/
 
 /-- **`widthFail_between_checkpoints` (generic CK reduction).**  In the exact `checkpoint_side_le`
 shape: with `Entry` the checkpoint-good set, `εBad` bounding the checkpoint-BAD mass at horizon `w·j`,

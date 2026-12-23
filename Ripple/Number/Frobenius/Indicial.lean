@@ -5,7 +5,7 @@ import Mathlib.RingTheory.PowerSeries.Basic
 # Frobenius framework — Step 1: formal Euler-operator substitution
 
 This file starts the general Frobenius / regular-singular-point
-infrastructure described in `STRATEGY.md`. We formalise the Euler
+infrastructure. We formalise the Euler
 operator `L = t · d/dt` acting on formal power series and the shifted
 operator `ρ + L` that appears when substituting the Frobenius ansatz
 `y(t) = t^ρ · g(t)` into a linear ODE rewritten in Euler form:

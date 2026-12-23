@@ -1,7 +1,7 @@
 """
 Apéry-style mechanism for π via Ramanujan's Picard-Fuchs ODE.
 
-Adaptation of Xiang's ζ(3) construction (apery-adaptation-zeta3) to the
+Adaptation of the ζ(3) construction (apery-adaptation-zeta3) to the
 Ramanujan family. The mechanism:
 
   1. Ramanujan's hypergeometric g(z) = ₃F₂(1/4,1/2,3/4;1,1;256z) satisfies

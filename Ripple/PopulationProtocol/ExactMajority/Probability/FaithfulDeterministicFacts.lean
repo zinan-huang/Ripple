@@ -6,7 +6,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 faithful residual bundle `Hypotheses`.
 
 This append-only file edits NO existing file.  It discharges the CLEAN, no-probability
-fields of `Hypotheses` (see `DISCHARGE_ROSTER.md`, Tier A) to standalone
+fields of `Hypotheses` to standalone
 deterministic facts, and ISOLATES — refutation-checked — the two fields that are NOT
 universal-over-all-configs but hold only on the reachable / role-structured domain.
 

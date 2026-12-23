@@ -1,8 +1,8 @@
 /-
 Ripple.BoundedUniversality.BGP.Existence
 --------------------
-P10 layer, restated (post-R3 author defect finding, logged in
-notes/bgp-adversarial-rounds.md round-3 addendum):
+P10 layer, restated (after a defect found in an
+earlier formulation):
 
 The v1 P10 (`iterator_solution_exists` in LatchAssembly, unconditional
 global existence for every A, M, w) is LIKELY FALSE: `F = S.evalF` is

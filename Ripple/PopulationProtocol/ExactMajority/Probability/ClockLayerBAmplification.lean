@@ -22,7 +22,7 @@ The stopped-kernel → `markedK` gate-exit charge belongs in Layer D's first-exi
 
 Checked against `ed3e4c1`.
 NEW file; no existing file edited; no sorry/admit/axiom/native_decide.
-Reference: `DOCTRINE_THM69_CA.md` Round 4/5 (amplification MGF); Doty et al. (arXiv:2106.10201v2) §6.
+Reference: Doty et al. (arXiv:2106.10201v2) §6 (amplification MGF).
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.ClockLayerB

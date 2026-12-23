@@ -27,7 +27,7 @@ concentration, discharged by the Layer-B window transfer + ghost concentrations)
 
 NO false ∀c: every statement is either pure set logic or a one-step closure on the actual support.
 NEW file; no existing file edited; no sorry/admit/axiom/native_decide.
-Reference: Doty et al. (arXiv:2106.10201v2) §6; `DOCTRINE_THM69_CA.md` Holes 4/5, Round 6.
+Reference: Doty et al. (arXiv:2106.10201v2) §6.
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.ClockSideGood

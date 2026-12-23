@@ -10,7 +10,7 @@ import Tri.Freeze
 
 This is the second of the two engines, and the paper's Lemma 2. The design
 requires it to be run with a **different** base from the safety engine — sharing
-one makes the resulting bound vacuous (`design/08-cancellation.md`).
+one makes the resulting bound vacuous.
 
 The pleasant discovery is that it has the *same shape* as the safety engine, only
 with the geometric potential taken in the **success counter** rather than in the

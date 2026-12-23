@@ -1,7 +1,7 @@
 /-
   Ripple.Number.Frobenius.AperyG2Bounded
 
-  Phase 2 (sub-sorry piece (1)): the differentiated numerator
+  Phase 2 (piece (1)): the differentiated numerator
   `B''(z) − ζ(3)·A''(z)` is bounded on a neighborhood of `z = z₁`.
 
   Mathematical idea:

@@ -16,8 +16,8 @@ This file develops:
   * `AllResettingOrSettled` predicate.
   * Epidemic single-step preservation (`epidemic_step_preserves`).
 
-The macro-step "reset cycle returns to InSrank" goes via Burman 2021
-external assumption (阶段 B3).
+The macro-step "reset cycle returns to InSrank" follows the
+ranking analysis of Burman et al. 2021.
 -/
 
 import Ripple.PopulationProtocol.SSEM.Convergence.RankPreservation

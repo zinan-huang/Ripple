@@ -385,7 +385,7 @@ theorem relax_drift_le_sup_mul_mass
         rw [intervalIntegral.integral_mul_const]
         ring
 
-/-- Two-phase handoff core (S2 shape, Q4132): on `[b, T]` the state is
+/-- Two-phase handoff core (S2 shape): on `[b, T]` the state is
 trapped in the `δs + M₁` tube around `E` because the target `mix` stays
 `M₁`-close to `E`; on `[T, aE]` the state drifts by at most `Bmz` times the
 (externally capped) rate mass.  Conclusion:

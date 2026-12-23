@@ -20,6 +20,7 @@ equal the discrete sum Σ b_n, or is there an Euler-Maclaurin correction?
 If they differ, can we correct for it?
 """
 
+import os
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.special import zeta, comb
@@ -210,7 +211,7 @@ def run():
         print(f"  {n:4d}  {bn_exact:15.6e}  {b_v1:15.6e}  {b_v2:15.6e}")
 
     plt.tight_layout()
-    outpath = '/Users/huangx/.openclaw/workspace/projects/Ripple/experiments/apery_continuized.png'
+    outpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'apery_continuized.png')
     plt.savefig(outpath, dpi=150, bbox_inches='tight')
     print(f"\nPlot saved to {outpath}")
 

@@ -6,7 +6,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 This file pins, ONCE and inspectably, the paper-faithful objects and regime ties that the broad
 working surface deliberately relaxes.  It answers a paper-faithfulness audit
-on four points; the verdicts are recorded in `DOTY_POST63_CAMPAIGN.md`.
+on four points.
 
 ## 1. Theorem 6.2 object — the majority-sign three-level confinement (`majorityConfined3`).
 

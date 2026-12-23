@@ -218,7 +218,7 @@ theorem Phase1Transition_eq_of_not_both_main (s t : AgentState L K)
 side condition.**  For two phase-1 agents whose `Phase1Transition` outputs do not
 enter phase 10, `Transition = Phase1Transition`.  The side condition holds whenever
 the advancing clock is well-formed (`smallBias ∈ {2,3,4}`, the chain invariant `W`
-of `HANDOFF_SEAM_NOOVERSHOOT`): then `phaseInit`-at-2's `biasMagGT1` guard fails and
+of the seam analysis): then `phaseInit`-at-2's `biasMagGT1` guard fails and
 no clock enters phase 10.  This is the ONE genuinely-carried per-phase neutrality
 side fact (named, not faked).  Note the potential bound below does NOT need it. -/
 theorem Transition_eq_Phase1Transition_of_phase1 (s t : AgentState L K)

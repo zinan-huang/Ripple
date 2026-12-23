@@ -12,7 +12,7 @@ import Tri.Bracket
 This is the first of the two engines the analysis needs. Following the paper's
 own Lemma 3 — whose proof produces a ruin term and a Chernoff term *separately* —
 safety and progress are run with **different** potentials. Sharing one base is
-the error recorded in `design/08-cancellation.md`: the Markov threshold factor
+an error: the Markov threshold factor
 then cancels the contraction at leading order and the resulting bound is vacuous.
 
 The safety engine is the cheaper of the two, because at the harmonic base

@@ -6,7 +6,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 Doty et al., *Exact Majority* (arXiv:2106.10201v2), Lemma 5.1 / Lemma 5.2.
 
-The blueprint (`HANDOFF_ROLESPLIT_TOPSPLIT.md`): do
+The plan: do
 NOT formalize `RoleSplitWindows` as "Chernoff on the number of R1 fires" — that
 is not stable under the Lean encoding (R4 fires concurrently).  Instead:
 
@@ -67,8 +67,8 @@ Azuma engine** `AzumaKernel.azuma_tail`: it takes a real potential with a
 This is strictly cleaner than the gated route and reuses the audited
 `AzumaKernel` engine verbatim.
 
-Reference: Doty et al. §5.1–§5.2; the blueprint file
-`HANDOFF_ROLESPLIT_TOPSPLIT.md`.
+Reference: Doty et al. §5.1–§5.2.
+
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.RoleSplitConcentration
@@ -310,8 +310,8 @@ count comparison `#(decreasing pairs) ≥ #(increasing pairs)` on the good regio
 That comparison is exactly the content of the existing
 `phase0_mcrCount_decrease_prob_*` rectangle lemmas applied to the `sf`-vs-`mf`
 pools; threading the `sf + 2st = mf + 2mt` invariant through a Phase-0 milestone
-(the analogue of `assignableCount ≥ n/5`) is the documented protocol-side gap
-(see `DOTY_POST63_CAMPAIGN.md` Phase C-1).  We therefore deliver Stage C as the
+(the analogue of `assignableCount ≥ n/5`) is the protocol-side gap.
+We therefore deliver Stage C as the
 named-hypothesis version, with `hjump`/`hdrift` explicit and the start-fact
 `topSplit_X_init_zero` proven. -/
 

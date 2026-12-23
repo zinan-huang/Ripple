@@ -38,9 +38,8 @@ hypothesis additionally
 needs the unbiased-phase-3 Main facts (or the prefix-FrontSync gate that supplies them).  This is
 recorded as the explicit obligation rather than faked.
 
-Reference: Doty et al. (arXiv:2106.10201v2) lines 1807-1819; `DOCTRINE_THM69_CA.md` ROUND 5 (Hole 1,
-Hole 3) and ROUND 6 (family2: the clock-filtered taint, the `tainted_rise_prob_le` `AllClockP3`
-caveat).
+Reference: Doty et al. (arXiv:2106.10201v2) lines 1807-1819 (the clock-filtered
+taint and the `tainted_rise_prob_le` `AllClockP3` caveat).
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.EarlyDripMarked

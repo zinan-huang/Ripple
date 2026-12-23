@@ -238,7 +238,7 @@ Frobenius theory at the Apéry conifold is complete for both
 half-integer and unit-order branches.
 
 The resonant branch `ρ = 0` requires the logarithmic case
-(STRATEGY.md Step 4) and is not covered here. -/
+and is not covered here. -/
 
 private lemma apery_simpleZero_eq_half_zero :
     simpleZeroIndicialPoly Number.aperyQconifold Number.aperyPconifold

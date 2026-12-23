@@ -3,7 +3,7 @@
 /-
 # FinalAssembly — the WAVE D end-to-end Doty et al. Theorem 3.1 pair + the definitive residual atom list.
 
-This is the *final assembly* of the §6 discharge campaign (`DOTY_POST63_CAMPAIGN.md`).  Every
+This is the *final assembly* of the §6 discharge campaign.  Every
 wave-A/B/C discharger is plugged into the narrowest surface, and the two end-to-end theorems are
 produced over a SINGLE inspectable hypothesis bundle `ChainHypotheses` — the definitive statement
 of what genuinely remains (the irreducibly-probabilistic paper events).
@@ -232,7 +232,7 @@ theorem whp_bound_of_chainHypotheses {n L K C0 : ℕ}
 branch classification (`BranchAndBudget`'s `chainBranch_*` builders supply the `ChainEndBranch`
 content ON the good trajectory; the off-event mass is charged to the whp bad-event probability in the
 split-geometric recovery, NOT to a nonexistent deterministic off-event ladder — the carried
-`hBranch` IS that reachable-relative conditioning surface, per `HANDOFF_HLADDER`). -/
+`hBranch` IS that reachable-relative conditioning surface). -/
 theorem expected_bound_of_chainHypotheses {n L K C0 Cbad Brecover : ℕ}
     (hReg : PaperRegime.Regime n L K)
     (ra : ChainHypotheses (L := L) (K := K) n C0)

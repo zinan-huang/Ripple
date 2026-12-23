@@ -75,7 +75,7 @@ Everything here is 0-`sorry` / 0-`axiom` (only `propext`, `Classical.choice`,
 is the inward symmetric pair-count comparison `topSplit_inward_symmetric` (the
 true Lemma-5.1 C-1 gap), now BOUNDARY-FREE (no `X=0` exception).
 
-Reference: Doty et al. §5.1–5.2; `HANDOFF_ROLESPLIT_TOPSPLIT.md`;
+Reference: Doty et al. §5.1–5.2;
 `Probability/TopSplit.lean`; engine `Supermartingale.geometric_drift_tail_kernel`.
 -/
 

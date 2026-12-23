@@ -157,8 +157,8 @@ noncomputable def RealIVP.Solution.addConst {d : ℕ} {P : RationalPIVP d}
       simp only [RationalPIVP.evalField, RationalPIVP.addConst, Fin.snoc_last, eval₂_add, eval₂_sub,
         eval₂_C, eval₂_X, eval₂_rename, addConstTraj_comp_castSucc, addConstTraj_last,
         addConstTraj_castSucc]
-      simp only [RationalPIVP.toRealIVP_field_eq, RationalPIVP.evalField, RationalPIVP.toRealIVP_output,
-        Rat.coe_castHom]
+      simp only [RationalPIVP.toRealIVP_field_eq, RationalPIVP.evalField,
+        RationalPIVP.toRealIVP_output, Rat.coe_castHom]
       ring
     · simp only [addConstTraj_castSucc]
       simp only [RationalPIVP.evalField, RationalPIVP.addConst, Fin.snoc_castSucc, eval₂_rename,

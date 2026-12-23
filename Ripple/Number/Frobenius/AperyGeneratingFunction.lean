@@ -18626,7 +18626,7 @@ lemma aperyFrobenius_three_step_sum
 -- At m=4: LHS ≈ 34²·156 + 34·W₃ + W₂ ≈ 180k, RHS ≈ 34³·140 ≈ 5500k.
 -- Factor-of-30 margin. Inequality holds easily.
 --
--- Remaining formalization steps (see project_gap_a_bottleneck.md):
+-- Remaining formalization steps:
 -- 1. Per-index Taylor shift absolute value bounds
 -- 2. Denominator lower bound
 -- 3. Polynomial inequality R²|W_m| + R|W_{m-1}| + |W_{m-2}| ≤ R³|denom| for m ≥ 4

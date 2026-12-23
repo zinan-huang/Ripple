@@ -7,9 +7,6 @@ integral, the `InactiveLeakage` API asks for a sup-rate × window-length bound
 `K · Dgap · Δ ≤ χ_j · D`, which closes from PURE ALGEBRA once the window geometry
 is exposed: pointwise off-phase gate suppression `K ≤ A·exp(−λ·a)` + the
 window-length budget `gapFactor · Δ ≤ 1/λ`.
-
-Design + proof cross-checked with the repo-connected channel (pbook R-DYNCHI);
-verified here by build.
 -/
 
 import Ripple.BoundedUniversality.BGP.DynamicGate

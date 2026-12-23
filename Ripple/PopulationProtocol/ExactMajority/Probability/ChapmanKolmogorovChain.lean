@@ -20,7 +20,7 @@ NEW file; no existing file edited; no sorry/admit/axiom/native_decide.
 Core C5c, checked against `0f7a9c4`; the
 `kernel_pow_le_one` of the draft does not exist as a public lemma — replaced here by `prob_le_one`
 under a local kernel-power Markov instance.
-Reference: `AUDIT_HEADLINE_THEOREMS.md` (core C5c); Doty et al. (arXiv:2106.10201v2) §6 Thm 6.2 / §7.
+Reference: Doty et al. (arXiv:2106.10201v2) §6 Thm 6.2 / §7.
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.ExpectedHitting

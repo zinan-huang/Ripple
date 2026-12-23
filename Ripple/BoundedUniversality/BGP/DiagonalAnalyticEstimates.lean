@@ -194,7 +194,7 @@ def ofEstimates
 end DiagonalAnalyticEstimates
 
 /-- **Parameter-generic diagonal analytic discharge record** (the NW consumer-flip
-carrier, Q4149 Step 1).  Identical fields to `DiagonalAnalyticEstimates`,
+carrier).  Identical fields to `DiagonalAnalyticEstimates`,
 but the warm-gain family may vary its gate parameters with the family index
 (`pByWarmGain : ℕ → DynGateParams`) — the word-coupled headline family
 `bgpSolFamNW` uses `bgpParamsNW wg`, which the constant-parameter
@@ -228,7 +228,7 @@ structure DiagonalAnalyticEstimatesP
 
 section ArbitraryParamSentinel
 
-/-- Arbitrary-parameter sentinel (Q4138 gate 4): the P record must be
+/-- Arbitrary-parameter sentinel: the P record must be
 constructible at a FRESH parameter family — if this only compiled because
 something unified the parameters with a concrete instance, it would fail. -/
 example

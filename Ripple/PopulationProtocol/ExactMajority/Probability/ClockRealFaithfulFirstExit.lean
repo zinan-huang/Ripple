@@ -19,7 +19,7 @@ unproven mathematical content remains in the chain — the genuine clock is disc
 state-local satisfiable inputs over the reachable FrontSync trajectory.
 
 NEW file; no existing file edited; no sorry/admit/axiom/native_decide.
-Reference: `DOCTRINE_THM69_CA.md` (the whole route); Doty et al. (arXiv:2106.10201v2) Theorem 6.9.
+Reference: Doty et al. (arXiv:2106.10201v2) Theorem 6.9.
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.ClockSidePrefix

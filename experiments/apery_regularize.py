@@ -49,6 +49,7 @@ Approach 5: Factor out the singular behavior via the indicial equation.
 Let's try Approach 5 numerically.
 """
 
+import os
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.special import zeta, comb
@@ -330,7 +331,7 @@ def run():
     ax.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    outpath = '/Users/huangx/.openclaw/workspace/projects/Ripple/experiments/apery_regularize.png'
+    outpath = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'apery_regularize.png')
     plt.savefig(outpath, dpi=150, bbox_inches='tight')
     print(f"\nPlot saved to {outpath}")
 

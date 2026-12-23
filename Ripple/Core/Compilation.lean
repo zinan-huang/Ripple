@@ -197,7 +197,8 @@ def IsGPACComputable (α : ℝ) : Prop :=
 modulus ([BAC] Def 2.1 + 2.3). The compiled system is `P.jointSurrogateCompile N` with
 `N = 2 · max deg` (`bounded_compilation_certified`; Construction 3.1 and Prop 3.2 with one
 joint time change, BC.md §1.4). -/
-theorem bounded_compilation {d : ℕ} {α : ℝ} (P : RationalPIVP d) (sol : RealIVP.Solution P.toRealIVP)
+theorem bounded_compilation {d : ℕ} {α : ℝ} (P : RationalPIVP d)
+    (sol : RealIVP.Solution P.toRealIVP)
     (hlim : Filter.Tendsto (fun t => sol.trajectory t P.output) Filter.atTop (nhds α)) :
     IsCRNComputable α := by
   have hdeg : ∀ i, (P.field i).totalDegree ≤ 2 * Finset.univ.sup fun j => (P.field j).totalDegree :=

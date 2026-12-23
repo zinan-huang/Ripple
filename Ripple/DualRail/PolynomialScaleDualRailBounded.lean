@@ -22,7 +22,7 @@
   "if u_i or v_i were unbounded, then both would be unbounded (since
   u_i − v_i = y_i is bounded), but the annihilation term −u_i v_i (p̂⁺+p̂⁻)
   dominates". We promote this sketch to a rigorous **barrier argument**
-  (per Xiang's description, non-barrier — the auxiliary variable
+  (the auxiliary variable
   `s_j := u_j + v_j` defines a forward-invariant region `{s_j ≤ √(2+β²)}`
   whose boundary is crossed only outward-to-inward, by direct sign analysis
   of `s_j'`).

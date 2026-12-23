@@ -125,9 +125,9 @@ Bounded compilation, finite blow-up times, exact moduli of particular systems an
 | [`Ripple.RationalPIVP.exists_norm_deriv_le_of_norm_le`](Ripple/Core/ArcLength.lean#L74) | Uniform speed bound for a polynomial field on a bounded region |
 | [`Ripple.RationalPIVP.arcLength_le_of_bounded`](Ripple/Core/ArcLength.lean#L143) | Linear growth of arc length along a bounded solution |
 | [`Ripple.bounded_compilation`](Ripple/Core/Compilation.lean#L200) | Replacing a convergent polynomial computation by a bounded one |
-| [`Ripple.isGPACComputable_iff_isCRNComputable`](Ripple/Core/Compilation.lean#L211) | Bounded and unrestricted polynomial computations have the same limits |
+| [`Ripple.isGPACComputable_iff_isCRNComputable`](Ripple/Core/Compilation.lean#L212) | Bounded and unrestricted polynomial computations have the same limits |
 | [`Ripple.isCRNComputable_blowupTime`](Ripple/Core/SurrogateCompilationBlowup.lean#L460) | Computability of a finite blow-up time |
-| [`Ripple.bounded_compilation_polyTime`](Ripple/Core/Compilation.lean#L224) | A polynomial waiting-time bound from joint time and length estimates |
+| [`Ripple.bounded_compilation_polyTime`](Ripple/Core/Compilation.lean#L225) | A polynomial waiting-time bound from joint time and length estimates |
 | [`Ripple.isPolyTimeCRNComputable_iff`](Ripple/Core/CRNReadout.lean#L757) | The same polynomial degree suffices for analog and chemical computations |
 | [`Ripple.crn_of_certified`](Ripple/Core/CRNReadout.lean#L587) | An explicit delay bound for the zero-initialized chemical readout |
 | [`Ripple.CRNReadout.doubleInversion_spec`](Ripple/Core/CRNReadout.lean#L403) | Two inverse filters with zero initial values |
@@ -169,8 +169,8 @@ In a bounded system of mass-action form starting at zero, a species that becomes
 
 | Lean declaration | Result |
 | --- | --- |
-| [`Ripple.zero_init_no_collapse`](Ripple/Core/ZeroInitPositivity.lean#L1575) | Persistence of a species that becomes positive |
-| [`Ripple.zero_of_limit_is_trivial`](Ripple/Core/ZeroInitPositivity.lean#L1590) | An output converging to zero vanishes throughout |
+| [`Ripple.zero_init_no_collapse`](Ripple/Core/ZeroInitPositivity.lean#L1572) | Persistence of a species that becomes positive |
+| [`Ripple.zero_of_limit_is_trivial`](Ripple/Core/ZeroInitPositivity.lean#L1587) | An output converging to zero vanishes throughout |
 
 <a id="topic-protocol"></a>
 
@@ -298,8 +298,8 @@ The elementary descent supplies divisibility results under the displayed arithme
 | --- | --- |
 | [`Ripple.LPP.CasselsClassical.cassels_lemma_1_add`](Ripple/LPP/CasselsClassical.lean#L103) | Cassels’ gcd bound for the alternating cyclotomic quotient |
 | [`Ripple.LPP.CasselsClassical.cassels_lemma_2_minus`](Ripple/LPP/CasselsClassical.lean#L570) | Cassels’ divisibility of the smaller-base predecessor |
-| [`Ripple.cassels_upper_divisor_nat_elementary`](Ripple/LPP/CasselsElementary.lean#L10989) | Cassels’ cross-divisibility for the larger power’s base |
-| [`Ripple.cassels_upper_divisor_nat_elementary_of_p_lt_q`](Ripple/LPP/CasselsElementary.lean#L11055) | Cassels’ divisor theorem in the increasing-exponent case |
+| [`Ripple.cassels_upper_divisor_nat_elementary`](Ripple/LPP/CasselsElementary.lean#L10981) | Cassels’ cross-divisibility for the larger power’s base |
+| [`Ripple.cassels_upper_divisor_nat_elementary_of_p_lt_q`](Ripple/LPP/CasselsElementary.lean#L11047) | Cassels’ divisor theorem in the increasing-exponent case |
 
 <a id="topic-numbers"></a>
 
@@ -352,9 +352,9 @@ These are the two recurrences, a telescoping identity and the ratio limit in the
 | Lean declaration | Result |
 | --- | --- |
 | [`Ripple.Number.aperyA_recurrence`](Ripple/Number/AperySequences.lean#L256) | Apéry’s binomial-sum integers satisfy the cubic three-term recurrence |
-| [`Ripple.Number.aperyB_recurrence`](Ripple/Number/AperySequences.lean#L2676) | Apéry’s rational companion satisfies the same cubic three-term recurrence |
-| [`Ripple.Number.aperyW_pointwise`](Ripple/Number/AperySequences.lean#L1454) | The explicit Zeilberger witness telescopes the rational Apéry recurrence |
-| [`Ripple.Number.aperyB_div_aperyA_tendsto_zeta3`](Ripple/Number/AperySequences.lean#L3432) | Apéry’s rational-to-integer ratio tends to ζ(3) |
+| [`Ripple.Number.aperyB_recurrence`](Ripple/Number/AperySequences.lean#L2674) | Apéry’s rational companion satisfies the same cubic three-term recurrence |
+| [`Ripple.Number.aperyW_pointwise`](Ripple/Number/AperySequences.lean#L1453) | The explicit Zeilberger witness telescopes the rational Apéry recurrence |
+| [`Ripple.Number.aperyB_div_aperyA_tendsto_zeta3`](Ripple/Number/AperySequences.lean#L3430) | Apéry’s rational-to-integer ratio tends to ζ(3) |
 
 <a id="source-35"></a>
 
@@ -686,9 +686,9 @@ The length-to-time implications concern a real number and a compact input domain
 | Lean declaration | Result |
 | --- | --- |
 | [`Ripple.isPolyTimeComputable_of_isBGPPolyLengthComputable`](Ripple/Core/BGPPolyLength.lean#L129) | From polynomial curve length to bounded polynomial time for a real number |
-| [`Ripple.isPolyTimeComputableOn_of_isBGPPolyLengthComputableOn`](Ripple/Core/ShiftedClockCompilation.lean#L792) | Polynomial-length computability on a compact domain implies bounded polynomial-time computation |
+| [`Ripple.isPolyTimeComputableOn_of_isBGPPolyLengthComputableOn`](Ripple/Core/ShiftedClockCompilation.lean#L793) | Polynomial-length computability on a compact domain implies bounded polynomial-time computation |
 | [`Ripple.BoundedUniversality.BGP.bounded_pivp_turing_complete`](Ripple/BoundedUniversality/BGP/BoundedPIVPTuringComplete.lean#L27) | A bounded rational polynomial ODE simulates the halting predicate of a fixed universal machine |
-| [`Ripple.BoundedUniversality.BGP.compactification_exists`](Ripple/BoundedUniversality/BGP/LatchAssembly.lean#L1829) | Stereographic compactification of rational polynomial vector fields |
+| [`Ripple.BoundedUniversality.BGP.compactification_exists`](Ripple/BoundedUniversality/BGP/LatchAssembly.lean#L1826) | Stereographic compactification of rational polynomial vector fields |
 | [`Ripple.BoundedUniversality.BGP.UniversalMachine.haltsOn_iff_dom`](Ripple/BoundedUniversality/BGP/UniversalMachine.lean#L1848) | Halting of the fixed discrete machine is equivalent to diagonal evaluation being defined |
 | [`Ripple.BoundedUniversality.GPAC.RationalRounding.finite_symbol_rounder_uniform`](Ripple/BoundedUniversality/GPAC/RationalRounding.lean#L239) | A rational polynomial contracts uniformly near a finite symbol alphabet |
 
@@ -895,7 +895,7 @@ Theorem 4 concerns entry by a deadline. Persistence after entry needs a separate
 | [`Tri.Byzantine.theorem4_entry`](Tri/Theorem4Entry.lean#L804) | A history-dependent Byzantine process reaches relaxed X-consensus by a deadline |
 | [`Tri.Byzantine.lemma8`](Tri/PaperLemma8.lean#L421) | The fixed adverse Byzantine response minimizes exact-target hitting probability |
 | [`Tri.Multi.lemma12`](Tri/PaperLemma12StateDependent.lean#L29) | The productive multi-species chain amplifies a square-root plurality gap |
-| [`Tri.Multi.theorem5`](Tri/MultiTheorem5.lean#L451) | A square-root plurality lead yields consensus in the multi-species chain |
+| [`Tri.Multi.theorem5`](Tri/MultiTheorem5.lean#L458) | A square-root plurality lead yields consensus in the multi-species chain |
 | [`Tri.theorem6_fixed`](Tri/Theorem6FixedPaper.lean#L124) | Infection-model consensus from one active molecule and a sufficient initial bias |
 
 ## Further results in the libraries

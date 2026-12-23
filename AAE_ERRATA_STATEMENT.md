@@ -95,8 +95,7 @@ The formalization does NOT find a gap in the AAE proof. It does:
    was posted on 21 July 2026; README links and citation guidance now point explicitly to v2.
    Version 1 is superseded.
 
-4. **Blog post** (`zinan-blog`, `content/math/011-formalizing-population-protocol.md`,
-   published as `/math/formalizing-population-protocol/`): the post was built entirely around
+4. **Blog post** (`/math/formalizing-population-protocol/`): the post was built entirely around
    the "we found an error in the original proof sketch" framing. Rewritten — title and the
    `erratum` tag dropped, the failing drift bound now explicitly attributed to our own naive
    route, AAE's Lemma 4 credited as the paper's own technique, and the scope of the n = 4

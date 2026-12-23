@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 # Ceiling route — the genuine fix for audit finding F5
 
-Audit F5 (independent adversarial audit, `/tmp/opus_audit_report.md`):
+Counterexample found in an audit of the hypotheses:
 
 > `BiasedMainHourCeiling.BiasedMainIndexLeHour` (the PER-AGENT form: every biased Main's index
 > `≤ its OWN hour`) is NOT step-preserved by the frozen `phase3CancelSplit`.  The split writes the

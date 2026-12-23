@@ -14,8 +14,8 @@ named structural guard `hdet`.  The bridge says:
 
 ## The obstruction and the well-formedness fix `W`
 
-The bridge is FALSE without a well-formedness side condition (see
-`HANDOFF_SEAM_NOOVERSHOOT.md` finding 2): `phaseInit 1` sends an `mcr` agent to phase
+The bridge is FALSE without a well-formedness side condition:
+`phaseInit 1` sends an `mcr` agent to phase
 `10` (`enterPhase10`), and `phaseInit {2,9}` send an out-of-range-`smallBias` agent to
 phase `10`.  An `mcr` agent epidemic-dragged into phase `1` therefore overshoots (to
 phase `10 ≥ 2 = p+2` at the `p = 0` seam) with NO counter-`0` clock involved.
@@ -65,7 +65,7 @@ Under `Wf` and `CounterResetDest (p+1)` (the genuine counter-reset destination s
 
 Reference: Doty et al. §6; consumer = `AdvanceNoOvershoot.lean` / `AdvanceResetPairBound.lean`;
 protocol core = `Protocol/Transition.lean` (FROZEN); reusable pieces =
-`AdvancePairBound.lean`; blueprint = `HANDOFF_SEAM_NOOVERSHOOT.md`.
+`AdvancePairBound.lean`.
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.AdvanceResetPairBound
@@ -1543,7 +1543,7 @@ theorem mem_stepOrSelf_cases (c : Config (AgentState L K)) (r₁ r₂ x : AgentS
 `Wf`).  Under config well-formedness `Wf c` and `CounterResetDest (p+1)`, a one-step
 update out of `NoOvershoot p` that creates an agent at phase `≥ p+2` forces an
 `AtRiskClockZero p c`.  This DISCHARGES `OvershootForcesZeroClock p` from the well-formedness
-side condition the obstruction (`HANDOFF_SEAM_NOOVERSHOOT.md` finding 2) requires. -/
+side condition the obstruction requires. -/
 theorem overshoot_forces_zeroClock_of_wf (p : ℕ)
     (hq : CounterResetDest (p + 1))
     (c : Config (AgentState L K)) (r₁ r₂ : AgentState L K)

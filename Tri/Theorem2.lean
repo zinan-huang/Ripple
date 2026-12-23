@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 This records the faithful, explicit-constant formulation of Theorem 2 of
 Condon--Hajiaghayi--Kirkpatrick--Mañuch for the Double-B bi-molecular CRN,
 mirroring `Theorem1a_statement` / `Theorem1b_statement`.  The proposition is
-recorded as a **definition** and is not proved here; its proof is the
+recorded as a **definition** and is proved in `Tri.DoubleBTheorem2` by the
 resolution-event-time three-phase argument at effective population `2n`, whose
 safety analysis (`doubleB_ruin` etc.) is already in place.
 -/

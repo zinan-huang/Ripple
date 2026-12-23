@@ -10,7 +10,7 @@ Of the three former "sorry-free versions" of Kurtz, only convergence in probabil
 content, and it was conditional. Since FIX1/FIX3, `Kurtz.kurtz_finite_horizon` is unconditional
 (model conditions only). Remaining gap against the papers:
 
-| paper result | Lean before this lane | root class |
+| paper result | Lean before this work | root class |
 |---|---|---|
 | LLN, `sup_{t≤T} |X̄_N − x| → 0` in probability (Kurtz 1970) | proved | — |
 | LLN with exponential tail (Darling–Norris 2008 §4; Kurtz 1978 uses exponential bounds of this type) | absent | (b) proof not in repo |

@@ -1250,9 +1250,10 @@ theorem gammaCompiledSol_drift_intervalIntegrable (i : Fin 21) {t : ℝ} (ht : 0
 /- **Uniform O(T/N) frozen martingale sup bound.**
 Required by `kurtz_finite_horizon_generic_of_sup_bound`.
 
-**Status: open — requires ~600 lines of new infrastructure.**
+**Status: proved** (`gammaCompiled_mart_sup_bound` below). The notes
+record the obstruction and the plan of the proof.
 
-## Why it's hard
+## The obstruction
 
 The standard Doob L2 route needs `BoundaryCompatibleOnSimplex`, which fails
 for reaction 22: jump `jumpDegr 9` with rate `(y₉+y₈)·y₂₀·y₁₉`. At x₉=0 the
@@ -1263,7 +1264,7 @@ No CRN restructuring can fix this: the jump jumpDegr 9 couples species 9 and
 20, so moving the y₈·y₂₀·y₁₉ term to production changes the species-20 drift.
 Smooth approximations (y₉/(y₉+δ)) with fixed δ have O(1) interior drift error.
 
-## Recommended strategy: generator-martingale decomposition
+## Plan: generator-martingale decomposition
 
 **Key existing infrastructure:** `generatorMartingalePart` is already defined
 at `DensityDependent.lean:9822`. It uses `generatorDrift` (realizable jumps

@@ -18,7 +18,7 @@ Turing.PartrecToTM2.tr_eval :
 
 The direct control-label type `Λ'` is intentionally infinite, so this file does
 not assert the finite-range state-coordinate hypothesis needed by
-`main_assembled`; see `HANDOFF/u2-findings.md`.
+`main_assembled`.
 -/
 
 namespace Ripple.BoundedUniversality.BGP

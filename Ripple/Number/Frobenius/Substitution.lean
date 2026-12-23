@@ -378,7 +378,7 @@ theorem coeff_one_substLHS
   simp [fallingFactorial]
   ring
 
-/-! ## General-order substitution (STRATEGY.md Step 2) -/
+/-! ## General-order substitution -/
 
 open PowerSeries in
 /-- General-order formal substitution `z = z₁ - t`, ansatz `y = t^ρ g(t)`,
@@ -404,7 +404,7 @@ private lemma coeff_one_smul_X_pow_mul_ge
   · simp
 
 open PowerSeries in
-/-- **General-order substitution bridge** (STRATEGY.md Step 2).
+/-- **General-order substitution bridge**.
 
 For an order-`(n+1)` linear ODE `Σ_{j=0}^{n+1} p_j(z) y^{(j)}(z) = 0`
 at a regular singular point with simple zero `p_{n+1}(z₁) = 0`, the

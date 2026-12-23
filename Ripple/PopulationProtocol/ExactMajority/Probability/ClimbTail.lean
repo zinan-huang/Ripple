@@ -47,7 +47,7 @@ drip at the current edge, firing with probability `≤ (B'/n)²` (`= n^{-1.6}`);
 Everything here is 0-sorry, axiom-clean, on the REAL `NonuniformMajority` kernel.
 
 Reference: Doty et al. (arXiv:2106.10201v2), proof of Theorem 6.5 (the "first claim"), lines
-1912–1930; `DOTY_LEMMA63_DOCTRINE.md` brick 3.2.
+1912–1930.
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.ClockFrontShape

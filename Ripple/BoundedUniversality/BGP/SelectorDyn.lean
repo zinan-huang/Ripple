@@ -6,8 +6,8 @@ Ripple.BoundedUniversality.BGP.SelectorDyn
 ----------------------
 Heterogeneous iterator solution for the clock-driven selector cycle (W1).
 
-Design source: the clock-driven selector design note (round 2; not in the repository), §6, and
-`HANDOFF/fin3-f-wiring-spec.md`.  The companion route does not compose, so the
+Design source: the clock-driven selector design note (not in the repository), §6.
+The companion route does not compose, so the
 config and selector dynamics live in ONE solution object with per-group ODEs:
 
 * config `z` reaches the DYNAMIC branch mixture `∑_v λ_v · A_v(u)` (Reach),

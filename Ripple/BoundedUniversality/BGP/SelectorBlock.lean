@@ -275,7 +275,7 @@ theorem selectorGateBlock_margin_of_sel1
       (fun v hv => hoff v hv t ht)).2.2 v hv
     rw [hPdef]; linarith
 
-/-- **`hunit` discharge (DOCTRINE avenue d).**  The logistic gate field keeps each
+/-- **`hunit` discharge.**  The logistic gate field keeps each
 weight strictly inside `(0,1)`: given the two-sided gate ODE for `λ_v` (available
 once the global solution is built) and any bounds on the gate coefficient
 `gain · P_v` over the compact window, `0 < λ_v < 1` throughout.  This eliminates

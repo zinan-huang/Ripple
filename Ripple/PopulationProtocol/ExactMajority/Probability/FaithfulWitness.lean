@@ -153,7 +153,7 @@ noncomputable def faithfulResidual_of_valid {n : ℕ}
 -- so its hypothesis bundle is unsatisfiable and the theorem is vacuously conditional.
 -- The non-vacuous successor is the conditional reduction
 -- `FaithfulCoreChainRestricted.time_bound_of_work_advance_core`.
--- (chain-restricted reachability). See SPINE_MAP.md §1.
+-- (chain-restricted reachability).
 theorem time_bound_of_false_blanket_reachability {n : ℕ}
     (hReg : PaperRegime.Regime n L K)
     (c₀ : Config (AgentState L K)) (hv : validInitial c₀)

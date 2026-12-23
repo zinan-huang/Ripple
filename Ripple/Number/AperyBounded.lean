@@ -196,11 +196,11 @@ noncomputable def apery8VarPolyPIVP (init : Fin 8 → ℚ) : RationalPIVP 8 wher
   init   := init
   output := iZeta
 
-/-! ## Open sub-lemmas
+/-! ## Sub-lemmas of the series route
 
   The proof of `apery_real_time_from_adaptation` below reduces to five
-  self-contained analytic statements.  Each is recorded here with a
-  `sorry` body so that future work has an explicit target signature.
+  self-contained analytic statements.  Those not proved in this file
+  appear as explicit hypotheses.
 -/
 
 /-- **(a)** Existence of a bounded global trajectory of the Apéry 8-var

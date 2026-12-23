@@ -90,7 +90,7 @@ theorem z_read_near_next {z M encNext δz δM ρ : ℝ}
 /-- **`hinit_weighted` discharge.**  `MUWeighted 0` from an initial config tube
 `|u 0 − enc 0| ≤ r0` + the early `[0,π/6]` drift `|u(π/6) − u 0| ≤ drift0` + the budget
 `k^(dep 0)·(r0 + drift0) ≤ Wbound 0`.  (The two extra facts are smaller contract-status
-hypotheses — `SelectorDynSol` alone does not tie `init_u` to `enc 0`; review Q3.) -/
+hypotheses — `SelectorDynSol` alone does not tie `init_u` to `enc 0`.) -/
 theorem MUWeighted_init_of_initial_tube_and_early_drift
     {V : Type} [Fintype V]
     {branch : V → BranchData MachineInstance.d_U MachineInstance.B_U}

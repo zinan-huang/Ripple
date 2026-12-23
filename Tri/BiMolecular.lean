@@ -11,8 +11,8 @@ import Mathlib.Data.Nat.Basic
 Theorem 2 of Condon–Hajiaghayi–Kirkpatrick–Mañuch concerns three *bi-molecular*
 CRNs — Heavy-B, Double-B, Single-B — that emulate the tri-molecular reactions
 using an auxiliary *blank* species `B`.  This file sets up the shared state
-space and the effective-level projections, following the design in
-`data/theorem2_design_Q300.md`.
+space and the effective-level projections.
+
 
 The central modelling fact (proved downstream, not here) is that the effective
 level is **not** a Markov projection: the next level's law depends on `x, y, b`

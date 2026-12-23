@@ -50,8 +50,8 @@ faked): phases `2,4,9` (untimed: opinion-union / big-bias) and phases `3,5`
 guards; see the `CounterResetDest` predicate and the closing doc section.
 
 Reference: Doty et al. §6; consumer = `AdvanceNoOvershoot.lean`; protocol core =
-`AdvancePairBound.lean`; pattern = `Phase0Window.lean`; blueprint =
-`HANDOFF_SEAM_NOOVERSHOOT.md`.
+`AdvancePairBound.lean`; pattern = `Phase0Window.lean`.
+
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.AdvancePairBound

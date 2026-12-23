@@ -146,6 +146,7 @@ Then n ≈ t = v/(1-v). Each "step" of the recurrence happens continuously.
 This is getting into serious ODE design territory. Let me test numerically.
 """
 
+import os
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.special import zeta, comb
@@ -474,7 +475,7 @@ def run():
     ax.set_xlabel('t'); ax.legend(fontsize=8); ax.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    path = '/Users/huangx/.openclaw/workspace/projects/Ripple/experiments/apery_directions.png'
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'apery_directions.png')
     plt.savefig(path, dpi=150, bbox_inches='tight')
     print(f"Plot saved to {path}")
 

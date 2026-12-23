@@ -16,8 +16,7 @@ without the `coordDelta` abstraction.  The key results:
    push), or at most `1` (from stay/replace/const), matching the actual stack
    operation.
 
-These facts decouple flag/ctrl tracking from stack tracking in the
-DEAXIOM_CHECKLIST I2 atom.
+These facts decouple flag/ctrl tracking from stack tracking.
 -/
 
 noncomputable section

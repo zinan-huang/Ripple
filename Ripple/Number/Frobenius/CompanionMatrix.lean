@@ -127,8 +127,8 @@ which extracts a *pure* ev₂-branch coefficient (modulo `ev₂^(m−2)` factor)
 **History note (2026-04-28):** an earlier definition `(c m − ev₁·c (m−1))/(ev₂ − ev₁)`
 was a *one-shift* difference; for double-root ev₁ it leaves a residual
 `B·ev₁^m` from the generalized eigenvector, so the rescaled `wSubdom = zSubdom/ev₂^m`
-diverges. The two-shift form below is the correct projection. See
-`Ripple/Number/Frobenius/UNDERSTANDING.md` session 2026-04-28.
+diverges. The two-shift form below is the correct projection.
+
 -/
 
 /-- The ev₂-component extraction via second-order difference w.r.t. ev₁:

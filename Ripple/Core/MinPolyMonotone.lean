@@ -11,7 +11,7 @@
     • `minPolyPIVP_tendsto_alpha` — sol t 0 → α as t → ∞.
 
   These facts, combined with a quantitative exponential-rate argument
-  (file `MinPolyConvergence.lean`), discharge the analytic axiom.
+  (file `MinPolyConvergence.lean`), give the convergence modulus.
 -/
 
 import Ripple.Core.MinPolyBounded

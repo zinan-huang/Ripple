@@ -3,7 +3,7 @@ Ripple.BoundedUniversality.BGP.Interfaces
 ---------------------
 Faithful interface layer for the BGP-route formalization, mirroring
 paper-draft/main.tex §2 and §4.  Revision 2 after adversarial round 1
-(adversarial review round 1, 2026-06-11).
+(first revision).
 
 R1 fixes incorporated:
 * R1#2: `DiscreteMachine` is now a genuine computational object —

@@ -13,9 +13,9 @@ This file proves the ALGEBRAIC part:
 - Coefficient field is preserved
 - The surrogates satisfy U_{N,0} + U_{N,N} = 1
 
-The ANALYTIC parts (ODE solutions exist, limits are preserved) remain
-as explicit named axioms — they require Mathlib ODE infrastructure
-beyond what is currently available.
+The ANALYTIC parts (ODE solutions exist, limits are preserved) are not
+in this file. For ℚ-PIVPs they are proved in `Ripple.bounded_compilation`
+(`Ripple.Core.Compilation`).
 -/
 
 import Ripple.BoundedUniversality.GPAC.PIVP

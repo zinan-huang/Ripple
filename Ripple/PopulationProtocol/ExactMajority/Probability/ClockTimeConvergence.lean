@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 # The Phase-3 drip+epidemic minute clock — timing analysis (Avenue B keystone)
 
-This file is **Avenue B** of the Doty et al. Theorem 3.1 time-half campaign
-(see `DOTY_TIME_SCOPING.md` §4).  It formalizes the Phase-3 *fixed-resolution
+This file is **Avenue B** of the Doty et al. Theorem 3.1 time-half
+campaign.  It formalizes the Phase-3 *fixed-resolution
 minute clock* (paper §3.2 line 345 ; §6 lines 462–493 ; Phase-3 transition
 lines 1146–1155) in the **deterministic `p = 1` variant the paper's own proofs
 use** (line 1151 ; Theorem 6.9), and proves a clock timing lemma in the

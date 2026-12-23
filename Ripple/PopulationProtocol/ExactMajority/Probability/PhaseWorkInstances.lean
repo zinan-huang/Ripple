@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 # Atom campaign WAVE 2 — roster items #10, #15, #4 (`SlotAtoms`)
 
 New append-only file.  Discharges three WAVE-2 (B)-class items of the `ResidualAtomsFull`
-roster (`DOTY_POST63_CAMPAIGN.md`), each by wiring landed machinery — no new mathematics:
+roster, each by wiring landed machinery — no new mathematics:
 
 * **#10 — `hpull1` (slot-1 partner-pool floor, Lemma 5.3 / [45]).**  The landed Phase-1 chain
   (`AveragingRate` strict-drop rectangles → `PartnerMargin` Θ(n) floors → `AveragingCollapse`)

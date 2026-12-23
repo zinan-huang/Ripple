@@ -3842,7 +3842,7 @@ theorem saddleSubspaces_isCompl :
 
 /-! ### Stable manifold scaffolding: small disk + Lipschitz curve space
 
-Per the strategy outlined in `notes/stable-manifold-plan.md`, we construct
+We construct
 the local stable manifold at `saddlePoint` as the graph of a Lipschitz
 function `ψ : ℝ → ℝ` from the stable eigencoordinate to the unstable one,
 defined on a small disk `[-r, r]`.
@@ -6890,7 +6890,7 @@ theorem cf24_step5_readout_from_sharp_l1_ball_analytic
 
 /-- **Step 5 unconditional sublemma — readout convergence from `V(x0) < 1/512`.**
 
-Subsumes the basin-entry sorry in the case where the initial Lyapunov value
+Covers basin entry in the case where the initial Lyapunov value
 is already below the sublevel-set threshold.  Fully proved. -/
 theorem cf24_step5_readout_from_small_init
     (x0 : Fin 3 → ℝ) (h_nn : ∀ i, 0 ≤ x0 i) (h_simplex : ∑ i, x0 i = 1)

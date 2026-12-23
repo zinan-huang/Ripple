@@ -22,8 +22,8 @@
   - `IsInfected`          [Alg 1]  reachable from ill-formed variables
   - `infectedSet`         the minimal dual-rail set R
 
-  Status: definitions complete, key structural theorems stated.
-  0 sorry in definitions; sorry in proof bodies where non-trivial.
+  Status: the definitions and the structural theorems below are complete
+  and proved.
 -/
 
 import Ripple.Core.PIVP

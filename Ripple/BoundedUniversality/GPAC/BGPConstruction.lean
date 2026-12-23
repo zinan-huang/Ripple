@@ -384,7 +384,7 @@ structure RobustPolynomialStep (m : ℕ) (M : RegisterMachine m) where
 The original DS scaffold defined `HaltReadout` (a single global
 polynomial separating ALL halted vs non-halted encoded configs by a
 fixed gap) and `IntegerTimeTracking` (trajectory ε-close to the
-iterate at integer times only).  Review (LAYER_AXIOM_REVIEW.md) found
+iterate at integer times only).  A review found
 the former is not faithful to BGP and likely unsatisfiable, and the
 latter is too weak to yield the continuum threshold conclusion.  Both were
 removed together with the axiom that connected them to a halting PIVP.  The

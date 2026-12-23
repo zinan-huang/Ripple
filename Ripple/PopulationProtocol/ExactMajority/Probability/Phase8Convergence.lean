@@ -21,7 +21,7 @@ or is the identity.  Hence the count of `σ`-signed Main agents is **uncondition
 non-increasing** — no index-ordering hypothesis is needed (unlike Phase 7's
 `cancelSplit`, whose gap-2 branch can copy a sign).
 
-## Genuine predicate / potential choices (vs the HANDOFF sketch placeholders)
+## Genuine predicate / potential choices (vs the design sketch)
 
 The sketch named `Phase7PostCore`, `NoMinority`, `IsMinority` — none exist in the
 repo.  We read genuine in-file predicates off the actual `absorbConsume` rule:

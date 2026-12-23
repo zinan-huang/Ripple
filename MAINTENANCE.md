@@ -94,6 +94,7 @@ Each document has one job:
 |---|---|---|
 | `MAINTENANCE.md` | Normative public maintenance and publication policy | Whenever shared maintenance policy changes |
 | `README.md` | Current public status, entry points, trust footprint, and report-snapshot notice | Every public release and whenever a public claim changes |
+| `CITATION.cff` | Citation metadata: release version and date, and the Technical Report as preferred citation | Every public release |
 | `CHANGELOG.md` | Concise public-facing changes since the last Ripple release | Continuously under `Unreleased`; finalized at release time |
 | `RELEASE_NOTES.md` | Long-form, frozen explanations of tagged Ripple releases | Once per substantial Ripple release |
 | GitHub Release | Published snapshot summary tied to a Ripple release tag | Once per Ripple release; edit only to correct errors |
@@ -206,7 +207,8 @@ For a curated public release:
    pillars.
 4. Audit `sorry`, named axioms, `#print axioms` results, `native_decide`,
    generated certificates, and other trust assumptions.
-5. Update the README to describe the actual release head. Reassess whether
+5. Update the README, and the version and date in `CITATION.cff`, to describe
+   the actual release head. Reassess whether
    the Technical Report is still current enough to remain prominent.
 6. Promote `Unreleased` in `CHANGELOG.md` to
    `rYYYY.MM[.N] — YYYY-MM-DD`, then create a fresh `Unreleased` section.

@@ -4,7 +4,7 @@
   bounded multi-dimensional GPACs.
 
   This file resolves the general n-dimensional case of UCNC 2025 Problem 1.
-  The argument (research note `notes/constant-annihilation-UCNC25.tex`,
+  The argument (research note, not in the repository,
   rev. 2026-04-26) is:
 
   1. **Algebraic identity** (`posPlusNeg_eq_absMvEval_at_sigma`).
@@ -24,14 +24,14 @@
      is forward-invariant under the constant-k uniform dual-rail flow,
      starting from (0, 0).
 
-  Status: scaffolding + main theorem statement; algebraic identity and
-  σ-barrier proofs are work-in-progress.
+  Status: proved. The main theorem rests on the algebraic identity and the
+  σ-barrier lemmas below.
 
   References:
   - `Ripple/DualRail/ConstantAnnihilation.lean` (problem statement, base infra)
   - `Ripple/DualRail/ScalarCubic.lean` (scalar cubic case, 0 sorry / 0 axiom)
   - `Ripple/DualRail/ScalarQuintic.lean` (scalar quintic case, 0 sorry / 0 axiom)
-  - `notes/constant-annihilation-UCNC25.tex` (research note, this is its
+  - a research note, not in the repository (this is its
     Lean counterpart)
 -/
 
@@ -606,12 +606,12 @@ noncomputable def constantAnnihilationDualRail_pcd (n : ℕ) [NeZero n]
   init_nonneg := by intro K; change (0 : ℚ) ≤ 0; exact le_refl _
   field_eq := cag_field_eq n p k
 
-/-! ### Skeleton for the n ≥ 1 case
+/-! ### Structure of the n ≥ 1 case
 
-The remaining work splits into four analytic / structural sub-lemmas which
-together close `constantAnnihilation_bounded_pos`. Each is stated as a
-named lemma with `sorry` so the modular structure is visible: closing them
-in turn closes the main theorem with no further architectural work.
+The proof splits into four analytic / structural sub-lemmas which
+together give `constantAnnihilation_bounded_pos`. Each is a named lemma,
+proved below, so the modular structure is visible.
+
 
 1. `posK_witness` — produce a rational `k` strictly above `thresholdK n p β`
    along with positivity. (Largely arithmetic.)

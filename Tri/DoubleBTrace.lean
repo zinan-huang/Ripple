@@ -18,7 +18,7 @@ level-changing reactions `xb`, `yb`).  The pathwise **fuel invariant**
 `fuel + y ≤ y₀ + 2 · resolve`
 
 is the Lean form of the paper's statement that at least `(k − y₀)/2` of `k`
-productive reactions are resolutions.  Following `data/theorem2_design_Q319.md`.
+productive reactions are resolutions.
 -/
 
 namespace Tri

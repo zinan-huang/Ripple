@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 # Phase-2 / Phase-9 epidemic phase at O(log n) PARALLEL time
 
 This file is the **Avenue A0** de-risk of the Doty et al. Theorem 3.1 time-half
-campaign (see `DOTY_TIME_SCOPING.md`).  The campaign's central technical fact is
+campaign.  The campaign's central technical fact is
 that the existing `PhaseConvergence` instances are at the WRONG time scale
 (Θ(n² log n) parallel time — liveness witnesses), whereas the time theorem needs
 O(log n) parallel time.

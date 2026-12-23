@@ -737,7 +737,7 @@ theorem canonical_martingale_qv_bound
 
 /-- The canonical DensityProcess instance for a density-dependent CTMC satisfying
 the standard structural conditions.  This closes the loop: the abstract
-`DensityProcess` structure (with its QV bound axiom) is now constructively
+`DensityProcess` structure (with its QV bound field) is now constructively
 instantiated from the CTMC Q-matrix via the Ionescu-Tulcea canonical law,
 the shifted-martingale Doob L2 theory, and the deterministic QV-rate bound.
 

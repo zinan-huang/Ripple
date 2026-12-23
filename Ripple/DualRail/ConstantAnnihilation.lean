@@ -30,9 +30,8 @@
   and the state of our attempted proof / counterexample search.
 
   References:
-  - UCNC25: `../../ref/selective-dual-railing-UCNC2025.pdf`
-  - DNA25:  `../../ref/RTCRN2-Huang-Klinge-Lathrop.pdf`
-  - Conversation with Xiang, 2026-04-18 (message 1132).
+  - UCNC25: selective dual-railing (UCNC 2025)
+  - DNA25:  Huang, Klinge and Lathrop, real-time equivalence
 -/
 
 import Ripple.Core.PIVP
@@ -521,9 +520,9 @@ The algebraic lemmas established in this file —
 `posPart_sub_negPart`, `posPart_eval_nonneg`, `negPart_eval_nonneg`,
 `dualRailHom_eval₂`, `dualRailPos_sub_dualRailNeg_eval`,
 `dualRailPosPart_eval_nonneg`, `dualRailNegPart_eval_nonneg` — are the
-purely syntactic / evaluation reductions needed by any eventual proof of
-the semantic solution axiom. They are used in the downstream construction
-and remain available for future proof work on the analytic core
+purely syntactic / evaluation reductions behind the
+semantic solution theorem. They are used in the downstream construction
+and in proofs about the analytic core
 (Picard–Lindelöf + Lyapunov global existence). -/
 
 /-! ## The open question (UCNC25 Problem 1)

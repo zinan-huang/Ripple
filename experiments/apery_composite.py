@@ -9,6 +9,7 @@ B. Polylog cascade with DYNAMIC ln(2) and π²/12 (from auxiliary ODEs)
 C. Zerolized Apéry system with DYNAMIC C=1/(e-1), D=e/(e-1)
 """
 
+import os
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.special import zeta
@@ -410,7 +411,7 @@ def run_experiments():
     ax.legend(fontsize=8); ax.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    plt.savefig('/Users/huangx/.openclaw/workspace/projects/Ripple/experiments/apery_composite.png',
+    plt.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'apery_composite.png'),
                 dpi=150, bbox_inches='tight')
     print("\nPlot saved.")
 

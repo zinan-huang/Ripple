@@ -5,6 +5,34 @@ Ongoing public-facing changes belong in [`CHANGELOG.md`](CHANGELOG.md);
 Technical Report handling, version namespaces, and the release procedure are
 defined in [`MAINTENANCE.md`](MAINTENANCE.md).
 
+## r2026.12.1 — 2026-12-23 (maintenance: Lean v4.33.1 for Tri, comments, citation file)
+
+No theorem statement changes in this release.
+
+Lean v4.33.1 limits the exponents that the kernel evaluates. The proofs of
+`Tri.theorem2_singleB`, `Tri.theorem2_heavyB` and `Tri.Multi.theorem5` contained numerals
+beyond the limit. They now keep the exponents symbolic, and `Tri` builds on Lean v4.33.0, the
+toolchain of this repository, and on v4.33.1.
+
+Comments in about 150 Lean files cited files that are not in the repository, or called
+results open that are proved in the same library. They now describe the code as it is.
+
+All 196 theorems of the mission *Ripple — Computing with Chemical Reaction Networks* on
+Prove2Me are proved there, on Lean v4.33.1 and a later Mathlib commit. The theorem pages are
+public, and the mission page is in moderator review. The
+[README](README.md#independent-check-on-prove2me) links the five goals.
+
+[`CITATION.cff`](CITATION.cff) gives the citation of the repository and of the technical report.
+
+### Verification
+
+The release sources were built from scratch on one NERSC Perlmutter CPU node (job 63733925) on
+Lean v4.33.0 with Mathlib from the cache: 11122 jobs in 60 minutes, no error, no `sorry`, all
+1962 Ripple and 452 `Tri` modules. `Tri` was also built from scratch on Lean v4.33.1 with
+Mathlib commit `0df444a3`. `#print axioms` of 246 declarations, including every declaration
+linked in `PAPERS.md`, prints only `propext`, `Classical.choice` and `Quot.sound`. Outside three
+`Tri` files, the Lean sources differ from r2026.12 only in comments and white space.
+
 ## r2026.12 — 2026-12-21 (initial value problem names, a subfield theorem, paper index)
 
 The general initial value problem `Ripple.PIVP`, whose vector field and initial state may be

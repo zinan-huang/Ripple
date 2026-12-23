@@ -584,8 +584,8 @@ Phases `0,1` (`p < 3`) and `2,3,4` are NOT counter-timed seam rungs — they are
 **Phase 9 and the Phase-10 entry (the chain end).**  The protocol has NO phase-9 timed
 counter and NO universal force-to-phase-10 (the campaign rejected the "all-backup" route as
 MISLEADING: clock-less states have no counter-drain route, and `phaseInit 1` can error an
-`mcr` to phase 10 only on the seam, not deterministically — `DOTY_POST63_CAMPAIGN.md`
-§SeamPairBound finding 2, lines 2906/3384/3807).  The genuine chain end is therefore NOT a
+`mcr` to phase 10 only on the seam, not deterministically).
+The genuine chain end is therefore NOT a
 timed rung: the `≥`-window epidemic carries the population from phase `8`'s seam exit into
 the **Phase-10 backup** (the `AllPhase10` regime), whose ENTRY is the universal phase
 epidemic (`Transition_*_phase_ge_pair_max`, the same `max`-spread as every seam), reaching

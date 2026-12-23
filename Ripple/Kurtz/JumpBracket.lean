@@ -12,7 +12,7 @@
 
   These are pure algebra — no measure theory needed.
   The counting-process-compensator → bracket-formula implication is
-  deferred (3-8 weeks of probability infrastructure).
+  not in this file.
 -/
 
 import Ripple.Kurtz.JumpModel

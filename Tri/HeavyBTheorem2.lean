@@ -95,24 +95,24 @@ theorem heavyCoefficient_clear
         norm_num
       _ = _ := one_mul _)
 
-/-- The unconditional Heavy-B clause of Theorem 2. -/
-theorem theorem2_heavyB : Theorem2_heavyB_statement := by
-  refine ⟨280000, 2 ^ 80000000, (1 / 8000000 : ℝ),
-    (by norm_num), (by norm_num), ?_, ?_⟩
-  · have hpow : 2 ^ 2 ≤ 2 ^ 80000000 :=
-      pow_le_pow_right₀ (by decide : (1 : ℕ) ≤ 2)
-        (by decide : 2 ≤ 80000000)
-    exact (by decide : 3 ≤ 2 ^ 2).trans hpow
+/-- Keep the exponent symbolic when constructing the population threshold. -/
+private theorem theorem2_heavyB_of_exponent
+    (k : ℕ) (hk : 1024 ≤ k)
+    (hclear : ∀ {n γ : ℕ} (_hn : 2 ^ k ≤ n) (_hγ : 1 ≤ γ),
+      95 * (n : ℝ≥0∞)⁻¹ ^
+            ((1 / 4000000 : ℝ) * (γ : ℝ)) ≤
+        (n : ℝ≥0∞)⁻¹ ^
+            ((1 / 8000000 : ℝ) * (γ : ℝ))) :
+    Theorem2_heavyB_statement := by
+  have hpow : 2 ^ 2 ≤ (2 : ℕ) ^ k :=
+    Nat.pow_le_pow_right (by decide) ((by decide : 2 ≤ 1024).trans hk)
+  have hthree := (by decide : 3 ≤ 2 ^ 2).trans hpow
+  refine ⟨280000, 2 ^ k, (1 / 8000000 : ℝ),
+    (by norm_num), (by norm_num), hthree, ?_⟩
   · intro n γ hn0 hγ hsize s₀ hinv hpaper
-    have hn : 3 ≤ n := by
-      have hpow : 2 ^ 2 ≤ 2 ^ 80000000 :=
-        pow_le_pow_right₀ (by decide : (1 : ℕ) ≤ 2)
-          (by decide : 2 ≤ 80000000)
-      exact ((by decide : 3 ≤ 2 ^ 2).trans hpow).trans hn0
-    have hlog1024 : 1024 ≤ Nat.log 2 n := by
-      have hlogN0 : 80000000 ≤ Nat.log 2 n :=
-        Nat.le_log_of_pow_le (by norm_num) hn0
-      exact (by decide : 1024 ≤ 80000000).trans hlogN0
+    have hn : 3 ≤ n := hthree.trans hn0
+    have hlog1024 : 1024 ≤ Nat.log 2 n :=
+      hk.trans (Nat.le_log_of_pow_le (by norm_num) hn0)
     have hlog128 : 128 ≤ Nat.log 2 n :=
       hlog1024.trans' (by norm_num)
     let s : HeavyState n := ⟨s₀, hinv⟩
@@ -131,13 +131,17 @@ theorem theorem2_heavyB : Theorem2_heavyB_statement := by
       exact Nat.add_sub_of_le hH
     rw [htime] at hpad
     have hreach :=
-      hpad.mono_error (heavyCoefficient_clear hn0 hγ)
+      hpad.mono_error (hclear hn0 hγ)
     have hs : HeavyBEarlyInitial n γ s := by
       rcases hpaper with ⟨_, gap, hgap, hgapSq⟩
       exact ⟨gap, by simpa only [s] using hgap, hgapSq⟩
     have hmass := hreach s hs
     rw [heavyState_nonconsensus_mass_eq n hn targetT s] at hmass
     simpa only [targetT, s] using hmass
+
+/-- The unconditional Heavy-B clause of Theorem 2. -/
+theorem theorem2_heavyB : Theorem2_heavyB_statement :=
+  theorem2_heavyB_of_exponent 80000000 (by decide) (@heavyCoefficient_clear)
 
 end Tri
 

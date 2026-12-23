@@ -15,8 +15,8 @@ any `InSrank` configuration, the system reaches a state in which the
 median's timer is zero (at which point the next misorder-favoured step
 fires reset).
 
-This is the first piece of the macro-step machinery (阶段 A of the
-plan) preceding the reset-cycle module (`ResetCycle.lean`).
+This is the first piece of the macro-step machinery 
+preceding the reset-cycle module (`ResetCycle.lean`).
 -/
 
 import Ripple.PopulationProtocol.SSEM.Convergence.RankPreservation

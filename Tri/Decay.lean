@@ -22,8 +22,8 @@ The design invariant for this development is:
 contraction `E_{K s}[V] ≤ c · V s` iterates to `E_{K^T s}[V] ≤ c^T · V s`. Since
 `c` and `V` are arbitrary, this single lemma serves both engines of the
 analysis — the safety (ruin) potential and the progress potential — which the
-design requires to be run with *different* bases; see `design/08-cancellation.md`
-for why sharing one base makes the resulting bound vacuous.
+design requires to be run with *different* bases,
+since sharing one base makes the resulting bound vacuous.
 
 `markov` is the only other tool needed: it converts a bound on the expected
 potential into a bound on the probability that the potential is large, which is

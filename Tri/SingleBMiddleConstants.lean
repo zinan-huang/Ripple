@@ -17,7 +17,7 @@ namespace Tri
 
 open scoped ENNReal
 
-/-- Fixed middle unit from the Single-B campaign notes. -/
+/-- Fixed middle unit for the Single-B analysis. -/
 def singleMiddleUnit (n : ℕ) : ℕ := n / 262144
 
 /-- Structural creation quota for the middle extension. -/

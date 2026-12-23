@@ -10,8 +10,8 @@ window `T₀ = Θ(n log n)`-shape number of interactions.  This is what
 
 * relay-11 needs for its **phase-0-CR shell escape** bound (the genuinely
   probabilistic "a CR advanced past phase 0" event that the count-only gate in
-  `RoleSplitConcentration.lean` cannot carry — see
-  `DOTY_POST63_CAMPAIGN.md` §C-1, "the phase-window half remains"); and
+  `RoleSplitConcentration.lean` cannot carry
+  (the phase-window half remains)); and
 * the timing half of the Phase-0 `PhaseConvergence` upgrade.
 
 ## The mechanism (Doty et al. §3.4, Standard Counter Subroutine)
@@ -80,8 +80,8 @@ remaining structural input (an absorbing `Q ⊆ allPhase0` witness).
 * `det_phase0_exit` / `allPhase0_window_whp` — the Gap-2 deterministic bridge.
 
 Reference: Doty et al. §3.4 (counter subroutine), §6 (Phase-0 time window);
-engine = `WindowConcentration.windowDrift_tail`; consumer = relay-11
-(`DOTY_POST63_CAMPAIGN.md` §C-1).
+engine = `WindowConcentration.windowDrift_tail`; consumer =
+the Stage-2 milestone below.
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.WindowConcentration
@@ -1200,7 +1200,7 @@ theorem phase0_window_whp (P : Protocol (AgentState L K))
 
 /-! ## The relay-11 phase-0-CR shell-escape corollary.
 
-Relay-11's Stage-2 milestone (see `DOTY_POST63_CAMPAIGN.md` §C-1) needs the
+The Stage-2 milestone needs the
 **phase-0-CR shell escape** bound: the genuinely-probabilistic event "a CR
 advanced past phase 0".  By the Doty et al. trace structure that event is contained in
 the clock-zero event the window bounds (a CR's phase advance is driven by the

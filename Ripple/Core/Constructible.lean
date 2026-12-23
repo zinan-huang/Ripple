@@ -253,8 +253,8 @@ theorem towerSol_hasDerivAt (k : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     rw [Finset.prod_congr rfl h1, prod_filter_lt i.isLt.le (fun j => (1 + L j t)⁻¹)]
     rfl
   refine hasDerivAt_pi.2 fun i => ?_
-  simp only [RationalPIVP.toRealIVP, RationalPIVP.evalField, towerPIVP, eval₂_mul, eval₂_pow, eval₂_sub,
-    eval₂_one, eval₂_X, eval₂_prod]
+  simp only [RationalPIVP.toRealIVP, RationalPIVP.evalField, towerPIVP, eval₂_mul, eval₂_pow,
+    eval₂_sub, eval₂_one, eval₂_X, eval₂_prod]
   rw [hprod i]
   by_cases hi : i = Fin.last (k + 1)
   · subst hi

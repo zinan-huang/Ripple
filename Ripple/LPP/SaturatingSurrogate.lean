@@ -5,7 +5,7 @@
   for σ ≥ 0. Generic CBTCs only provide `‖sol t‖ ≤ M` with potentially `M > 1`;
   even the output coordinate can transiently exceed `1`.
 
-  **Construction (see `projects/Bounded/notes/saturating-surrogate-LPP.tex`).**
+  **Construction.**
   Pick any rational `U` with `α < U < 1`. Append a tracker species `y` with
     `y' = (x - y)(U - y) = U·x + y² − (x + U)·y`
     `y(0) = 0`.
@@ -22,7 +22,7 @@
   The structural extension (polynomial algebra, `Fin.snoc`, PCD lifting) is
   proved here. The analytic content — existence of the solution, the
   invariance `y ∈ [0, U]`, and convergence `y → α` with a computable modulus —
-  is stated as a narrow residual witness `saturating_tracker_convergence`,
+  is the theorem `saturating_tracker_convergence`,
   analogous to `relaxation_tracker_solution` in `AddRationalPos.lean`.
 -/
 
@@ -594,7 +594,7 @@ Given a CBTC for `α` and any `U ∈ (α, 1) ∩ ℚ`, the extended system
 `saturatingPIVP` has a solution on `[0, ∞)` extending the original trajectory
 on the first `d` coordinates, with `y(t) ∈ [0, U]` and `y(t) → α` at an
 explicit rate. This is the analytic content Mathlib does not give directly;
-the paper-level argument is in `notes/saturating-surrogate-LPP.tex`.
+the paper-level argument is in a note outside the repository.
 
 Packaging as a single existential mirrors `relaxation_tracker_solution` in
 `AddRationalPos.lean`. -/
@@ -1238,7 +1238,7 @@ and whose last coordinate stays in `[0, U]`, the last coordinate
 converges to `α` as `t → ∞`, with an effective modulus derivable
 (in paper) via the `τ = ∫(U-y)` time rescaling and a Duhamel
 solution of `dΦ/dτ = ε(t) - Φ`. See
-`projects/Bounded/notes/saturating-surrogate-LPP.tex`,
+the saturating-surrogate note (not in the repository),
 Proposition "Convergence" (around line 124).
 
 **Structure of the paper proof** (to be formalized in Lean).

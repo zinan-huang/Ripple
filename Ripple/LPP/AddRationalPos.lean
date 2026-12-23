@@ -1141,9 +1141,9 @@ theorem relaxation_tracker_convergence {β : ℝ} (q : ℚ) {d : ℕ}
   refine ⟨fun r => max (cbtc.modulus (r+1)) 0 + (r : ℝ) + K, ?_⟩
   exact hK
 
-/-- Discharge the original-form `relaxation_tracker_solution` axiom in terms
-of the explicit solution construction. The existence/boundedness parts are
-proved; only convergence remains as the narrower axiom above. -/
+/-- The relaxation tracker has a bounded continuous solution that converges
+to `β + q`: the explicit solution construction together with
+`relaxation_tracker_convergence`. -/
 theorem relaxation_tracker_solution {β : ℝ} (q : ℚ) (_hq : 0 < q) {d : ℕ}
     (cbtc : CertifiedBoundedTimeComputable d β) :
     ∃ (sol' : RealIVP.Solution (relaxationPIVP cbtc.pivp q).toRealIVP)
@@ -1161,8 +1161,8 @@ theorem relaxation_tracker_solution {β : ℝ} (q : ℚ) (_hq : 0 < q) {d : ℕ}
 
 /-- RTCRN1 Lemma 4.3, strictly positive case: shifting `β` by `q > 0` preserves
 certified CRN-computability with a `PolyCRNDecomposition`. Factored into the
-structural extension (proved) and the linear-ODE convergence (narrow residual
-axiom `relaxation_tracker_solution`). -/
+structural extension and the linear-ODE convergence
+(`relaxation_tracker_solution`). -/
 theorem certified_add_rational_pos {β : ℝ} (q : ℚ) (hq : 0 < q) {d : ℕ}
     (cbtc : CertifiedBoundedTimeComputable d β)
     (pcd : PolyCRNDecomposition d cbtc.pivp) :

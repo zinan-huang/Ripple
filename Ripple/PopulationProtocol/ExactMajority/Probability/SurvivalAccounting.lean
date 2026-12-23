@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 # Survival accounting — the Phase-7 eliminator-spend ledger (residual #3, `SurvivalBandAbove`)
 
-Per `HANDOFF_PERLEVEL.md` §2 and the C-side notes in
+Following the notes in
 `MarginLedgers` (Brick C) and `BandLocalization` (the carried `SurvivalBandAbove` /
 `Phase7SurvivalUpperBounds` residual), the Phase-7→8 surviving-eliminator LOWER bound is NOT a new
 probability tail.  It is a deterministic transition ledger over the FROZEN `cancelSplit`:

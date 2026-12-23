@@ -4,8 +4,8 @@
 
   Source: Alfred van der Poorten, "A Proof that Euler Missed...
   Apéry's Proof of the Irrationality of ζ(3)", Math. Intelligencer 1
-  (1979), pp. 195–203, Section 8. Archived at
-  `projects/Bounded/ref/vdPoorten-Apery-1979.pdf`.
+  (1979), pp. 195–203, Section 8.
+
 
   ## Plan
 

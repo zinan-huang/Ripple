@@ -40,8 +40,7 @@ depend only on the erased configuration transfers verbatim to the real chain.  T
 The taint-count analysis (`taintedCount`, its drift, the within-gate identity
 `taintedCount = rBeyond (T+1) ∘ erase`) is brick 3.4, in a separate development.
 
-Reference: Doty et al. (arXiv:2106.10201v2) lines 1807–1819; `DOTY_LEMMA63_DOCTRINE.md` brick 3.3;
-brick 3, route 1a (archived in the doctrine).
+Reference: Doty et al. (arXiv:2106.10201v2) lines 1807–1819.
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.ClockRealKernel

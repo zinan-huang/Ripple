@@ -15,8 +15,7 @@ shift `mWarm w ~ N w` that suppresses the residual by `B^(-N w)`.  Here:
   cascade lower-bound supplier consumed by `ClockWarmBounds.dynKappa_warm_bound`).
 * the warmed schedules read `dynKappa/dynChi` at the shifted index `mWarm w + j`.
 
-Design cross-checked with the repo-connected channel (pbook1, R-WARMIDX); the
-arithmetic/data is verified here by build.  The remaining wiring (the producer
+The remaining wiring (the producer
 discharges + the shifted `PhaseSchedule` + the warm-phase `hinit_weighted`) sits
 on top of this data layer.
 -/

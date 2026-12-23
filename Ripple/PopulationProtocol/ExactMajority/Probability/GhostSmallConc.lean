@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 # GhostSmallConc — the per-level GhostSmall concentration via a STOPPED exp-MGF supermartingale
 
-This file builds the §6 GhostSmall bound (Doty et al. ROUND 5/6 doctrine, `DOCTRINE_THM69_CA.md`):
+This file builds the §6 GhostSmall bound (Doty et al.):
 the clock-filtered early-drip ghost count `D_i = clockTaintedCount T mc` stays below the threshold
 `R = η·C₀` over a horizon `H` whp, via a **predictable-log-MGF exponential supermartingale on a
 STOPPED marked kernel**, reusing the verified machinery rather than rebuilding it.
@@ -47,8 +47,8 @@ contraction; inactive: `∫Ψ dδ_mc = Ψ mc`), exactly mirroring `Lemma610Stopp
   bound `H·q(e^λ−1) ≤ (λ/2)·R`, this is `exp(−(λ/2)·R)` — at `λ = (log n)/100`, `R = η·C₀ = κn^{0.15}`,
   `q ≤ O(n^{−0.8})`, this is `exp(−Ω(n^{0.15} log n)) ≤ n^{−A}`.
 
-Reference: `DOCTRINE_THM69_CA.md` ROUND 5 family2 (the ghost exp-MGF recipe), ROUND 6 (the
-`EarlyDripMarked`/`ClockTaintMixed` reuse, Holes 2 & 3); Doty et al. (arXiv:2106.10201v2) Lemma 6.3/6.5.
+Reference: Doty et al. (arXiv:2106.10201v2) Lemma 6.3/6.5, with the ghost count of
+`EarlyDripMarked` and `ClockTaintMixed`.
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.ClockTaintMixed

@@ -63,7 +63,7 @@ Everything here is 0-`sorry` / 0-`axiom` (only `propext`, `Classical.choice`,
 `Quot.sound`) / no `native_decide`.
 
 Reference: Doty et al. §5.1; `Probability/TopSplitDrift.lean`;
-`HANDOFF_ROLESPLIT_TOPSPLIT.md`; FROZEN `Protocol/Transition.lean`.
+`Protocol/Transition.lean`.
 -/
 
 import Ripple.PopulationProtocol.ExactMajority.Probability.TopSplitDrift

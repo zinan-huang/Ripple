@@ -80,32 +80,14 @@ theorem echelon_of_valence {V : Type*} [AddCommGroup V] [Module ℂ V]
   ⟨hqexp_inj, hvalence⟩
 
 /-!
-## What remains to close the sorry in `ModularPolynomialQExpansion.lean`
+## Use at level 41
 
-The sorry `complex_sturm_bound_valence_formula_phi41Level41Cleared` needs:
-
-1. Construct `M_{1008}(Γ₀(41))` as a `FiniteDimensional ℂ` type
-2. Show `phi41Level41ClearedEulerQExpansion` is the q-expansion of some f in this space
-3. Provide the valence formula: ∀ f ≠ 0 in M_{1008}(Γ₀(41)),
-   ∃ n < 3528 such that the n-th Fourier coefficient of f is non-zero
-
-Step 3 is the valence formula. It says the total number of zeros of a weight-k
-modular form on Γ₀(N), counted with the formula
-    ord_∞(f) + (other cusps and elliptic contributions) = (k/12)·index,
-implies ord_∞(f) ≤ (k/12)·index = 3528 for any non-zero f.
-
-### Approach A (algebraic, summer project):
-- Prove M_*(SL₂(ℤ)) = ℂ[E₄, E₆] (structure theorem)
-- Get dim M_k(SL₂(ℤ)) explicitly
-- Use coset embedding to bound dim M_k(Γ₀(41))
-- The valence formula for SL₂(ℤ) follows from the explicit dimension formula
-- Lift to Γ₀(41) via the embedding
-
-### Approach B (direct, for our specific case):
-- Compute dim M_{1008}(Γ₀(41)) = d using the Riemann-Roch / dimension formula
-- Exhibit d linearly independent forms (products of E₄, E₆, Δ, level-41 newforms)
-- Verify they have distinct leading orders by checking their first few q-expansion coefficients
-- This gives the Miller basis directly
+The bound for `Φ₄₁` is proved as
+`complex_sturm_bound_valence_formula_phi41Level41Cleared`
+(`Ripple.Number.Modular.CMEvaluation163`). It uses the Sturm bound for
+`Γ₀(41)` (`Gamma0_41_SturmBound.lean`) and the modular form whose
+`q`-expansion is the cleared level-41 expansion
+(`Gamma0_41_ModularForms.lean`).
 -/
 
 end Ripple.SturmBound

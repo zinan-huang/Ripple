@@ -299,16 +299,15 @@ def Theorem5_statement : Prop :=
           ((2 : ℝ≥0∞) *
             (n : ℝ≥0∞)⁻¹ ^ (c * (gamma : ℝ)))
 
-/-- Assemble the unconditional phase-zero exit with the aggregate binary
-handoff. Frozen hitting preserves any consensus reached early, and choosing
-the final exponent as the minimum of the two phase exponents puts both error
-terms under one common population power. -/
-theorem theorem5_multi_reaches_consensus_power :
+/-- Assemble phase zero and the aggregate handoff at a population cutoff
+whose binary logarithm meets the phase-zero threshold. -/
+private theorem theorem5_multi_reaches_consensus_power_of_exponent
+    (k : ℕ) (hk : theorem5Phase0LogThreshold ≤ k) :
     Theorem5_statement := by
   unfold Theorem5_statement
   rcases theorem1b_multi_aggregate_reaches_consensus with
     ⟨C, n₁, c₁, hC, hc₁, hn₁, haggregate⟩
-  let n₀ := max n₁ (2 ^ theorem5Phase0LogThreshold)
+  let n₀ := max n₁ (2 ^ k)
   let c₀ : ℝ := 1 / (2 * properStageExponentDenominator)
   let c : ℝ := min c₁ c₀
   have hc₀ : 0 < c₀ := by
@@ -321,13 +320,13 @@ theorem theorem5_multi_reaches_consensus_power :
   intro m n gamma d X h3 hn hgamma hd4 hdn hclockd
     hscale hsize hm hgapSq
   have hn₁n : n₁ ≤ n :=
-    (le_max_left n₁ (2 ^ theorem5Phase0LogThreshold)).trans hn
+    (le_max_left n₁ (2 ^ k)).trans hn
   have hpow :
-      2 ^ theorem5Phase0LogThreshold ≤ n :=
-    (le_max_right n₁ (2 ^ theorem5Phase0LogThreshold)).trans hn
+      2 ^ k ≤ n :=
+    (le_max_right n₁ (2 ^ k)).trans hn
   have hlog :
       theorem5Phase0LogThreshold ≤ Nat.log 2 n :=
-    Nat.le_log_of_pow_le (by norm_num) hpow
+    hk.trans (Nat.le_log_of_pow_le (by norm_num) hpow)
   have hgLarge :
       properStageSizeThreshold ≤ gamma * Nat.log 2 n := by
     calc
@@ -445,6 +444,14 @@ theorem theorem5_multi_reaches_consensus_power :
       add_le_add hphase0' hpost'
     _ = (2 : ℝ≥0∞) *
         (n : ℝ≥0∞)⁻¹ ^ (c * (gamma : ℝ)) := by ring
+
+/-- Assemble the unconditional phase-zero exit with the aggregate binary
+handoff. Frozen hitting preserves any consensus reached early, and choosing
+the final exponent as the minimum of the two phase exponents puts both error
+terms under one common population power. -/
+theorem theorem5_multi_reaches_consensus_power :
+    Theorem5_statement :=
+  theorem5_multi_reaches_consensus_power_of_exponent theorem5Phase0LogThreshold le_rfl
 
 /-- Canonical theorem name exposing the fully quantified corrected statement
 used by the paper-facing audit. -/
